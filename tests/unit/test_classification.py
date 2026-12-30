@@ -7,13 +7,13 @@ Canonical test IDs from 10-wp §WP-010:
 
 from __future__ import annotations
 
-from supportagent.domain.classification import calibrated_score, prefix_match
-from supportagent.domain.model.calibration import (
+from nineskeepersre.domain.classification import calibrated_score, prefix_match
+from nineskeepersre.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from supportagent.domain.stats import wilson_lower_bound
+from nineskeepersre.domain.stats import wilson_lower_bound
 
 _MODEL = "claude-sonnet-4-5-20250929"
 

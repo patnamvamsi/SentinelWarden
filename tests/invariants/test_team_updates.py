@@ -16,15 +16,15 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.files.comms_loader import load_comms_catalog
-from supportagent.app.gate import GateService
-from supportagent.app.outbox import OutboxWriter
-from supportagent.app.team_updates import TeamUpdateJob
-from supportagent.domain.comms import TeamUpdateSpec, team_update_due
-from supportagent.domain.errors import AuthorizationDenied, DomainValidationError
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.scopes import service_scope
+from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
+from nineskeepersre.adapters.files.comms_loader import load_comms_catalog
+from nineskeepersre.app.gate import GateService
+from nineskeepersre.app.outbox import OutboxWriter
+from nineskeepersre.app.team_updates import TeamUpdateJob
+from nineskeepersre.domain.comms import TeamUpdateSpec, team_update_due
+from nineskeepersre.domain.errors import AuthorizationDenied, DomainValidationError
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.scopes import service_scope
 from tests.invariants.test_inv01_gate import (
     CASE_ID,
     TENANT,
@@ -208,7 +208,7 @@ def test_spec_and_template_are_checked_at_load(tmp_path: Path) -> None:
     assert "team-hourly" in catalog.team_updates
     assert "team_update_v1" in catalog.templates
 
-    from supportagent.domain.errors import ConfigError  # noqa: PLC0415
+    from nineskeepersre.domain.errors import ConfigError  # noqa: PLC0415
 
     (tmp_path / "plans.yaml").write_text(
         "version: 1\nplans: {}\nteam_updates:\n"

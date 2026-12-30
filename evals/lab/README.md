@@ -3,10 +3,10 @@
 Scenarios with known root causes (ADR-0011 §5, WP-M02). Each file is one incident, the service it hit, the **world** each tool returns, and the **truth**.
 
 ```bash
-supportagent eval lab --pack common                       # replay recorded responses (CI)
-supportagent eval lab --pack common --live --samples 3    # call the model, record, N samples
-supportagent eval lab --pack common --split holdout       # the held-out scenarios only
-supportagent eval lab --pack common --live --write-baseline
+nineskeepersre eval lab --pack common                       # replay recorded responses (CI)
+nineskeepersre eval lab --pack common --live --samples 3    # call the model, record, N samples
+nineskeepersre eval lab --pack common --split holdout       # the held-out scenarios only
+nineskeepersre eval lab --pack common --live --write-baseline
 ```
 
 - `common` scenarios live here; another pack's live under its `evals:` directory.

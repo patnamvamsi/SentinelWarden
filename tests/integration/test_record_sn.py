@@ -24,7 +24,7 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.servicenow.source import AUDIT_FIELDS, JOURNAL_FIELDS, POLL_FIELDS
+from nineskeepersre.adapters.servicenow.source import AUDIT_FIELDS, JOURNAL_FIELDS, POLL_FIELDS
 
 pytestmark = [pytest.mark.integration, pytest.mark.sn]
 

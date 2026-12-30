@@ -17,13 +17,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from typer.testing import CliRunner
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.gates_loader import load_promotion_gate
-from supportagent.app.stats import StatsService
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.promotion import PromotionGate, Threshold, evaluate
-from supportagent.entrypoints.cli.main import app
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.files.gates_loader import load_promotion_gate
+from nineskeepersre.app.stats import StatsService
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.promotion import PromotionGate, Threshold, evaluate
+from nineskeepersre.entrypoints.cli.main import app
 from tests.unit.api_support import ADA, TENANT, login, make_client, seed_proposal, seed_users
 from tests.unit.test_stats import _shadow
 
@@ -149,13 +149,13 @@ def _commands() -> list[list[str]]:
     out: list[list[str]] = []
     for block in _BLOCK.findall(doc):
         for line in block.splitlines():
-            if line.strip().startswith("supportagent"):
+            if line.strip().startswith("nineskeepersre"):
                 out.append(shlex.split(line.strip())[1:])
     return out
 
 
 def test_quickstart_commands_valid() -> None:
-    """Every ``supportagent …`` line in the quickstart names a real command and real flags.
+    """Every ``nineskeepersre …`` line in the quickstart names a real command and real flags.
 
     11-wp WP-115 runs the quickstart against compose in e2e. Here every
     command is checked against the CLI itself, so a renamed flag or command
@@ -173,7 +173,7 @@ def test_quickstart_commands_valid() -> None:
         depth = len(path)
         while depth and runner.invoke(app, [*path[:depth], "--help"], env=_PLAIN).exit_code:
             depth -= 1
-        assert depth, f"unknown command: supportagent {' '.join(args)}"
+        assert depth, f"unknown command: nineskeepersre {' '.join(args)}"
         help_text = _ANSI.sub("", runner.invoke(app, [*path[:depth], "--help"], env=_PLAIN).output)
         for flag in (a.split("=", 1)[0] for a in args if a.startswith("--")):
-            assert flag in help_text, f"supportagent {' '.join(path[:depth])}: no {flag}"
+            assert flag in help_text, f"nineskeepersre {' '.join(path[:depth])}: no {flag}"

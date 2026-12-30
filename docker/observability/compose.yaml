@@ -7,7 +7,7 @@
 # MCP server behind it can read but never write.
 # ``mcp-grafana`` speaks streamable HTTP on :8810/mcp and requires a bearer
 # token (MCP_GRAFANA_SERVER_TOKEN, generated into .env; see README.md).
-name: supportagent-observability
+name: nineskeepersre-observability
 
 services:
   prometheus:

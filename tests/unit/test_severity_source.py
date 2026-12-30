@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import pytest
 
-from supportagent import bootstrap
-from supportagent.adapters.servicenow.mapping import severity_from_priority
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.severity import Severity, SourcePrioritySeverity
+from nineskeepersre import bootstrap
+from nineskeepersre.adapters.servicenow.mapping import severity_from_priority
+from nineskeepersre.domain.model.alert import AlertEvent
+from nineskeepersre.domain.severity import Severity, SourcePrioritySeverity
 from tests.builders import an_alert
 from tests.unit.test_triage_service import _shadow_config
 

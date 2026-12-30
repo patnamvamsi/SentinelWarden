@@ -12,8 +12,8 @@ from dataclasses import replace
 
 import pytest
 
-from supportagent.app.live_proof import LiveRca
-from supportagent.bootstrap import (
+from nineskeepersre.app.live_proof import LiveRca
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     LabPipeline,
     OnboardingRun,
@@ -21,10 +21,10 @@ from supportagent.bootstrap import (
     build_readiness,
     build_system_graph,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.classification import calibrated_score
-from supportagent.domain.model.readiness import ReadinessGates
-from supportagent.evals.readiness import (
+from nineskeepersre.config.loader import load_config_offline
+from nineskeepersre.domain.classification import calibrated_score
+from nineskeepersre.domain.model.readiness import ReadinessGates
+from nineskeepersre.evals.readiness import (
     ReadinessReport,
     Replayed,
     ShadowCase,

@@ -12,19 +12,19 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.app.rca import BufferedEvents, RcaJob, RcaService
-from supportagent.bootstrap import build_worker
-from supportagent.config.schema import AppConfig
-from supportagent.domain.model.catalog import Catalog
-from supportagent.domain.model.runbook import RcaBudget
-from supportagent.domain.slots import SlotName
-from supportagent.entrypoints.worker.jobs import RCA_RUN_LEASE
+from nineskeepersre.adapters.crypto.aead import Aead
+from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore
+from nineskeepersre.adapters.db.repos.events import SqlEventSink
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
+from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from nineskeepersre.app.rca import BufferedEvents, RcaJob, RcaService
+from nineskeepersre.bootstrap import build_worker
+from nineskeepersre.config.schema import AppConfig
+from nineskeepersre.domain.model.catalog import Catalog
+from nineskeepersre.domain.model.runbook import RcaBudget
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.entrypoints.worker.jobs import RCA_RUN_LEASE
 from tests.integration.test_shadow_worker import _config
 from tests.unit.test_rca import (
     FAILED_RUN,

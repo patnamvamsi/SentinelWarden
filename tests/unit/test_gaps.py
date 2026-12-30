@@ -9,16 +9,16 @@ from pathlib import Path
 import pytest
 import yaml
 
-from supportagent.bootstrap import ONBOARDING_DIR, _UnrecordedProvider, onboard_gaps
-from supportagent.domain.gaps import (
+from nineskeepersre.bootstrap import ONBOARDING_DIR, _UnrecordedProvider, onboard_gaps
+from nineskeepersre.domain.gaps import (
     technology,
     uncaused_incidents,
     unclaimed_repos,
     unknown_capabilities,
     unmapped_cmdb_classes,
 )
-from supportagent.domain.graph import Node, SystemGraph
-from supportagent.domain.incident_map import GroundedReading, PastIncident, build_map
+from nineskeepersre.domain.graph import Node, SystemGraph
+from nineskeepersre.domain.incident_map import GroundedReading, PastIncident, build_map
 from tests.unit.test_triage_service import _shadow_config
 
 pytestmark = pytest.mark.unit
@@ -41,7 +41,7 @@ def test_a_repository_nothing_claimed_is_a_gap_with_its_manifests() -> None:
     files = ["orders/package.json", "planner/go.mod", "planner/main.go"]
     (gap,) = unclaimed_repos(files, graph)
     assert gap.subject == "planner" and gap.evidence == ("go.mod (go)",)
-    assert "supportagent plugin new go --from go.mod" in gap.suggestion
+    assert "nineskeepersre plugin new go --from go.mod" in gap.suggestion
 
 
 def test_an_installed_ci_class_nothing_maps_is_a_gap() -> None:
@@ -112,10 +112,10 @@ def test_a_workspace_reports_a_go_service_and_a_redis_ci_no_plugin_covers(
 
 
 def test_plugin_new_scaffolds_a_plugin_that_claims_the_go_repo(tmp_path: Path) -> None:
-    from supportagent.adapters.files.graph_extract import structured_facts  # noqa: PLC0415
-    from supportagent.adapters.files.plugin_loader import load_manifest  # noqa: PLC0415
-    from supportagent.bootstrap import scaffold_plugin  # noqa: PLC0415
-    from supportagent.domain.graph import NodeFact  # noqa: PLC0415
+    from nineskeepersre.adapters.files.graph_extract import structured_facts  # noqa: PLC0415
+    from nineskeepersre.adapters.files.plugin_loader import load_manifest  # noqa: PLC0415
+    from nineskeepersre.bootstrap import scaffold_plugin  # noqa: PLC0415
+    from nineskeepersre.domain.graph import NodeFact  # noqa: PLC0415
 
     path = scaffold_plugin("go", "go.mod", tmp_path)
     manifest = load_manifest(path.parent)

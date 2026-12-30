@@ -13,17 +13,17 @@ from typing import Any
 import pytest
 import yaml
 
-from supportagent.adapters.fakes.events import RecordingEventSink
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.tools.mcp import McpBoundTool
-from supportagent.app.onboarding_audit import OnboardingAudit
-from supportagent.app.tool_review import ToolReviews, run_evals
-from supportagent.bootstrap import binding_identities, build_tool_registry, load_tool_evals
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.model.tool_eval import ToolEvalCase
-from supportagent.domain.tool_review import binding_hash
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.adapters.fakes.events import RecordingEventSink
+from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.tools.mcp import McpBoundTool
+from nineskeepersre.app.onboarding_audit import OnboardingAudit
+from nineskeepersre.app.tool_review import ToolReviews, run_evals
+from nineskeepersre.bootstrap import binding_identities, build_tool_registry, load_tool_evals
+from nineskeepersre.domain.errors import DomainValidationError
+from nineskeepersre.domain.model.tool_eval import ToolEvalCase
+from nineskeepersre.domain.tool_review import binding_hash
+from nineskeepersre.domain.trace import TraceContext
 from tests.unit.api_support import ADA, BOB, TENANT, login, logout, make_client
 from tests.unit.test_mcp_binding import (
     _BOUND_CONFIG,
@@ -180,7 +180,9 @@ def test_a_changed_binding_needs_review_again(db: Any, uow: Any, clock: Any, ids
     changed = _config({**_BOUND_CONFIG, "bindings": {"metrics.query": bound}})
     again = _reviews(db, uow, clock, ids, changed)
     assert again.enabled_hashes() == frozenset(), "another datasource is another tool"
-    assert again.view("metrics.query").waiting_for == "passing eval cases (supportagent tool eval)"
+    assert (
+        again.view("metrics.query").waiting_for == "passing eval cases (nineskeepersre tool eval)"
+    )
 
 
 def test_an_unapproved_binding_falls_back_to_first_party() -> None:

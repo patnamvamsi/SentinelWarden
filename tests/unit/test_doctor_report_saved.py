@@ -4,12 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.doctor import CheckResult
-from supportagent.app.doctor.base import CheckStatus, DoctorReport
-from supportagent.app.queries import AdminQueries
-from supportagent.bootstrap import save_doctor_report
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.app.doctor import CheckResult
+from nineskeepersre.app.doctor.base import CheckStatus, DoctorReport
+from nineskeepersre.app.queries import AdminQueries
+from nineskeepersre.bootstrap import save_doctor_report
 from tests.unit.api_support import ADA, TENANT, catalog, login, make_client
 from tests.unit.test_triage_service import _shadow_config
 

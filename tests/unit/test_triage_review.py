@@ -18,15 +18,15 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent import bootstrap
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.llm.faults import FaultInjectingLLMProvider
-from supportagent.app.replay import ReplayService
-from supportagent.app.triage import TriageService
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.event import Event
-from supportagent.domain.model.triage import Linked, Retriaged, SafeDefaulted, Triaged
-from supportagent.domain.severity import Severity
+from nineskeepersre import bootstrap
+from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
+from nineskeepersre.adapters.llm.faults import FaultInjectingLLMProvider
+from nineskeepersre.app.replay import ReplayService
+from nineskeepersre.app.triage import TriageService
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.event import Event
+from nineskeepersre.domain.model.triage import Linked, Retriaged, SafeDefaulted, Triaged
+from nineskeepersre.domain.severity import Severity
 from tests.unit.test_triage_service import _evt, _llm_json, _shadow_config, _wire
 
 
@@ -68,7 +68,7 @@ def _case_rows(db: Any) -> list[dict[str, Any]]:
 def test_llm_failure_safe_default_persists_case_decision_and_events(  # noqa: PLR0913, PLR0917
     db: Any, uow: Any, clock: Any, ids: Any, aead: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setenv("SUPPORTAGENT_FAULT_INJECT", "llm_timeout")
+    monkeypatch.setenv("NINESKEEPERSRE_FAULT_INJECT", "llm_timeout")
     w = _wire(uow, clock, ids, aead, FaultInjectingLLMProvider(FakeLLMProvider()))
     outcome = w.triage.handle(_evt())
     assert isinstance(outcome, SafeDefaulted)

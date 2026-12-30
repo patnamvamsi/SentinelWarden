@@ -8,15 +8,15 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.doctor import DoctorContext
-from supportagent.app.doctor.base import OnboardingFacts
-from supportagent.app.doctor.checks.local import OnboardingCheck
-from supportagent.app.readiness_store import ReadinessStore
-from supportagent.bootstrap import _calibration_in_use, onboarding_facts
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.model.calibration import CalibrationTable
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.app.doctor import DoctorContext
+from nineskeepersre.app.doctor.base import OnboardingFacts
+from nineskeepersre.app.doctor.checks.local import OnboardingCheck
+from nineskeepersre.app.readiness_store import ReadinessStore
+from nineskeepersre.bootstrap import _calibration_in_use, onboarding_facts
+from nineskeepersre.config.loader import load_config_offline
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.model.calibration import CalibrationTable
 
 pytestmark = pytest.mark.unit
 
@@ -125,8 +125,8 @@ def test_onboarding_facts_from_the_deployment(db: Any, clock: Any) -> None:
 def test_onboarding_facts_name_an_unbound_capability_a_service_needs(
     db: Any, clock: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    import supportagent.bootstrap as boot  # noqa: PLC0415
-    from supportagent.domain.model.catalog import Catalog, ServiceEntry  # noqa: PLC0415
+    import nineskeepersre.bootstrap as boot  # noqa: PLC0415
+    from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry  # noqa: PLC0415
 
     entry = ServiceEntry(name="orders", paging_integration="pagerduty:orders", stack=["rabbitmq"])
     monkeypatch.setattr(boot, "_build_catalog", lambda _c: Catalog(version="1", services=[entry]))

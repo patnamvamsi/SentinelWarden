@@ -16,21 +16,21 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.grouping import GroupingService
-from supportagent.app.spend import SpendBreaker
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.events import EventKind
-from supportagent.domain.grouping import (
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.app.grouping import GroupingService
+from nineskeepersre.app.spend import SpendBreaker
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.grouping import (
     IDLE_CLOSE_S,
     GroupMember,
     OpenGroup,
     assign_group,
     should_close,
 )
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.event import Event
-from supportagent.domain.model.triage import SafeDefaulted, Triaged
+from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
+from nineskeepersre.domain.model.event import Event
+from nineskeepersre.domain.model.triage import SafeDefaulted, Triaged
 from tests.unit.test_triage_service import _evt, _llm_json, _shadow_config, _wire
 
 T = 1_790_000_000

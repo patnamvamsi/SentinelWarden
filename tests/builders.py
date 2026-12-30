@@ -16,11 +16,11 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from typing import Any
 
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.approval import ApprovalStatus
-from supportagent.domain.model.grant import GrantStatus
-from supportagent.domain.proposal_state import ProposalStatus
-from supportagent.domain.severity import Severity
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.model.approval import ApprovalStatus
+from nineskeepersre.domain.model.grant import GrantStatus
+from nineskeepersre.domain.proposal_state import ProposalStatus
+from nineskeepersre.domain.severity import Severity
 
 # 04 §3 canonical frozen-clock start.
 T0 = datetime(2026, 10, 20, 9, 0, 0, tzinfo=UTC)
@@ -28,7 +28,7 @@ T0 = datetime(2026, 10, 20, 9, 0, 0, tzinfo=UTC)
 # 02 §1: secrets live in env vars; the file only names the variable.
 # Fake values for tests — the names match the keys of the a_config_file() builder.
 SECRET_ENV: dict[str, str] = {
-    "SUPPORTAGENT_DB_URL": "postgresql+psycopg://sa:sa@localhost/supportagent",
+    "NINESKEEPERSRE_DB_URL": "postgresql+psycopg://sa:sa@localhost/nineskeepersre",
     "SN_CLIENT_ID": "sn-client-id",
     "SN_CLIENT_SECRET": "sn-client-secret",
     "OIDC_CLIENT_ID": "oidc-client-id",
@@ -43,12 +43,12 @@ SECRET_ENV: dict[str, str] = {
 
 
 def a_config_file(**overrides: object) -> dict[str, Any]:
-    """A valid supportagent.yaml v1 file (02 §1) with every key present."""
+    """A valid nineskeepersre.yaml v1 file (02 §1) with every key present."""
     base: dict[str, Any] = {
         "config_version": 1,
         "tenant": {"id": "acme", "display_name": "Acme Corp"},
         "mode": "shadow",
-        "database": {"url_env": "SUPPORTAGENT_DB_URL"},
+        "database": {"url_env": "NINESKEEPERSRE_DB_URL"},
         "servicenow": {
             "instance_url": "https://acme.service-now.com",
             "auth": {
@@ -56,7 +56,7 @@ def a_config_file(**overrides: object) -> dict[str, Any]:
                 "client_id_env": "SN_CLIENT_ID",
                 "client_secret_env": "SN_CLIENT_SECRET",
             },
-            "integration_user": "svc_supportagent",
+            "integration_user": "svc_nineskeepersre",
             "tables": ["incident"],
             "poll_interval_s": 60,
             "overlap_s": 120,
@@ -67,7 +67,7 @@ def a_config_file(**overrides: object) -> dict[str, Any]:
             "oidc_issuer": "https://login.microsoftonline.com/acme-tenant-id/v2.0",
             "client_id_env": "OIDC_CLIENT_ID",
             "client_secret_env": "OIDC_CLIENT_SECRET",
-            "redirect_url": "https://supportagent.acme.internal/auth/callback",
+            "redirect_url": "https://nineskeepersre.acme.internal/auth/callback",
             "session_secret_env": "SA_SESSION_SECRET",
         },
         "llm": {

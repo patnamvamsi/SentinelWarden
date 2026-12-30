@@ -18,9 +18,9 @@ import pytest
 from joserfc import jwt
 from joserfc.jwk import RSAKey
 
-from supportagent.adapters.identity.oidc import OIDCClient
-from supportagent.domain.errors import AuthenticationFailed
-from supportagent.ports.identity import IdentityClaims
+from nineskeepersre.adapters.identity.oidc import OIDCClient
+from nineskeepersre.domain.errors import AuthenticationFailed
+from nineskeepersre.ports.identity import IdentityClaims
 
 ISSUER = "https://idp.test/tenant"
 CLIENT_ID = "client-123"

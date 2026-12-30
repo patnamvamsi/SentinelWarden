@@ -1121,6 +1121,104 @@ wheels = [
 ]
 
 [[package]]
+name = "nineskeepersre"
+version = "1.0.0"
+source = { editable = "." }
+dependencies = [
+    { name = "alembic" },
+    { name = "anthropic" },
+    { name = "authlib" },
+    { name = "cel-python" },
+    { name = "cryptography" },
+    { name = "dulwich" },
+    { name = "fastapi" },
+    { name = "httpx" },
+    { name = "jinja2" },
+    { name = "openai" },
+    { name = "psycopg", extra = ["binary"] },
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "python-ulid" },
+    { name = "pyyaml" },
+    { name = "sqlalchemy" },
+    { name = "structlog" },
+    { name = "typer" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+
+[package.optional-dependencies]
+aws = [
+    { name = "boto3" },
+]
+pii = [
+    { name = "presidio-analyzer" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "bandit" },
+    { name = "boto3" },
+    { name = "hypothesis" },
+    { name = "import-linter" },
+    { name = "mcp" },
+    { name = "mutmut" },
+    { name = "mypy" },
+    { name = "pip-audit" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "pytest-socket" },
+    { name = "respx" },
+    { name = "ruff" },
+    { name = "testcontainers" },
+    { name = "types-pyyaml" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "alembic", specifier = ">=1.13" },
+    { name = "anthropic", specifier = ">=0.34" },
+    { name = "authlib", specifier = ">=1.3" },
+    { name = "boto3", marker = "extra == 'aws'", specifier = ">=1.34" },
+    { name = "cel-python", specifier = ">=0.1" },
+    { name = "cryptography", specifier = ">=42.0" },
+    { name = "dulwich", specifier = ">=1.2" },
+    { name = "fastapi", specifier = ">=0.115" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "jinja2", specifier = ">=3.1" },
+    { name = "openai", specifier = ">=1.30" },
+    { name = "presidio-analyzer", marker = "extra == 'pii'", specifier = ">=2.2.366" },
+    { name = "psycopg", extras = ["binary"], specifier = ">=3.1" },
+    { name = "pydantic", specifier = ">=2.7" },
+    { name = "pydantic-settings", specifier = ">=2.3" },
+    { name = "python-ulid", specifier = ">=2.7" },
+    { name = "pyyaml", specifier = ">=6.0.3" },
+    { name = "sqlalchemy", specifier = ">=2.0" },
+    { name = "structlog", specifier = ">=24.1" },
+    { name = "typer", specifier = ">=0.12" },
+    { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
+]
+provides-extras = ["pii", "aws"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "bandit", extras = ["toml"], specifier = ">=1.7" },
+    { name = "boto3", specifier = ">=1.34" },
+    { name = "hypothesis", specifier = ">=6.100" },
+    { name = "import-linter", specifier = ">=2.0" },
+    { name = "mcp", specifier = "==2.3.0" },
+    { name = "mutmut", specifier = ">=3.0" },
+    { name = "mypy", specifier = ">=1.10" },
+    { name = "pip-audit", specifier = ">=2.7" },
+    { name = "pytest", specifier = ">=8.2" },
+    { name = "pytest-cov", specifier = ">=5.0" },
+    { name = "pytest-socket", specifier = ">=0.6" },
+    { name = "respx", specifier = ">=0.21" },
+    { name = "ruff", specifier = ">=0.5" },
+    { name = "testcontainers", specifier = ">=4.4" },
+    { name = "types-pyyaml", specifier = ">=6.0.12.20240311" },
+]
+
+[[package]]
 name = "numpy"
 version = "2.4.6"
 source = { registry = "https://pypi.org/simple" }
@@ -1981,104 +2079,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/5e/89/b4a0bcfdf4f71a3dea31379f095929613d7e4528a0996bca6aa964cd0dca/structlog-26.1.0.tar.gz", hash = "sha256:f63a716cbd1b1291cf7661de7794b455acfa4c43c5bcf1630e6ad5ddc1adb3b7", size = 1459881, upload-time = "2026-06-06T07:33:39.348Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/18/489c97b834dfff9cf2fc2507cede4bcd4b11e67f84bc462acd1992496f86/structlog-26.1.0-py3-none-any.whl", hash = "sha256:e081a26d6c373e6d201eca24eede26d8ffab07f88f477822e679183428d3d91e", size = 73764, upload-time = "2026-06-06T07:33:38.046Z" },
-]
-
-[[package]]
-name = "supportagent"
-version = "1.0.0"
-source = { editable = "." }
-dependencies = [
-    { name = "alembic" },
-    { name = "anthropic" },
-    { name = "authlib" },
-    { name = "cel-python" },
-    { name = "cryptography" },
-    { name = "dulwich" },
-    { name = "fastapi" },
-    { name = "httpx" },
-    { name = "jinja2" },
-    { name = "openai" },
-    { name = "psycopg", extra = ["binary"] },
-    { name = "pydantic" },
-    { name = "pydantic-settings" },
-    { name = "python-ulid" },
-    { name = "pyyaml" },
-    { name = "sqlalchemy" },
-    { name = "structlog" },
-    { name = "typer" },
-    { name = "uvicorn", extra = ["standard"] },
-]
-
-[package.optional-dependencies]
-aws = [
-    { name = "boto3" },
-]
-pii = [
-    { name = "presidio-analyzer" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "bandit" },
-    { name = "boto3" },
-    { name = "hypothesis" },
-    { name = "import-linter" },
-    { name = "mcp" },
-    { name = "mutmut" },
-    { name = "mypy" },
-    { name = "pip-audit" },
-    { name = "pytest" },
-    { name = "pytest-cov" },
-    { name = "pytest-socket" },
-    { name = "respx" },
-    { name = "ruff" },
-    { name = "testcontainers" },
-    { name = "types-pyyaml" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "alembic", specifier = ">=1.13" },
-    { name = "anthropic", specifier = ">=0.34" },
-    { name = "authlib", specifier = ">=1.3" },
-    { name = "boto3", marker = "extra == 'aws'", specifier = ">=1.34" },
-    { name = "cel-python", specifier = ">=0.1" },
-    { name = "cryptography", specifier = ">=42.0" },
-    { name = "dulwich", specifier = ">=1.2" },
-    { name = "fastapi", specifier = ">=0.115" },
-    { name = "httpx", specifier = ">=0.27" },
-    { name = "jinja2", specifier = ">=3.1" },
-    { name = "openai", specifier = ">=1.30" },
-    { name = "presidio-analyzer", marker = "extra == 'pii'", specifier = ">=2.2.366" },
-    { name = "psycopg", extras = ["binary"], specifier = ">=3.1" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pydantic-settings", specifier = ">=2.3" },
-    { name = "python-ulid", specifier = ">=2.7" },
-    { name = "pyyaml", specifier = ">=6.0.3" },
-    { name = "sqlalchemy", specifier = ">=2.0" },
-    { name = "structlog", specifier = ">=24.1" },
-    { name = "typer", specifier = ">=0.12" },
-    { name = "uvicorn", extras = ["standard"], specifier = ">=0.30" },
-]
-provides-extras = ["pii", "aws"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "bandit", extras = ["toml"], specifier = ">=1.7" },
-    { name = "boto3", specifier = ">=1.34" },
-    { name = "hypothesis", specifier = ">=6.100" },
-    { name = "import-linter", specifier = ">=2.0" },
-    { name = "mcp", specifier = "==2.3.0" },
-    { name = "mutmut", specifier = ">=3.0" },
-    { name = "mypy", specifier = ">=1.10" },
-    { name = "pip-audit", specifier = ">=2.7" },
-    { name = "pytest", specifier = ">=8.2" },
-    { name = "pytest-cov", specifier = ">=5.0" },
-    { name = "pytest-socket", specifier = ">=0.6" },
-    { name = "respx", specifier = ">=0.21" },
-    { name = "ruff", specifier = ">=0.5" },
-    { name = "testcontainers", specifier = ">=4.4" },
-    { name = "types-pyyaml", specifier = ">=6.0.12.20240311" },
 ]
 
 [[package]]

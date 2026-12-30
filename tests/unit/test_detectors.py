@@ -13,8 +13,8 @@ from __future__ import annotations
 
 import pytest
 
-from supportagent.domain.detectors import DetectorClass
-from supportagent.ports.secrets import SecretDetector
+from nineskeepersre.domain.detectors import DetectorClass
+from nineskeepersre.ports.secrets import SecretDetector
 
 # (positive, negative) per detector class — the negative is same-shape but not a
 # secret (01 §7.13). Values are low-entropy fakes, safe for gitleaks.
@@ -73,7 +73,7 @@ _BUILTIN_CLASSES = [
 
 
 def _detector_for(cls: DetectorClass) -> SecretDetector:
-    from supportagent.adapters.llm.detectors import built_in_detectors  # noqa: PLC0415
+    from nineskeepersre.adapters.llm.detectors import built_in_detectors  # noqa: PLC0415
 
     for detector in built_in_detectors():
         if detector.detector_class == cls:
@@ -100,8 +100,8 @@ def test_detectors_golden_positive_and_negative(cls: DetectorClass) -> None:
 
 
 def _redacted(text: str) -> str:
-    from supportagent.adapters.llm.detectors import built_in_detectors  # noqa: PLC0415
-    from supportagent.adapters.llm.redact import Redactor  # noqa: PLC0415
+    from nineskeepersre.adapters.llm.detectors import built_in_detectors  # noqa: PLC0415
+    from nineskeepersre.adapters.llm.redact import Redactor  # noqa: PLC0415
 
     return Redactor(built_in_detectors()).redact(text).text
 

@@ -11,14 +11,14 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.bootstrap import (
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     load_onboarding_gates,
     load_reference_system,
     load_reference_systems,
 )
-from supportagent.entrypoints.cli.main import app
-from supportagent.evals.onboarding import (
+from nineskeepersre.entrypoints.cli.main import app
+from nineskeepersre.evals.onboarding import (
     STAGES,
     OnboardingResult,
     ReferenceSystem,
@@ -131,7 +131,7 @@ def test_a_plugin_for_another_stack_or_a_missing_one_fails(
 @pytest.mark.parametrize(
     ("system_id", "scope"),
     [
-        ("payments-platform", "GRANT DBA TO supportagent"),
+        ("payments-platform", "GRANT DBA TO nineskeepersre"),
         ("payments-platform", "SELECT, INSERT, UPDATE on PAYMENTS"),
         ("customer-analytics", "role ACCOUNTADMIN"),
         ("customer-analytics", "OPERATE on WH_TRANSFORM; RESUME WAREHOUSE"),

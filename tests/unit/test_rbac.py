@@ -12,11 +12,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.setup import SetupService
-from supportagent.domain.errors import AuthorizationDenied, DomainValidationError, NotFound
-from supportagent.domain.rbac import (
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.app.setup import SetupService
+from nineskeepersre.domain.errors import AuthorizationDenied, DomainValidationError, NotFound
+from nineskeepersre.domain.rbac import (
     MATRIX,
     Permission,
     RoleGrant,
@@ -24,7 +24,7 @@ from supportagent.domain.rbac import (
     service_role_scope,
     validate_scope,
 )
-from supportagent.domain.roles import Role
+from nineskeepersre.domain.roles import Role
 from tests.unit.api_support import (
     ADA,
     BOB,

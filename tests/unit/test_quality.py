@@ -17,9 +17,9 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.adapters.llm.cache import CachingLLMProvider
-from supportagent.bootstrap import create_snapshot, detector_recall, eval_config
-from supportagent.domain.quality import (
+from nineskeepersre.adapters.llm.cache import CachingLLMProvider
+from nineskeepersre.bootstrap import create_snapshot, detector_recall, eval_config
+from nineskeepersre.domain.quality import (
     BandScore,
     CaseOutcome,
     QualityGate,
@@ -31,9 +31,9 @@ from supportagent.domain.quality import (
     majority,
     split_violations,
 )
-from supportagent.domain.stats import wilson_lower_bound
-from supportagent.entrypoints.cli.main import app
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from nineskeepersre.domain.stats import wilson_lower_bound
+from nineskeepersre.entrypoints.cli.main import app
+from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
 
 _REPO = Path(__file__).resolve().parents[2]
 _MODEL = "claude-sonnet-4-5-20250929"
@@ -175,7 +175,7 @@ def test_detector_recall_is_measured_on_the_heldout_corpus() -> None:
 
 def test_snapshot_freezes_inputs(tmp_path: Path) -> None:
     cfg = eval_config(
-        _REPO / "supportagent.example.yaml",
+        _REPO / "nineskeepersre.example.yaml",
         live=False,
         catalog=_REPO / "catalog" / "services.example.yaml",
     )
@@ -198,7 +198,7 @@ def test_quality_cli_runs_offline_and_writes_summary(tmp_path: Path) -> None:
         (root / "cases" / src.name).write_text(text, encoding="utf-8")
     manifest = (_REPO / "evals" / "manifest.yaml").read_text(encoding="utf-8")
     manifest = manifest.replace(
-        "config: supportagent.example.yaml", f"config: {_REPO / 'supportagent.example.yaml'}"
+        "config: nineskeepersre.example.yaml", f"config: {_REPO / 'nineskeepersre.example.yaml'}"
     )
     manifest = manifest.replace(
         "catalog: catalog/services.example.yaml",
@@ -241,7 +241,7 @@ def test_quality_cli_refuses_a_leaky_split(tmp_path: Path) -> None:
         )
     manifest = (_REPO / "evals" / "manifest.yaml").read_text(encoding="utf-8")
     manifest = manifest.replace(
-        "config: supportagent.example.yaml", f"config: {_REPO / 'supportagent.example.yaml'}"
+        "config: nineskeepersre.example.yaml", f"config: {_REPO / 'nineskeepersre.example.yaml'}"
     )
     manifest = manifest.replace(
         "catalog: catalog/services.example.yaml",

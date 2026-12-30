@@ -9,9 +9,9 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.tools import oracle
-from supportagent.adapters.tools.kubernetes import PodStatusTool
-from supportagent.adapters.tools.oracle import (
+from nineskeepersre.adapters.tools import oracle
+from nineskeepersre.adapters.tools.kubernetes import PodStatusTool
+from nineskeepersre.adapters.tools.oracle import (
     ALL_SQL,
     LOCKS_SQL,
     SESSIONS_SQL,
@@ -24,8 +24,8 @@ from supportagent.adapters.tools.oracle import (
     OracleTablespacesTool,
     OracleTopSqlTool,
 )
-from supportagent.domain.errors import ToolError
-from supportagent.domain.tools import schema_errors
+from nineskeepersre.domain.errors import ToolError
+from nineskeepersre.domain.tools import schema_errors
 
 pytestmark = pytest.mark.unit
 
@@ -224,7 +224,7 @@ def test_an_oracle_tool_needs_a_bound_database() -> None:
 
 
 def test_the_tools_are_in_the_capability_catalog() -> None:
-    from supportagent.adapters.tools.capabilities import CAPABILITIES  # noqa: PLC0415
+    from nineskeepersre.adapters.tools.capabilities import CAPABILITIES  # noqa: PLC0415
 
     assert {t.name for t in oracle.ORACLE_TOOLS} <= set(CAPABILITIES)
 

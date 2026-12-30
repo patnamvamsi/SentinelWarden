@@ -7,8 +7,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.hashing import canonical_json, payload_hash, plan_hash
+from nineskeepersre.domain.errors import DomainValidationError
+from nineskeepersre.domain.hashing import canonical_json, payload_hash, plan_hash
 
 
 def test_canonical_json_sorted_and_compact() -> None:

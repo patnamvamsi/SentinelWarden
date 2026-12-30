@@ -18,31 +18,31 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.cel.check import CelCheck
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.approvals import ApprovalService
-from supportagent.app.gate import GateService
-from supportagent.app.outbox import OutboxWriter
-from supportagent.app.queries import AdminQueries, auto_timeline
-from supportagent.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
-from supportagent.app.setup import SetupService
-from supportagent.domain.auto import AutoConditions
-from supportagent.domain.errors import (
+from nineskeepersre.adapters.cel.check import CelCheck
+from nineskeepersre.adapters.crypto.aead import Aead
+from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore
+from nineskeepersre.adapters.db.repos.events import SqlEventSink
+from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.app.approvals import ApprovalService
+from nineskeepersre.app.gate import GateService
+from nineskeepersre.app.outbox import OutboxWriter
+from nineskeepersre.app.queries import AdminQueries, auto_timeline
+from nineskeepersre.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
+from nineskeepersre.app.setup import SetupService
+from nineskeepersre.domain.auto import AutoConditions
+from nineskeepersre.domain.errors import (
     CheckUnevaluated,
     ConcurrencyConflict,
     DomainValidationError,
 )
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.catalog import Catalog
-from supportagent.domain.model.runbook import RcaBudget
-from supportagent.domain.rbac import RoleGrant
-from supportagent.domain.readiness import ReadinessPolicy
-from supportagent.domain.roles import Role
-from supportagent.domain.slots import SlotName
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.catalog import Catalog
+from nineskeepersre.domain.model.runbook import RcaBudget
+from nineskeepersre.domain.rbac import RoleGrant
+from nineskeepersre.domain.readiness import ReadinessPolicy
+from nineskeepersre.domain.roles import Role
+from nineskeepersre.domain.slots import SlotName
 from tests.integration.test_sop_requests_db import _SOP, _docs
 from tests.integration.test_wp110_rca import _ROUTED
 from tests.unit.test_rca import (

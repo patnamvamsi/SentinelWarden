@@ -8,18 +8,18 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.files.eval_loader import load_yaml_document
-from supportagent.adapters.llm.client import CachingLLMProvider
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.files.eval_loader import load_yaml_document
+from nineskeepersre.adapters.llm.client import CachingLLMProvider
+from nineskeepersre.bootstrap import (
     KNOWN_TOOL_SCHEMAS,
     LabPipeline,
     build_lab_pipeline,
     load_lab,
 )
-from supportagent.domain.errors import ConfigError, ToolError
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.trace import TraceContext
-from supportagent.evals.lab import (
+from nineskeepersre.domain.errors import ConfigError, ToolError
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.evals.lab import (
     LabGates,
     LabOutcome,
     LabScenario,
@@ -31,7 +31,7 @@ from supportagent.evals.lab import (
     score_outcome,
     select_split,
 )
-from supportagent.ports.llm import LLMProvider, ProviderRequest, ProviderResponse
+from nineskeepersre.ports.llm import LLMProvider, ProviderRequest, ProviderResponse
 from tests.unit.test_triage_service import _shadow_config
 
 _REPO = Path(__file__).resolve().parents[2]

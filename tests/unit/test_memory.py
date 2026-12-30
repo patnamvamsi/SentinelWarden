@@ -13,18 +13,18 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.app.gate import GateService
-from supportagent.app.memory import CaseMemory
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.memory import MemoryDoc, bm25_scores, rank
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.triage import Triaged
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.llm.detectors import built_in_detectors
+from nineskeepersre.adapters.llm.redact import Redactor
+from nineskeepersre.app.gate import GateService
+from nineskeepersre.app.memory import CaseMemory
+from nineskeepersre.domain.errors import DomainValidationError
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.memory import MemoryDoc, bm25_scores, rank
+from nineskeepersre.domain.model.action import ActionSpec, TargetRef
+from nineskeepersre.domain.model.alert import AlertEvent
+from nineskeepersre.domain.model.triage import Triaged
+from nineskeepersre.domain.trace import TraceContext
 from tests.builders import an_alert
 from tests.unit.api_support import catalog
 from tests.unit.test_triage_service import _evt, _llm_json, _wire

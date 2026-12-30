@@ -18,11 +18,11 @@ from typing import Any
 
 import pytest
 
-from supportagent.domain.detectors import DetectorClass
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.triage import TriageResult
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.domain.detectors import DetectorClass
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.triage import TriageResult
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.domain.trace import TraceContext
 
 # One trace per test (01 §4): the LLM call runs in its own span.
 _TRACE = TraceContext.new("acme", "trace_0001", "span_llm")

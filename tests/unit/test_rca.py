@@ -24,30 +24,30 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from supportagent.adapters.cel import check as cel_check
-from supportagent.adapters.cel.check import CelCheckCompiler
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.events import RecordingEventSink
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.runbook_loader import load_probes, load_runbooks
-from supportagent.adapters.tools.airflow import SCHEMA as AIRFLOW_SCHEMA
-from supportagent.adapters.tools.gha import SCHEMA as GHA_SCHEMA
-from supportagent.adapters.tools.logs import SCHEMA as LOGS_SCHEMA
-from supportagent.app.rca import Budget, Knowledge, RcaCase, RcaService
-from supportagent.domain.errors import CheckUnevaluated, ConfigError, ToolError
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.rca_reduce import (
+from nineskeepersre.adapters.cel import check as cel_check
+from nineskeepersre.adapters.cel.check import CelCheckCompiler
+from nineskeepersre.adapters.fakes.clock import FrozenClock
+from nineskeepersre.adapters.fakes.events import RecordingEventSink
+from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.files.runbook_loader import load_probes, load_runbooks
+from nineskeepersre.adapters.tools.airflow import SCHEMA as AIRFLOW_SCHEMA
+from nineskeepersre.adapters.tools.gha import SCHEMA as GHA_SCHEMA
+from nineskeepersre.adapters.tools.logs import SCHEMA as LOGS_SCHEMA
+from nineskeepersre.app.rca import Budget, Knowledge, RcaCase, RcaService
+from nineskeepersre.domain.errors import CheckUnevaluated, ConfigError, ToolError
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.rca_reduce import (
     Claim,
     StepResult,
     apply_verdict,
     order_by_prior,
     reduce,
 )
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.ports.tools import ToolResult
 from tests.unit.api_support import ADA, catalog, login, make_client, seed_proposal
 
 ROOT = Path(__file__).resolve().parents[2]

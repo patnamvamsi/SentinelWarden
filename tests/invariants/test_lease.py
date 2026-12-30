@@ -10,10 +10,10 @@ from __future__ import annotations
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
 
-from supportagent.adapters.db.repos.leases import LeaseRepo, SqlLease
-from supportagent.adapters.db.tables import leases
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.clock import FrozenClock
+from nineskeepersre.adapters.db.repos.leases import LeaseRepo, SqlLease
+from nineskeepersre.adapters.db.tables import leases
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.clock import FrozenClock
 
 
 def _lease(db: Engine, name: str) -> tuple[str, int]:

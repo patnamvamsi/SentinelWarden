@@ -14,11 +14,11 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.jira import JIRA_MANIFEST, JiraError
-from supportagent.adapters.jira.connector import adf_text
-from supportagent.adapters.servicenow.mapping import record_to_alert
-from supportagent.domain.severity import Severity
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from nineskeepersre.adapters.jira import JIRA_MANIFEST, JiraError
+from nineskeepersre.adapters.jira.connector import adf_text
+from nineskeepersre.adapters.servicenow.mapping import record_to_alert
+from nineskeepersre.domain.severity import Severity
+from nineskeepersre.ports.tickets import NoteVisibility, RecordType
 from tests.builders import T0
 from tests.contract.conftest import jira_stack
 

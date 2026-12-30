@@ -28,12 +28,12 @@ import pytest
 import sqlalchemy as sa
 from typer.testing import CliRunner
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.tools.signal_history import HttpSignalHistory
-from supportagent.app.graph_review import GraphReview
-from supportagent.app.readiness_store import ReadinessStore
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.tools.signal_history import HttpSignalHistory
+from nineskeepersre.app.graph_review import GraphReview
+from nineskeepersre.app.readiness_store import ReadinessStore
+from nineskeepersre.bootstrap import (
     _catalog_view,
     _outcome_labels,
     _UnrecordedProvider,
@@ -44,11 +44,11 @@ from supportagent.bootstrap import (
     onboarding_control_for,
     run_autopilot,
 )
-from supportagent.config.loader import load_config
-from supportagent.config.local_install import parse_env
-from supportagent.domain.errors import LLMUnavailable
-from supportagent.entrypoints.cli.main import app
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from nineskeepersre.config.loader import load_config
+from nineskeepersre.config.local_install import parse_env
+from nineskeepersre.domain.errors import LLMUnavailable
+from nineskeepersre.entrypoints.cli.main import app
+from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.system_d import PROXY, ROOT, SystemD
 
@@ -92,7 +92,7 @@ def _install(tmp_path: Path) -> tuple[Any, str]:
     result = CliRunner().invoke(app, ["init", "--dir", str(out), "--answers", str(answers)])
     assert result.exit_code == 0, result.output
     (out / "catalog.yaml").write_text(_WRITER)
-    config = load_config(out / "supportagent.yaml", parse_env((out / ".env").read_text()))
+    config = load_config(out / "nineskeepersre.yaml", parse_env((out / ".env").read_text()))
     knowledge = {"sources": [{"kind": "git_markdown", "space": "ops", "path": str(_RUNBOOKS)}]}
     config = config.model_copy(
         update={
@@ -292,7 +292,9 @@ def test_system_d_self_onboards_end_to_end(  # noqa: PLR0912, PLR0915 — one st
         config, engine=db, master_key=master_key, clock=clock, transport=system.transport
     )
     with binding_uow:
-        bound = binding.bind(f"http://supportagent:{system.proxy_token}@{PROXY}:2375", actor="ada")
+        bound = binding.bind(
+            f"http://nineskeepersre:{system.proxy_token}@{PROXY}:2375", actor="ada"
+        )
         binding_uow.commit()
     assert bound.bound, bound
     assert system.acted == [("sa-control-canary", "restart")], "binding probes only the canary"

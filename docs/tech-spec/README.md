@@ -1,6 +1,6 @@
-# SupportAgent Technical Specification
+# NinesKeeperSRE Technical Specification
 
-**Audience:** engineers and coding agents implementing SupportAgent.
+**Audience:** engineers and coding agents implementing NinesKeeperSRE.
 **Spec version:** `tech-spec 1.3.0` (2026-12-02: the v0.3 refinement pass, [13-wp-v0.3.md](13-wp-v0.3.md); the v0.1 and v0.2 passes were ADRs and their WP files, without a version bump). It aligns with `ARCHITECTURE.md` (frozen for v0.0) and `ROADMAP.md` (v0.0 wk 1–4 → v1.0 wk 24).
 **Precedence:** [ARCHITECTURE.md](../spec/ARCHITECTURE.md) defines *what must be true*. This tech spec defines *how to build it*. If they conflict, ARCHITECTURE wins, and the conflict is a bug in this spec, fixed through an ADR ([../adr/](../adr/)).
 
@@ -15,7 +15,7 @@ The design docs (`docs/spec/`) state guarantees, contracts, a data model and a r
 | Exact module boundaries, dependency rules and package layout | [01-architecture-and-contracts.md](01-architecture-and-contracts.md) §1–2 |
 | Interface (port) signatures, domain types with field-level validation, error taxonomy | [01-architecture-and-contracts.md](01-architecture-and-contracts.md) §3–6 |
 | Exact algorithms (normalize, fingerprint, canonical hashing, idempotency keys, reconciliation markers, Wilson bound, storm grouping) | [01-architecture-and-contracts.md](01-architecture-and-contracts.md) §7 |
-| `supportagent.yaml` schema, HTTP API, CLI, prompt files, ServiceNow API mapping | [02-interfaces.md](02-interfaces.md) |
+| `nineskeepersre.yaml` schema, HTTP API, CLI, prompt files, ServiceNow API mapping | [02-interfaces.md](02-interfaces.md) |
 | Complete DDL for every table, migration order, both SQL dialects | [03-data-and-migrations.md](03-data-and-migrations.md) |
 | Test strategy, fakes, fixtures, test-ID registry, CI pipeline | [04-test-strategy.md](04-test-strategy.md) |
 | Coding standards, TDD loop, design patterns, review checklist | [05-engineering-standards.md](05-engineering-standards.md) |

@@ -13,21 +13,21 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.adapters.files.plugin_loader import LoadedPlugin
-from supportagent.adapters.tools.mcp import McpBoundTool, McpHttpClient
-from supportagent.bootstrap import merge_capabilities
-from supportagent.domain.errors import ConfigError, ToolError
-from supportagent.domain.graph import EdgeFact, NodeFact
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.model.plugin import (
+from nineskeepersre.adapters.files.graph_extract import structured_facts
+from nineskeepersre.adapters.files.plugin_loader import LoadedPlugin
+from nineskeepersre.adapters.tools.mcp import McpBoundTool, McpHttpClient
+from nineskeepersre.bootstrap import merge_capabilities
+from nineskeepersre.domain.errors import ConfigError, ToolError
+from nineskeepersre.domain.graph import EdgeFact, NodeFact
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.model.plugin import (
     CapabilitySpec,
     Extractor,
     ExtractRule,
     PluginManifest,
 )
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.domain.tiers import Tier, TrustClass
+from nineskeepersre.domain.trace import TraceContext
 from tests.unit.test_mcp_binding import FakeMcpServer, _registry, _text
 
 pytestmark = pytest.mark.unit
@@ -334,7 +334,7 @@ def test_an_extractor_is_built_in_or_declared_not_both() -> None:
 
 def test_a_container_rule_names_its_component_and_known_values() -> None:
     """BL-058: a container template fills from the rule's groups, ``{dir}`` and ``vars``."""
-    from supportagent.domain.model.plugin import Extractor  # noqa: PLC0415
+    from nineskeepersre.domain.model.plugin import Extractor  # noqa: PLC0415
 
     rule = {"key": r"^services\.(?P<svc>[^.]+)\.image$", "value": ".+"}
     subject = {"component": {"id": "service:{svc}", "kind": "Service"}}

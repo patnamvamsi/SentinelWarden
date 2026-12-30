@@ -1,28 +1,28 @@
 # Staging on the LAN host
 
-Runbook step 3 (06 §6 exit demo, BL-023): SupportAgent in shadow mode on a LAN host,
+Runbook step 3 (06 §6 exit demo, BL-023): NinesKeeperSRE in shadow mode on a LAN host,
 against a ServiceNow developer instance, with Keycloak as a real OIDC provider and Qwen on
 LM Studio as the classify model. Replace `staging.example.internal` with your host's name
 or address and `dev000000` with your developer instance in `compose.yaml`,
-`supportagent.yaml`, `catalog.yaml` and `keycloak-setup.sh` before the first start.
+`nineskeepersre.yaml`, `catalog.yaml` and `keycloak-setup.sh` before the first start.
 
 | Service | URL | Notes |
 |---|---|---|
-| SupportAgent | http://staging.example.internal:8800/ui | API, admin UI and worker in one container |
-| Keycloak | http://staging.example.internal:8880 | realm `supportagent`; users `ada` (admin on first login) and `bob` |
+| NinesKeeperSRE | http://staging.example.internal:8800/ui | API, admin UI and worker in one container |
+| Keycloak | http://staging.example.internal:8880 | realm `nineskeepersre`; users `ada` (admin on first login) and `bob` |
 | Postgres 16 | internal | volume `pgdata` |
 
 ## First start
 
-Copy the repo to `~/supportagent-staging` on the host (no `.env` files), then:
+Copy the repo to `~/nineskeepersre-staging` on the host (no `.env` files), then:
 
 ```bash
-cd ~/supportagent-staging/docker/staging
+cd ~/nineskeepersre-staging/docker/staging
 cp staging.env.example .env && chmod 600 .env    # fill it in; single-quote special values
 docker compose --env-file .env up -d postgres keycloak
 ./keycloak-setup.sh                              # realm, client, users; writes OIDC_CLIENT_SECRET
-docker compose --env-file .env run --rm app migrate --config docker/staging/supportagent.yaml
-docker compose --env-file .env run --rm app doctor --config docker/staging/supportagent.yaml
+docker compose --env-file .env run --rm app migrate --config docker/staging/nineskeepersre.yaml
+docker compose --env-file .env run --rm app doctor --config docker/staging/nineskeepersre.yaml
 docker compose --env-file .env up -d app
 ```
 

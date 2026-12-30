@@ -23,7 +23,7 @@ One model for everything pluggable. A plugin is `plugins/<id>/plugin.yaml` and c
 
 **Catalogues and install (ADR-0017).** Available plugins come from catalogues, each a directory laid out like `plugins/` with its own pinned `index.yaml`. A catalogue plugin is one directory, its pack in `pack/`, and its pin covers every file (`tree_sha256`, except cached `recordings/`).
 
-`onboard run` detects over installed and available plugins. Configured with `plugins.auto_install: first-party`, it installs each detected first-party plugin; otherwise each one is listed as needed. `supportagent plugin install <id>` approves one. Either way the plugin is copied in, pinned, and proved on its own lab with this instance's model. If it doesn't pass here, it is installed as a `skeleton`: it can be detected and ask for access, but its classes can't be ready. An instance can install into a writable directory (`SUPPORTAGENT_PLUGINS_DIR`) instead of the shipped `plugins/`.
+`onboard run` detects over installed and available plugins. Configured with `plugins.auto_install: first-party`, it installs each detected first-party plugin; otherwise each one is listed as needed. `nineskeepersre plugin install <id>` approves one. Either way the plugin is copied in, pinned, and proved on its own lab with this instance's model. If it doesn't pass here, it is installed as a `skeleton`: it can be detected and ask for access, but its classes can't be ready. An instance can install into a writable directory (`NINESKEEPERSRE_PLUGINS_DIR`) instead of the shipped `plugins/`.
 
 **When nothing covers it (ADR-0017).** The `gaps` step of `onboard run` (or `onboard gaps`) reports:
 - repositories no extractor claimed, with their manifests (`go.mod`, `Gemfile`, `*.csproj`);
@@ -31,11 +31,11 @@ One model for everything pluggable. A plugin is `plugins/<id>/plugin.yaml` and c
 - operational incidents with no known cause;
 - pack checks on capabilities nothing provides.
 
-`supportagent plugin new go --from go.mod` scaffolds a skeleton plugin from such a gap, in `plugin-drafts/`, outside the registry. It detects the manifest and, where the format allows (`package.json`, `go.mod`, `composer.json`), claims the repository's component. Add its causes and a pack, then put it in a catalogue or `plugins/` and pin it. The `lines` extractor format reads plain manifests: one `key value` per line.
+`nineskeepersre plugin new go --from go.mod` scaffolds a skeleton plugin from such a gap, in `plugin-drafts/`, outside the registry. It detects the manifest and, where the format allows (`package.json`, `go.mod`, `composer.json`), claims the repository's component. Add its causes and a pack, then put it in a catalogue or `plugins/` and pin it. The `lines` extractor format reads plain manifests: one `key value` per line.
 
-**Disabling.** `supportagent plugin disable <id>` takes an installed plugin out of detection and packs without uninstalling it. It stays pinned, with `disabled: true` in the index. `plugin enable <id>` puts it back. Both are audited.
+**Disabling.** `nineskeepersre plugin disable <id>` takes an installed plugin out of detection and packs without uninstalling it. It stays pinned, with `disabled: true` in the index. `plugin enable <id>` puts it back. Both are audited.
 
-**Pinned.** `plugins/index.yaml` records each plugin's version and the sha256 of its manifest. A manifest that changes without being re-pinned doesn't load, and neither does a plugin directory the index doesn't list. After reviewing a change, run `supportagent plugin index`. Signatures come with external catalogs.
+**Pinned.** `plugins/index.yaml` records each plugin's version and the sha256 of its manifest. A manifest that changes without being re-pinned doesn't load, and neither does a plugin directory the index doesn't list. After reviewing a change, run `nineskeepersre plugin index`. Signatures come with external catalogs.
 
 **Status.** `skeleton` means the plugin's contracts and detectors exist, so it can be detected and requested, but its knowledge hasn't been evaluated. Its incident classes can't leave shadow mode. A plugin becomes `evaluated` once its pack passes its lab gates. `oracle`, `java-spring`, `kubernetes` (WP-O6a) and `python-postgres` are evaluated.
 
@@ -44,11 +44,11 @@ One model for everything pluggable. A plugin is `plugins/<id>/plugin.yaml` and c
 **Backends.** `oracle.*` is first-party (`adapters/tools/oracle.py`): fixed `SELECT`s over the views `oracle_ro` grants, each in a read-only transaction that is rolled back. A deployment configures `tools.oracle.databases.<name>.dsn_env` and installs `python-oracledb` itself; it is not a core dependency. `k8s.pod_status` and `changes.recent` were first-party already.
 
 ```bash
-supportagent plugin list
-supportagent plugin show oracle
-supportagent plugin validate
-supportagent onboard detect evals/onboarding/system-a     # which plugins a system needs, and why
-supportagent eval onboarding                              # the lab; the plugins stage is enforced
+nineskeepersre plugin list
+nineskeepersre plugin show oracle
+nineskeepersre plugin validate
+nineskeepersre onboard detect evals/onboarding/system-a     # which plugins a system needs, and why
+nineskeepersre eval onboarding                              # the lab; the plugins stage is enforced
 ```
 
 | Plugin | For | Access it asks for |

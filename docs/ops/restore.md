@@ -1,10 +1,10 @@
 # Restore runbook (SQLite + Litestream)
 
-SupportAgent's SQLite file (`/data/sa.db`) is the system of record. Litestream (`docker/litestream.yml`) streams its WAL to object storage. This runbook brings it back. CI tests the point-in-time restore on every PR (WP-208, `tests/integration/test_pitr.py`): a database replicated with Litestream v0.3.13, a corruption injected, and a restore to a moment before it. The commands below are checked against that Litestream's own flags. Still rehearse it on staging each release, against your real replica.
+NinesKeeperSRE's SQLite file (`/data/sa.db`) is the system of record. Litestream (`docker/litestream.yml`) streams its WAL to object storage. This runbook brings it back. CI tests the point-in-time restore on every PR (WP-208, `tests/integration/test_pitr.py`): a database replicated with Litestream v0.3.13, a corruption injected, and a restore to a moment before it. The commands below are checked against that Litestream's own flags. Still rehearse it on staging each release, against your real replica.
 
 ## Before you start
 
-- Stop the writers: `supportagent run`, or `serve` and `worker`. Two processes writing during a restore is how you lose data.
+- Stop the writers: `nineskeepersre run`, or `serve` and `worker`. Two processes writing during a restore is how you lose data.
 - Keep the damaged file: `mv /data/sa.db /data/sa.db.broken`.
 - Have the replica credentials in the environment: `LITESTREAM_BUCKET`, `LITESTREAM_ENDPOINT`, `LITESTREAM_ACCESS_KEY_ID`, `LITESTREAM_SECRET_ACCESS_KEY`.
 
@@ -25,8 +25,8 @@ litestream restore -config docker/litestream.yml -timestamp 2026-10-21T08:55:00Z
 ## Verify, then restart
 
 ```bash
-supportagent migrate
-supportagent doctor
+nineskeepersre migrate
+nineskeepersre doctor
 ```
 
 `doctor`'s `db` check must pass (schema at head, foreign keys on). Then restart the processes.

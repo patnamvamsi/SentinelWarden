@@ -9,18 +9,18 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine
 
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
+from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from nineskeepersre.bootstrap import (
     REJECTED_CALIBRATION,
     _build_calibration,
     _classifier_calibration,
     build_worker,
 )
-from supportagent.config.schema import AppConfig
-from supportagent.domain.classification import calibrated_score
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.model.calibration import CalibrationTable
+from nineskeepersre.config.schema import AppConfig
+from nineskeepersre.domain.classification import calibrated_score
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.model.calibration import CalibrationTable
 from tests.integration.test_shadow_worker import _config
 
 
@@ -41,7 +41,7 @@ def test_rejected_calibration_scores_every_label_zero(
     config = _mismatched(tmp_path)
     with pytest.raises(ConfigError, match="does not match"):
         _build_calibration(config)  # doctor's strict path still fails, with the reason
-    with caplog.at_level(logging.ERROR, logger="supportagent.bootstrap"):
+    with caplog.at_level(logging.ERROR, logger="nineskeepersre.bootstrap"):
         table = _classifier_calibration(config)
     assert table.snapshot_id == REJECTED_CALIBRATION
     assert table.labels == {}

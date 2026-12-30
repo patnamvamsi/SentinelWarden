@@ -14,11 +14,11 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.tools.mcp import verify_server
-from supportagent.adapters.tools.mcp_stdio import McpStdioClient
-from supportagent.config.schema import McpServer
-from supportagent.domain.errors import ToolError
-from supportagent.domain.tiers import TrustClass
+from nineskeepersre.adapters.tools.mcp import verify_server
+from nineskeepersre.adapters.tools.mcp_stdio import McpStdioClient
+from nineskeepersre.config.schema import McpServer
+from nineskeepersre.domain.errors import ToolError
+from nineskeepersre.domain.tiers import TrustClass
 
 pytestmark = pytest.mark.unit
 
@@ -107,9 +107,9 @@ def test_config_takes_a_url_or_a_command() -> None:
 
 
 def test_the_loader_passes_only_named_variables() -> None:
-    from supportagent.bootstrap import binding_identities  # noqa: PLC0415
-    from supportagent.config.loader import _resolve_secrets  # noqa: PLC0415
-    from supportagent.domain.errors import ConfigError  # noqa: PLC0415
+    from nineskeepersre.bootstrap import binding_identities  # noqa: PLC0415
+    from nineskeepersre.config.loader import _resolve_secrets  # noqa: PLC0415
+    from nineskeepersre.domain.errors import ConfigError  # noqa: PLC0415
     from tests.unit.test_mcp_binding import _config  # noqa: PLC0415
 
     raw = {

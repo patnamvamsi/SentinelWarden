@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.files.comms_loader import load_comms_catalog
-from supportagent.adapters.servicenow.semantics import ServiceNowSemantics
-from supportagent.app.comms import human_record_state
-from supportagent.domain.comms import AllowedField, PlanSpec, interval_slot, render
-from supportagent.domain.errors import ConfigError, DomainValidationError
-from supportagent.domain.hashing import payload_hash
-from supportagent.domain.model.ticket import ChangeRecord
+from nineskeepersre.adapters.files.comms_loader import load_comms_catalog
+from nineskeepersre.adapters.servicenow.semantics import ServiceNowSemantics
+from nineskeepersre.app.comms import human_record_state
+from nineskeepersre.domain.comms import AllowedField, PlanSpec, interval_slot, render
+from nineskeepersre.domain.errors import ConfigError, DomainValidationError
+from nineskeepersre.domain.hashing import payload_hash
+from nineskeepersre.domain.model.ticket import ChangeRecord
 
 _REPO = Path(__file__).resolve().parents[2]
 

@@ -17,8 +17,8 @@ import httpx
 import pytest
 import yaml
 
-from supportagent.adapters.files.preclass_loader import load_preclass_rules
-from supportagent.adapters.files.signal_rules import (
+from nineskeepersre.adapters.files.preclass_loader import load_preclass_rules
+from nineskeepersre.adapters.files.signal_rules import (
     LOKI_RULES,
     PROMETHEUS_RULES,
     REVIEW_FILE,
@@ -27,15 +27,15 @@ from supportagent.adapters.files.signal_rules import (
     write_review,
     write_rules,
 )
-from supportagent.adapters.tools.signal_history import HttpSignalHistory
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.tools.signal_history import HttpSignalHistory
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     _UnrecordedProvider,
     apply_detectors,
     onboard_detectors,
 )
-from supportagent.domain.alertmanager import map_alertmanager
-from supportagent.domain.signal_detectors import (
+from nineskeepersre.domain.alertmanager import map_alertmanager
+from nineskeepersre.domain.signal_detectors import (
     MIN_HISTORY_STEPS,
     STEP_S,
     Signals,
@@ -181,7 +181,7 @@ def test_detector_rule_files_valid(tmp_path: Path) -> None:
     ):
         doc = yaml.safe_load((tmp_path / name).read_text())
         (group,) = doc["groups"]
-        assert group["name"] == "supportagent-detectors"
+        assert group["name"] == "nineskeepersre-detectors"
         assert {r["alert"] for r in group["rules"]} == engine_alerts
         for rule in group["rules"]:
             assert rule["expr"] and rule["labels"]["severity"] in {"critical", "warning"}
@@ -257,7 +257,7 @@ def test_history_reads_the_deployment_signals() -> None:
 
 
 def test_shared_silence_is_a_collection_gap() -> None:
-    from supportagent.adapters.tools.signal_history import _unknown_when_all_silent  # noqa: PLC0415
+    from nineskeepersre.adapters.tools.signal_history import _unknown_when_all_silent  # noqa: PLC0415
 
     volume: dict[str, list[float | None]] = {
         "a": [1.0, 0.0, 0.0],

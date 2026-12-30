@@ -1,4 +1,4 @@
-"""WP-014: ``supportagent stats`` and ``supportagent shadow import`` wiring."""
+"""WP-014: ``nineskeepersre stats`` and ``nineskeepersre shadow import`` wiring."""
 
 from __future__ import annotations
 
@@ -10,11 +10,11 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.app.stats import AgreementStat, LatencyStat, StatsReport
-from supportagent.domain.model.shadow import ShadowRecord
-from supportagent.entrypoints.cli import shadow as shadow_cli
-from supportagent.entrypoints.cli import stats as stats_cli
-from supportagent.entrypoints.cli.main import app
+from nineskeepersre.app.stats import AgreementStat, LatencyStat, StatsReport
+from nineskeepersre.domain.model.shadow import ShadowRecord
+from nineskeepersre.entrypoints.cli import shadow as shadow_cli
+from nineskeepersre.entrypoints.cli import stats as stats_cli
+from nineskeepersre.entrypoints.cli.main import app
 
 
 def _report(mode: str) -> StatsReport:

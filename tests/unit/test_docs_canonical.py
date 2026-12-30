@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from supportagent.domain.kinds import ActionKind
+from nineskeepersre.domain.kinds import ActionKind
 
 SPEC_DIR = Path(__file__).resolve().parents[2] / "docs" / "spec"
 

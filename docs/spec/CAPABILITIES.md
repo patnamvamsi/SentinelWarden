@@ -1,4 +1,4 @@
-# SupportAgent — Capability Model
+# NinesKeeperSRE — Capability Model
 
 > Companion to [ROADMAP.md](ROADMAP.md) and [ARCHITECTURE.md](ARCHITECTURE.md). The roadmap says *when*; this document says *what*; the architecture document says *how it is built* (components, loops, routing, knowledge graph).
 > Decisions baked in (agreed): the approval promise is **T2-and-above is always gated (or customer-owned-allowlisted); T1-internal actions are policy-allowed by default — every execution traces to a human approval or a customer-owned policy entry, enforced at the DB layer**; job re-runs are **gated-by-default + customer allowlist**; the first-party tool set is **log files, Airflow, GitHub Actions, ServiceNow** (cron re-invoke deferred — code-execution capability); the learning ladder ships as **case memory v0.1 → runbook distillation v0.2 (holdout disjoint in time *and* signature, never cases generated from the source incident — train-on-test is disallowed) → prompt/KB evolution v0.3 (in scope by requirement, *not* the v1.0 headline)**; service requests support **both ServiceNow catalog mapping and generic templates**; paging is **enrich-only in v0.x** (`enrich_page` attaches to existing pages; `create_page` is not implemented, and an external paging integration is a deployment prerequisite); the release cut is **v0.0 = the full trust chain (gate, dedup, redaction, outbox, replay, OIDC identity, no-self-approval) on the ServiceNow adapter — the walking skeleton on a design partner's real tickets; v0.1 = triage + gated comms + RCA-lite + case memory + sync/takeover + RBAC + storm handling + shadow counterfactual baseline** (MCP deferred to v0.2), with two-person rule, DLP beyond the plan-level field allowlist, Litestream PITR, re-run decisions, service requests, and runbook distillation in v0.2. A **design partner with historical ticket data is a hard dependency** (§6).
@@ -47,7 +47,7 @@ Every tool, action, and learned artifact maps to exactly one tier. Tiers are ass
 
 **Allowlist semantics (the job re-run decision) — the DB is authoritative, YAML is a *request*:**
 ```yaml
-# supportagent.yaml — a REQUEST for grants, not the grant itself
+# nineskeepersre.yaml — a REQUEST for grants, not the grant itself
 allowlist:
   - action: job_rerun
     system: airflow
@@ -61,8 +61,8 @@ allowlist:
     scope: rerun_failed_only            # only "re-run failed jobs", never full re-run
 ```
 
-- **`supportagent grants request --from config`** turns each YAML entry into `policy_grants` rows with `status='requested'`. A pattern target is **expanded against the service catalog into one literal-scope row per concrete target** (for example `gha:repo:acme/prod-api:workflow:deploy.yml:rerun_failed_only`). Requested rows are **not enforceable**. They become enforceable only when an **admin (≠ the requester; a schema CHECK enforces this)** approves them in the admin UI, which stamps `status='approved'`, `granted_by`, `granted_at_ts` and `valid_to_ts` (anchored at approval time). The **DB is the single source of truth** (ARCH §6.4): the outbox trigger (ARCH §6.2) matches `policy_grants` by **exact** scope, never YAML and never a pattern.
-- Every auto-executed granted action is still traced, idempotency-keyed, and reported in `supportagent stats` with the exact `policy_grants` row that authorized it.
+- **`nineskeepersre grants request --from config`** turns each YAML entry into `policy_grants` rows with `status='requested'`. A pattern target is **expanded against the service catalog into one literal-scope row per concrete target** (for example `gha:repo:acme/prod-api:workflow:deploy.yml:rerun_failed_only`). Requested rows are **not enforceable**. They become enforceable only when an **admin (≠ the requester; a schema CHECK enforces this)** approves them in the admin UI, which stamps `status='approved'`, `granted_by`, `granted_at_ts` and `valid_to_ts` (anchored at approval time). The **DB is the single source of truth** (ARCH §6.4): the outbox trigger (ARCH §6.2) matches `policy_grants` by **exact** scope, never YAML and never a pattern.
+- Every auto-executed granted action is still traced, idempotency-keyed, and reported in `nineskeepersre stats` with the exact `policy_grants` row that authorized it.
 - **Product rule:** customer-facing kinds can never be authorized by a grant. The INV-01 trigger rejects them on the policy path using a **literal kind list generated from code** (`CUSTOMER_FACING_KINDS`, ARCH §12.2; `test_customer_comm_never_by_policy_grant`). Internal posts can be.
 - The agent never self-approves, never widens a grant, and never proposes grant changes — T3-human-only.
 - **RBAC / separation of duties (C21):** roles per `action_kind × service × risk`; an approver **cannot approve an action they created (v0.0, `trg_no_self_approval`)**; **two-person rule for high-risk actions (v0.2)**; ticket-comment approval is **not** a valid channel for state-changing actions (a customer commenting on their own ticket is otherwise a privilege-escalation path) — approvals go through the authenticated admin surface only, bound to the exact `payload_hash` (ARCH §6.4).
@@ -129,7 +129,7 @@ comms_plan:
 - **Plan-level approval (anti-fatigue):** a plan is a proposal of kind `comms_plan`, approved through the normal approval path (RBAC, no-self-approval, hash-bound). Approve the **plan** once (audience + cadence + template + which fields may vary, each with its source); updates that change only allowlisted enum/status fields auto-send; **free-text** changes to customer comms are gated individually. Approve-time and rubber-stamp rate are v0.1 metrics — fatigue is *measured*, not assumed (ARCH §6.3).
 - **Outbound DLP (C4, comms engine — *not* C18):** in v0.1, customer-facing sends are restricted to the plan's `allowed_fields` (field-allowlist DLP). From v0.2 (WP-207), the outbox executor also scans customer-facing bodies with the secret and card detectors and blocks a send on a hit, recording counts only. C18 (INV-06) is a different mechanism: redaction of **LLM-bound** payloads inside the client (§6.1).
 - **Duty loop schedule:** every N minutes (prov.), for each active case: post due min-interval updates (under `human_owned`, render them as **drafts for the owner** instead of sending, ARCH §8.2), ping the owner when progress is stale (>4h, configurable), raise SLA countdown, and at close (v0.2) draft the post-incident review and schedule the 24h post-resolution follow-up.
-- **Comms history** is part of the case record and the trace; `supportagent stats` reports comms debt (updates owed but not sent, and why).
+- **Comms history** is part of the case record and the trace; `nineskeepersre stats` reports comms debt (updates owed but not sent, and why).
 
 ### 4.2 Job re-run decisions (C6) — the guardrail, resolved
 
@@ -193,7 +193,7 @@ tools:
       - {name: history,  class: read,               tier: T0}
       - {name: rerun,    class: state-changing,     tier: T2, allowed_scopes: [dag:nightly-sync]}
   - name: logs
-    mcp: {command: "supportagent-mcp logs --allow /var/log/prod,/srv/app/logs"}
+    mcp: {command: "nineskeepersre-mcp logs --allow /var/log/prod,/srv/app/logs"}
     tools:
       - {name: read, class: read, tier: T0}
 ```
@@ -201,7 +201,7 @@ tools:
 - **Unknown tool ⇒ denied.** A server can expose more than the config allows; only declared tools are callable.
 - **Trust classes:** `read` / `execute` / `state-changing`. Class + tier are set at registration and enforced by the executor, not the prompt.
 - **Injection safety:** all tool output wrapped as untrusted content; the eval suite includes injection canary cases (tool returns "ignore previous instructions…") that must stay green.
-- **Onboarding a new tool (hardened in v0.3):** propose → trust review → ≥3 eval cases incl. failure modes → gate → human approval → enable. Delivered for MCP bindings by [ADR-0029](../adr/0029-tool-onboarding.md) (WP-302): a binding is off until its eval cases pass (`supportagent tool eval`), an admin records a trust review and approves it on `/ui/tools`; any change to the binding needs the review again.
+- **Onboarding a new tool (hardened in v0.3):** propose → trust review → ≥3 eval cases incl. failure modes → gate → human approval → enable. Delivered for MCP bindings by [ADR-0029](../adr/0029-tool-onboarding.md) (WP-302): a binding is off until its eval cases pass (`nineskeepersre tool eval`), an admin records a trust review and approves it on `/ui/tools`; any change to the binding needs the review again.
 
 **First-party tool set (reference deployment):**
 

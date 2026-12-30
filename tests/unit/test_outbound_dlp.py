@@ -11,13 +11,13 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.fakes.servicenow import FakeServiceNow
-from supportagent.app.handlers import HANDLERS
-from supportagent.app.outbox import Authorization, OutboxExecutor
-from supportagent.bootstrap import _outbound_dlp
-from supportagent.domain.kinds import ActionKind
-from supportagent.ports.tickets import NoteVisibility
+from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
+from nineskeepersre.adapters.fakes.servicenow import FakeServiceNow
+from nineskeepersre.app.handlers import HANDLERS
+from nineskeepersre.app.outbox import Authorization, OutboxExecutor
+from nineskeepersre.bootstrap import _outbound_dlp
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.ports.tickets import NoteVisibility
 from tests.property.test_inv04_outbox_crash import (
     CASE_ID,
     SYS_ID,

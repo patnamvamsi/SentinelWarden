@@ -17,19 +17,19 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from typer.testing import CliRunner
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.fakes.servicenow import SyncASGITransport
-from supportagent.app.request_review import RequestReview
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.fakes.servicenow import SyncASGITransport
+from nineskeepersre.app.request_review import RequestReview
+from nineskeepersre.bootstrap import (
     AUTOPILOT_STATE,
     ONBOARDING_DIR,
     IngestTransports,
     _UnrecordedProvider,
     onboard_run,
 )
-from supportagent.domain.autopilot import Need, OnboardingStatus, StepRecord, digest, should_run
-from supportagent.entrypoints.cli.main import app
+from nineskeepersre.domain.autopilot import Need, OnboardingStatus, StepRecord, digest, should_run
+from nineskeepersre.entrypoints.cli.main import app
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.test_ingest import (
     _ENV,
@@ -126,7 +126,7 @@ def test_a_rerun_skips_what_is_done_and_clears_what_a_person_did(
     access = [n.what for n in again.needs if n.kind == "access"]
     assert access == [
         f"{approved.plugin}/{approved.access} on {approved.target}: approved, "
-        f"bind it with `supportagent onboard bind {approved.id}`"
+        f"bind it with `nineskeepersre onboard bind {approved.id}`"
     ]
     assert len(again.needs) < len(first.needs)
 

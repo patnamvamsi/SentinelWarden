@@ -13,10 +13,10 @@ import html
 import re
 from typing import Any
 
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.domain.model.triage import Triaged
-from supportagent.domain.proposal_state import ProposalStatus
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.domain.model.triage import Triaged
+from nineskeepersre.domain.proposal_state import ProposalStatus
+from nineskeepersre.ports.tickets import NoteVisibility, RecordType
 from tests.integration.test_wp011_dod import (
     SYS_ID,
     _catalog,

@@ -1,4 +1,4 @@
-# SupportAgent: Critical Review, Round 3
+# NinesKeeperSRE: Critical Review, Round 3
 
 **Scope:** the current `ARCHITECTURE.md` (793 lines), `CAPABILITIES.md`, `ROADMAP.md`, and the new `CHANGELOG.md` and `PITCH.md`, reviewed against [critique-v2.md](critique-v2.md). There is still no code.
 **Stance:** adversarial. This round focuses on three questions: (1) does the new SQL/pseudo-code do what the prose says, (2) does the CHANGELOG's "accepted, landed at X" match what X actually says, and (3) what can only be learned by building it?

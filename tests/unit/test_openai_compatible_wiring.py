@@ -7,13 +7,13 @@ from typing import Any
 
 import pytest
 
-from supportagent import bootstrap
-from supportagent.adapters.fakes.events import RecordingEventSink
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.files.taxonomy_loader import load_classification
-from supportagent.adapters.llm.prompts import PromptRegistry
-from supportagent.config.schema import AppConfig
-from supportagent.domain.slots import SlotName
+from nineskeepersre import bootstrap
+from nineskeepersre.adapters.fakes.events import RecordingEventSink
+from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
+from nineskeepersre.adapters.files.taxonomy_loader import load_classification
+from nineskeepersre.adapters.llm.prompts import PromptRegistry
+from nineskeepersre.config.schema import AppConfig
+from nineskeepersre.domain.slots import SlotName
 from tests.unit.test_triage_service import _shadow_config
 
 
@@ -37,7 +37,7 @@ def test_openai_client_receives_the_configured_base_url(
         seen.update(kwargs)
         return object()
 
-    monkeypatch.setattr("supportagent.bootstrap.openai.OpenAI", fake_openai)
+    monkeypatch.setattr("nineskeepersre.bootstrap.openai.OpenAI", fake_openai)
     client = bootstrap._build_llm(
         _openai_config(base_url), RecordingEventSink(), SequentialIdGenerator(), clock
     )

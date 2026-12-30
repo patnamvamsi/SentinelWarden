@@ -8,7 +8,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from supportagent.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
 from tests.unit.api_support import CARL, login, logout, make_client, seed_users
 from tests.unit.test_stats import _shadow
 
@@ -96,8 +96,8 @@ def test_ui_stats_shows_what_readiness_held_back(
 def test_calibration_source_names_the_table(db: Any, clock: Any) -> None:
     from pathlib import Path  # noqa: PLC0415
 
-    from supportagent.bootstrap import calibration_source  # noqa: PLC0415
-    from supportagent.config.loader import load_config_offline  # noqa: PLC0415
+    from nineskeepersre.bootstrap import calibration_source  # noqa: PLC0415
+    from nineskeepersre.config.loader import load_config_offline  # noqa: PLC0415
 
     cfg = load_config_offline(Path(__file__).resolve().parents[2] / "evals/lab/lab.yaml")
     assert calibration_source(cfg, db, clock) == ("artifact", "nothing fitted yet")
@@ -108,7 +108,7 @@ def test_ui_stats_names_the_calibration_in_use(
 ) -> None:
     import dataclasses  # noqa: PLC0415
 
-    from supportagent.entrypoints.api.app import create_app  # noqa: PLC0415
+    from nineskeepersre.entrypoints.api.app import create_app  # noqa: PLC0415
 
     client = make_client(db, clock, ids, master_key, oidc)
     ctx = dataclasses.replace(

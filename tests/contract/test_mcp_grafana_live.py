@@ -4,10 +4,10 @@ Both backends query the same Prometheus: the first-party adapter directly,
 the binding through Grafana's MCP server (``query_prometheus``). Opt-in, as it
 needs the stack in ``docker/observability`` (see its README):
 
-    SUPPORTAGENT_MCP_GRAFANA_URL=http://<host>:8810/mcp \\
-    SUPPORTAGENT_MCP_GRAFANA_TOKEN=... \\
-    SUPPORTAGENT_PROMETHEUS_URL=http://<host>:9390 \\
-    SUPPORTAGENT_LOKI_URL=http://<host>:3110 \\
+    NINESKEEPERSRE_MCP_GRAFANA_URL=http://<host>:8810/mcp \\
+    NINESKEEPERSRE_MCP_GRAFANA_TOKEN=... \\
+    NINESKEEPERSRE_PROMETHEUS_URL=http://<host>:9390 \\
+    NINESKEEPERSRE_LOKI_URL=http://<host>:3110 \\
     uv run pytest -m contract tests/contract/test_mcp_grafana_live.py
 """
 
@@ -20,18 +20,18 @@ import uuid
 import httpx
 import pytest
 
-from supportagent.adapters.system.clock import SystemClock
-from supportagent.adapters.tools.capabilities import CAPABILITIES
-from supportagent.adapters.tools.loki import LokiSearchTool
-from supportagent.adapters.tools.mcp import McpBoundTool, McpHttpClient, verify_server
-from supportagent.adapters.tools.prometheus import PrometheusQueryTool
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.tools import schema_errors
+from nineskeepersre.adapters.system.clock import SystemClock
+from nineskeepersre.adapters.tools.capabilities import CAPABILITIES
+from nineskeepersre.adapters.tools.loki import LokiSearchTool
+from nineskeepersre.adapters.tools.mcp import McpBoundTool, McpHttpClient, verify_server
+from nineskeepersre.adapters.tools.prometheus import PrometheusQueryTool
+from nineskeepersre.domain.tiers import Tier, TrustClass
+from nineskeepersre.domain.tools import schema_errors
 
 _ENV = (
-    "SUPPORTAGENT_MCP_GRAFANA_URL",
-    "SUPPORTAGENT_MCP_GRAFANA_TOKEN",
-    "SUPPORTAGENT_PROMETHEUS_URL",
+    "NINESKEEPERSRE_MCP_GRAFANA_URL",
+    "NINESKEEPERSRE_MCP_GRAFANA_TOKEN",
+    "NINESKEEPERSRE_PROMETHEUS_URL",
 )
 
 pytestmark = [
@@ -51,11 +51,11 @@ _QUERIES = [
 
 def _bound() -> McpBoundTool:
     http = httpx.Client(
-        headers={"Authorization": f"Bearer {os.environ['SUPPORTAGENT_MCP_GRAFANA_TOKEN']}"}
+        headers={"Authorization": f"Bearer {os.environ['NINESKEEPERSRE_MCP_GRAFANA_TOKEN']}"}
     )
     client = McpHttpClient(
         server="grafana",
-        url=os.environ["SUPPORTAGENT_MCP_GRAFANA_URL"],
+        url=os.environ["NINESKEEPERSRE_MCP_GRAFANA_URL"],
         client=http,
         declared=frozenset({"query_prometheus"}),
     )
@@ -80,7 +80,7 @@ def _labels_and_values(data: object) -> list[tuple[tuple[tuple[str, str], ...], 
 def test_mcp_grafana_matches_first_party_prometheus(args: dict[str, object]) -> None:
     mcp = _bound().run(args, timeout_s=10)
     first = PrometheusQueryTool(
-        client=httpx.Client(base_url=os.environ["SUPPORTAGENT_PROMETHEUS_URL"])
+        client=httpx.Client(base_url=os.environ["NINESKEEPERSRE_PROMETHEUS_URL"])
     ).run(args, timeout_s=10)
     assert schema_errors(dict(mcp.data), CAPABILITIES["metrics.query"].result_schema) == []
     assert mcp.data["query"] == first.data["query"]
@@ -94,7 +94,7 @@ def test_mcp_grafana_matches_first_party_prometheus(args: dict[str, object]) -> 
 
 # --- BL-050: logs.search over Loki --------------------------------------------
 
-_LOKI = os.environ.get("SUPPORTAGENT_LOKI_URL")
+_LOKI = os.environ.get("NINESKEEPERSRE_LOKI_URL")
 
 
 def _push_marker(base: str) -> str:
@@ -107,17 +107,17 @@ def _push_marker(base: str) -> str:
     return marker
 
 
-@pytest.mark.skipif(not _LOKI, reason="needs SUPPORTAGENT_LOKI_URL (the stack's Loki)")
+@pytest.mark.skipif(not _LOKI, reason="needs NINESKEEPERSRE_LOKI_URL (the stack's Loki)")
 def test_mcp_grafana_loki_matches_first_party_loki() -> None:
     assert _LOKI is not None
     marker = _push_marker(_LOKI)
     args = {"query": f'{{service="{{{{service}}}}"}} |= "{marker}"', "service": "contract-api"}
     http = httpx.Client(
-        headers={"Authorization": f"Bearer {os.environ['SUPPORTAGENT_MCP_GRAFANA_TOKEN']}"}
+        headers={"Authorization": f"Bearer {os.environ['NINESKEEPERSRE_MCP_GRAFANA_TOKEN']}"}
     )
     client = McpHttpClient(
         server="grafana",
-        url=os.environ["SUPPORTAGENT_MCP_GRAFANA_URL"],
+        url=os.environ["NINESKEEPERSRE_MCP_GRAFANA_URL"],
         client=http,
         declared=frozenset({"query_loki_logs"}),
     )

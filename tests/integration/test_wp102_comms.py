@@ -21,33 +21,33 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.servicenow import FakeServiceNow
-from supportagent.adapters.files.comms_loader import load_comms_catalog
-from supportagent.adapters.servicenow.semantics import ServiceNowSemantics
-from supportagent.app.approvals import ApprovalService
-from supportagent.app.comms import CadenceJob, CommsPlanner, CommsPlans
-from supportagent.app.gate import GateService
-from supportagent.app.handlers import HANDLERS
-from supportagent.app.outbox import Authorization, OutboxExecutor, OutboxWriter
-from supportagent.app.queries import AdminQueries
-from supportagent.domain.errors import AuthorizationDenied
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.proposal import Proposal
-from supportagent.domain.proposal_state import ProposalStatus
-from supportagent.domain.rbac import RoleGrant
-from supportagent.domain.roles import Role
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from nineskeepersre.adapters.db.repos.events import SqlEventSink
+from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.servicenow import FakeServiceNow
+from nineskeepersre.adapters.files.comms_loader import load_comms_catalog
+from nineskeepersre.adapters.servicenow.semantics import ServiceNowSemantics
+from nineskeepersre.app.approvals import ApprovalService
+from nineskeepersre.app.comms import CadenceJob, CommsPlanner, CommsPlans
+from nineskeepersre.app.gate import GateService
+from nineskeepersre.app.handlers import HANDLERS
+from nineskeepersre.app.outbox import Authorization, OutboxExecutor, OutboxWriter
+from nineskeepersre.app.queries import AdminQueries
+from nineskeepersre.domain.errors import AuthorizationDenied
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.model.action import ActionSpec, TargetRef
+from nineskeepersre.domain.model.proposal import Proposal
+from nineskeepersre.domain.proposal_state import ProposalStatus
+from nineskeepersre.domain.rbac import RoleGrant
+from nineskeepersre.domain.roles import Role
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.ports.tickets import NoteVisibility, RecordType
 from tests.unit.api_support import catalog
 
 _REPO = Path(__file__).resolve().parents[2]
 _TENANT = "acme"
 _SYS = "INC0000001"
-_SVC = "svc_supportagent"
+_SVC = "svc_nineskeepersre"
 _APPROVER = [RoleGrant(Role.APPROVER)]
 
 

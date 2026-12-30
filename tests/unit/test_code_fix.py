@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.events import RecordingEventSink
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.files.code_snapshot import WorkspaceCode
-from supportagent.app.code_rca import CodePolicy, CodeTrail, DeepBudget
-from supportagent.app.rca import Knowledge, RcaService
-from supportagent.domain.code_fix import Refused, SuggestedFix, fix_diff, reorder
-from supportagent.domain.slots import SlotName
+from nineskeepersre.adapters.fakes.clock import FrozenClock
+from nineskeepersre.adapters.fakes.events import RecordingEventSink
+from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
+from nineskeepersre.adapters.files.code_snapshot import WorkspaceCode
+from nineskeepersre.app.code_rca import CodePolicy, CodeTrail, DeepBudget
+from nineskeepersre.app.rca import Knowledge, RcaService
+from nineskeepersre.domain.code_fix import Refused, SuggestedFix, fix_diff, reorder
+from nineskeepersre.domain.slots import SlotName
 from tests.unit.test_code_rca import (
     FEED,
     OPENED,

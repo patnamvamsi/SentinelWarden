@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from supportagent.app.propose import rca_page_spec
-from supportagent.domain.kinds import ActionKind
+from nineskeepersre.app.propose import rca_page_spec
+from nineskeepersre.domain.kinds import ActionKind
 
 
 def _spec(**overrides: object) -> str:
@@ -29,7 +29,7 @@ def _spec(**overrides: object) -> str:
 
 def test_confirmed_cause_names_the_tools() -> None:
     assert _spec() == (
-        "SupportAgent RCA for case case_1: SUPPORTED. Cause pg_lock_contention, confirmed by "
+        "NinesKeeperSRE RCA for case case_1: SUPPORTED. Cause pg_lock_contention, confirmed by "
         "postgres.locks. Also checked: pg_slow_query_regression."
     )
 
@@ -42,7 +42,7 @@ def test_unentailed_cause_is_never_called_confirmed() -> None:
 def test_no_cause_reports_what_was_checked() -> None:
     text = _spec(outcome="INCONCLUSIVE", supported=None, confirmed_by=[], sop_pending=0)
     assert text == (
-        "SupportAgent RCA for case case_1: INCONCLUSIVE. Also checked: "
+        "NinesKeeperSRE RCA for case case_1: INCONCLUSIVE. Also checked: "
         "pg_slow_query_regression, pg_lock_contention."
     )
 
@@ -65,8 +65,8 @@ class _OnCallTools:
         return frozenset({"oncall.who"})
 
     def call(self, name: str, template: Any, service: Any, trace: Any) -> Any:
-        from supportagent.domain.errors import ToolError  # noqa: PLC0415
-        from supportagent.ports.tools import ToolResult  # noqa: PLC0415
+        from nineskeepersre.domain.errors import ToolError  # noqa: PLC0415
+        from nineskeepersre.ports.tools import ToolResult  # noqa: PLC0415
 
         self.calls.append(dict(template))
         if self.people is None:
@@ -79,8 +79,8 @@ class _OnCallTools:
 def _job_oncall(people: list[dict[str, object]] | None, schedule: str | None) -> list[str]:
     from types import SimpleNamespace  # noqa: PLC0415
 
-    from supportagent.app.rca import RcaCase, RcaJob  # noqa: PLC0415
-    from supportagent.domain.model.catalog import ServiceEntry  # noqa: PLC0415
+    from nineskeepersre.app.rca import RcaCase, RcaJob  # noqa: PLC0415
+    from nineskeepersre.domain.model.catalog import ServiceEntry  # noqa: PLC0415
 
     job = RcaJob.__new__(RcaJob)
     tools = _OnCallTools(people)

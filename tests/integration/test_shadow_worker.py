@@ -16,13 +16,13 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.bootstrap import build_worker
-from supportagent.config.schema import AppConfig
-from supportagent.domain.model.calibration import CalibrationTable
-from supportagent.entrypoints.worker.jobs import JobResult
-from supportagent.entrypoints.worker.loop import Worker
+from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
+from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from nineskeepersre.bootstrap import build_worker
+from nineskeepersre.config.schema import AppConfig
+from nineskeepersre.domain.model.calibration import CalibrationTable
+from nineskeepersre.entrypoints.worker.jobs import JobResult
+from nineskeepersre.entrypoints.worker.loop import Worker
 from tests.unit.test_triage_service import _shadow_config
 
 _MODEL = "claude-sonnet-4-5-20250929"
@@ -132,7 +132,7 @@ def test_worker_records_human_changes_and_drops_own_echo(
         short_description="created by the agent",
         caller_id="u-caller",
         updated_at=clock.now(),
-        updated_by="svc_supportagent",
+        updated_by="svc_nineskeepersre",
     )
     assert _polls(worker) == [JobResult(name=_POLL, ran=True, rows=1)]
     trace_id = _scalar(db, "SELECT trace_id FROM cases WHERE external_id = 'sys-1'")
@@ -220,10 +220,10 @@ def test_worker_drains_webhooks_into_shadow(  # noqa: PLR0913, PLR0917
     """
     import json  # noqa: PLC0415
 
-    from supportagent.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
-    from supportagent.bootstrap import api_context_for  # noqa: PLC0415
-    from supportagent.config.schema import Webhook  # noqa: PLC0415
-    from supportagent.domain.webhook import signature  # noqa: PLC0415
+    from nineskeepersre.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
+    from nineskeepersre.bootstrap import api_context_for  # noqa: PLC0415
+    from nineskeepersre.config.schema import Webhook  # noqa: PLC0415
+    from nineskeepersre.domain.webhook import signature  # noqa: PLC0415
 
     secret = "nagios-webhook-secret-0123456789abcdef"  # noqa: S105 — a test secret
     mapping = {"external_id": "$.id", "subject": "$.title", "resource": "$.host"}
@@ -241,7 +241,7 @@ def test_worker_drains_webhooks_into_shadow(  # noqa: PLR0913, PLR0917
         llm_provider=FakeLLMProvider(),
         engine=db,
     )
-    from supportagent.app.webhooks import WebhookSource  # noqa: PLC0415
+    from nineskeepersre.app.webhooks import WebhookSource  # noqa: PLC0415
 
     ctx = api_context_for(
         db,
@@ -280,6 +280,6 @@ def test_worker_drains_webhooks_into_shadow(  # noqa: PLR0913, PLR0917
 
 
 def _catalog_of(cfg: AppConfig) -> Any:
-    from supportagent.adapters.files.catalog_loader import load_catalog  # noqa: PLC0415
+    from nineskeepersre.adapters.files.catalog_loader import load_catalog  # noqa: PLC0415
 
     return load_catalog(Path(cfg.paths.catalog))

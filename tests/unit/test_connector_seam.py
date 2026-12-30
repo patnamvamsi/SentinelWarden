@@ -18,34 +18,34 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.db.repos.sync import SyncRepo
-from supportagent.adapters.fakes.servicenow import (
+from nineskeepersre.adapters.db.repos.sync import SyncRepo
+from nineskeepersre.adapters.fakes.servicenow import (
     FakeServiceNow,
     FakeServiceNowHTTP,
     SyncASGITransport,
 )
-from supportagent.adapters.servicenow import BasicAuth, ServiceNow, ServiceNowHTTP
-from supportagent.adapters.servicenow.mapping import record_to_alert
-from supportagent.adapters.servicenow.semantics import (
+from nineskeepersre.adapters.servicenow import BasicAuth, ServiceNow, ServiceNowHTTP
+from nineskeepersre.adapters.servicenow.mapping import record_to_alert
+from nineskeepersre.adapters.servicenow.semantics import (
     SERVICENOW_MANIFEST,
     ServiceNowSemantics,
     severity_from_priority,
 )
-from supportagent.app.doctor import default_checks
-from supportagent.app.doctor.checks.connector import ConnectorCheck
-from supportagent.app.doctor.connectors import CONNECTOR_DOCTORS, connector_doctor
-from supportagent.app.sync import SyncService
-from supportagent.bootstrap import require_connector_supports_mode
-from supportagent.domain.connector import (
+from nineskeepersre.app.doctor import default_checks
+from nineskeepersre.app.doctor.checks.connector import ConnectorCheck
+from nineskeepersre.app.doctor.connectors import CONNECTOR_DOCTORS, connector_doctor
+from nineskeepersre.app.sync import SyncService
+from nineskeepersre.bootstrap import require_connector_supports_mode
+from nineskeepersre.domain.connector import (
     ActorKind,
     Capability,
     ConnectorManifest,
     classify_actor,
     limits_for,
 )
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.severity import Severity
-from supportagent.ports.tickets import Connector, NoteVisibility, RecordType
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.severity import Severity
+from nineskeepersre.ports.tickets import Connector, NoteVisibility, RecordType
 from tests.builders import T0
 from tests.unit.test_doctor import _ctx
 from tests.unit.test_sync_service import _RecordingHandler, _seed
@@ -54,7 +54,7 @@ from tests.unit.test_triage_service import _shadow_config
 _REPO = Path(__file__).resolve().parents[2]
 _CORE = ("domain", "ports", "app")
 #: Connector-specific doctor checks live here by design (WP-M07).
-_CONNECTOR_PLUGINS = _REPO / "src/supportagent/app/doctor/connectors"
+_CONNECTOR_PLUGINS = _REPO / "src/nineskeepersre/app/doctor/connectors"
 #: Vendor names that must never appear as a code identifier in the core.
 _VENDOR_NAMES = frozenset(
     {
@@ -97,14 +97,14 @@ def test_core_has_no_servicenow_types() -> None:
     contracts.read(_REPO / ".importlinter")
     section = contracts["importlinter:contract:core-no-servicenow"]
     forbidden = section["forbidden_modules"].split()
-    assert "supportagent.adapters.servicenow" in forbidden
-    assert {"supportagent.domain", "supportagent.ports", "supportagent.app"} <= set(
+    assert "nineskeepersre.adapters.servicenow" in forbidden
+    assert {"nineskeepersre.domain", "nineskeepersre.ports", "nineskeepersre.app"} <= set(
         section["source_modules"].split()
     )
 
     leaks: list[str] = []
     for layer in _CORE:
-        for path in sorted((_REPO / "src/supportagent" / layer).rglob("*.py")):
+        for path in sorted((_REPO / "src/nineskeepersre" / layer).rglob("*.py")):
             if _CONNECTOR_PLUGINS in path.parents:
                 continue
             for line, name in _identifiers(ast.parse(path.read_text())):
@@ -118,7 +118,7 @@ def _http_connector() -> tuple[ServiceNow, FakeServiceNowHTTP]:
     client = httpx.Client(transport=SyncASGITransport(fake_http.app), base_url="http://sn")
     http = ServiceNowHTTP(
         http=client,
-        auth=BasicAuth(user="svc_supportagent", password="secret"),  # noqa: S106
+        auth=BasicAuth(user="svc_nineskeepersre", password="secret"),  # noqa: S106
         sleep=lambda _s: None,
         jitter=None,
     )
@@ -200,7 +200,7 @@ def test_missing_history_capability_disables_auto_takeover(uow: Any, clock: Any)
         source=connector,
         handler=handler,
         clock=clock,
-        integration_user="svc_supportagent",
+        integration_user="svc_nineskeepersre",
         to_alert=record_to_alert,
         semantics=ServiceNowSemantics(),
         history=limits.takeover_detection,
@@ -221,7 +221,7 @@ def test_missing_history_capability_disables_auto_takeover(uow: Any, clock: Any)
     require_connector_supports_mode(assisted, ConnectorManifest("partial", _NO_HISTORY))
     require_connector_supports_mode(assisted, SERVICENOW_MANIFEST)
     # ... but never with comms plans, whose one approval covers later sends.
-    from supportagent.domain.routing import Route  # noqa: PLC0415
+    from nineskeepersre.domain.routing import Route  # noqa: PLC0415
 
     comms_route = (
         assisted.default.model_copy(update={"comms": "status_update"})

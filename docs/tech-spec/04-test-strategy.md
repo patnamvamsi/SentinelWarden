@@ -13,8 +13,8 @@ Implements: ARCH §2, §11, §19. Every invariant in ARCH §2 is a test before i
 | Contract | `contract` | One suite per port, run against the fake **and** the real adapter (§4) | < 2 min | every PR |
 | DB / invariant | `invariant` | INV-01..06 tests against a real DB, parametrized over `sqlite` and `postgres` | < 3 min | every PR (hard gate) |
 | Integration | `integration` | Use case + real DB + fake external systems, through `bootstrap` | < 5 min | every PR |
-| End-to-end | `e2e` | `supportagent run` in Docker + FakeServiceNow HTTP server + FakeOIDC; drives the UI via HTTP | < 10 min | every PR to `main` |
-| Fault injection | `faults` | `SUPPORTAGENT_FAULT_INJECT=...` scenarios (INV-05) | < 5 min | every PR from v0.1 |
+| End-to-end | `e2e` | `nineskeepersre run` in Docker + FakeServiceNow HTTP server + FakeOIDC; drives the UI via HTTP | < 10 min | every PR to `main` |
+| Fault injection | `faults` | `NINESKEEPERSRE_FAULT_INJECT=...` scenarios (INV-05) | < 5 min | every PR from v0.1 |
 | Soak | `soak` | 1,000-alert storm (ARCH §19) | < 15 min | nightly + release |
 | Eval smoke | `eval_smoke` | 25–50 cases, fixture LLM for wiring + real LLM for calibration | < 5 min | every PR touching `prompts/`, `taxonomy/`, `routing` |
 | Eval quality | `eval_quality` | 150–250-case holdout, real LLM, N samples (v0.1) | < 45 min | PRs touching prompts or models; nightly |
@@ -28,7 +28,7 @@ Implements: ARCH §2, §11, §19. Every invariant in ARCH §2 is a test before i
 ```
 tests/
 ├── conftest.py                 global fixtures (§3)
-├── unit/<mirror of src/supportagent>/test_*.py
+├── unit/<mirror of src/nineskeepersre>/test_*.py
 ├── property/test_*.py
 ├── contract/
 │   ├── ticket_source_contract.py   abstract suite (a class with test_* methods)
@@ -106,7 +106,7 @@ Example contract case: `test_poll_returns_records_updated_in_same_second_as_curs
 | `test_trigger_kind_lists_match_code` | invariant | Trigger SQL literals == `domain.kinds` sets | 005 |
 | `test_executor_rehash_mismatch_aborts` | invariant | Corrupt `payload_json` bypassing triggers (raw SQL with triggers disabled in the test) → executor marks failed, emits `executor_hash_mismatch` | 006 |
 | `test_idempotent_replay` | invariant | Crash after the external send, before `mark_done` → retry finds the marker and sends nothing | 006 |
-| `test_fault_injection_suite` | faults | Each fault in `SUPPORTAGENT_FAULT_INJECT` → case ends safe-default, no unapproved side effect, no crash | 007/106 |
+| `test_fault_injection_suite` | faults | Each fault in `NINESKEEPERSRE_FAULT_INJECT` → case ends safe-default, no unapproved side effect, no crash | 007/106 |
 | `test_llm_bound_canaries_absent` | invariant | One canary per detector class in ticket body and tool output → none in `fake_llm.captured` | 007 |
 | `test_plan_autosend_fields_from_record_state` | invariant | Plan field declared `source: agent` → config/plan validation fails; agent-inferred `resolved` never renders | 102 |
 | `test_sync_same_second_not_missed` | contract | 3 updates sharing the cursor second → all processed once | 008 |
@@ -140,7 +140,7 @@ nightly ─► soak, eval_quality full, mutation testing (domain/), re-record ch
 | contract | `pytest -m contract` | hard |
 | invariants | `pytest -m invariant --db=sqlite` and `--db=postgres` | hard (merge blocked) |
 | integration / e2e | `pytest -m integration` / `pytest -m e2e` | hard |
-| eval | `supportagent eval run --suite smoke` (v0.0) / `--suite quality` (v0.1) | hard when triggered by path |
+| eval | `nineskeepersre eval run --suite smoke` (v0.0) / `--suite quality` (v0.1) | hard when triggered by path |
 | upgrade | `scripts/upgrade-test.sh --db sqlite` and `--db postgres`: the previous release's code fills a database, this build migrates it, nothing is lost, and `stats` reads it (06 §7) | hard |
 | security | `pip-audit`, `bandit -r src`, `gitleaks`, `shellcheck`, `actionlint` | hard |
 | image | build, then `scripts/image-smoke.sh`: the version, the offline smoke eval, `migrate`, `/healthz` and `/readyz` with nothing mounted | hard |

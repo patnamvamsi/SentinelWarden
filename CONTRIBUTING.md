@@ -6,7 +6,7 @@ Thanks for helping. Bug reports, fixes, packs (incident knowledge for a stack), 
 
 - **A bug:** open an issue with the bug template. For anything security-related, follow [SECURITY.md](SECURITY.md) instead.
 - **A behaviour or design change:** open an issue first. `docs/spec/` is frozen and changes through an ADR (`docs/adr/`), so a design change starts as an ADR proposal.
-- **Incident knowledge for your stack:** usually a pack or a plugin, not core code. The `extend-supportagent` skill (`.claude/skills/extend-supportagent/SKILL.md`) explains each kind of extension.
+- **Incident knowledge for your stack:** usually a pack or a plugin, not core code. The `extend-nineskeepersre` skill (`.claude/skills/extend-nineskeepersre/SKILL.md`) explains each kind of extension.
 
 ## Development setup
 
@@ -42,4 +42,4 @@ Also:
 
 ## License
 
-SupportAgent is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under it too (section 5 of the license).
+NinesKeeperSRE is licensed under the [Apache License 2.0](LICENSE). By contributing, you agree that your contribution is licensed under it too (section 5 of the license).

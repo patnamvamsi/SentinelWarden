@@ -19,21 +19,21 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.db.repos.sync import SyncRepo
-from supportagent.adapters.servicenow.mapping import record_to_alert
-from supportagent.adapters.servicenow.semantics import ServiceNowSemantics
-from supportagent.app.sync import SyncService
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.external import ExternalCaseRef
-from supportagent.domain.model.ticket import ChangeRecord
-from supportagent.domain.severity import Severity
-from supportagent.ports.tickets import RecordType
+from nineskeepersre.adapters.db.repos.sync import SyncRepo
+from nineskeepersre.adapters.servicenow.mapping import record_to_alert
+from nineskeepersre.adapters.servicenow.semantics import ServiceNowSemantics
+from nineskeepersre.app.sync import SyncService
+from nineskeepersre.domain.model.alert import AlertEvent
+from nineskeepersre.domain.model.external import ExternalCaseRef
+from nineskeepersre.domain.model.ticket import ChangeRecord
+from nineskeepersre.domain.severity import Severity
+from nineskeepersre.ports.tickets import RecordType
 from tests.builders import T0
 
 TENANT = "acme"
 TABLE = RecordType.INCIDENT
 TABLE_NAME = "incident"
-INTEGRATION_USER = "svc_supportagent"
+INTEGRATION_USER = "svc_nineskeepersre"
 PAGE_SIZE = 2
 OVERLAP_S = 120
 

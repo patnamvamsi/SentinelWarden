@@ -1,5 +1,5 @@
 name: Feature or extension request
-description: Something SupportAgent should be able to do
+description: Something NinesKeeperSRE should be able to do
 labels: [enhancement]
 body:
   - type: textarea

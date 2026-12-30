@@ -10,14 +10,14 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.app.graph import build_graph
-from supportagent.app.graph_review import FactView, GraphReview, fact_id
-from supportagent.bootstrap import ONBOARDING_DIR, discovery_rules, load_plugins
-from supportagent.domain.graph import EdgeFact
-from supportagent.entrypoints.api.graph_svg import render
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.adapters.files.graph_extract import structured_facts
+from nineskeepersre.app.graph import build_graph
+from nineskeepersre.app.graph_review import FactView, GraphReview, fact_id
+from nineskeepersre.bootstrap import ONBOARDING_DIR, discovery_rules, load_plugins
+from nineskeepersre.domain.graph import EdgeFact
+from nineskeepersre.entrypoints.api.graph_svg import render
 from tests.unit.api_support import ADA, BOB, TENANT, login, logout, make_client, seed_users
 
 pytestmark = pytest.mark.unit

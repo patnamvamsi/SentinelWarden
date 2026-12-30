@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://supportagent.dev/schemas/runbook.schema.json",
-  "title": "SupportAgent runbook (ARCH §5.1)",
+  "$id": "https://nineskeepersre.dev/schemas/runbook.schema.json",
+  "title": "NinesKeeperSRE runbook (ARCH §5.1)",
   "type": "object",
   "required": ["id", "applies_when", "steps"],
   "additionalProperties": false,

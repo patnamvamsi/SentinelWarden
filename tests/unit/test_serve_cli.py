@@ -1,4 +1,4 @@
-"""WP-013: ``supportagent serve`` wires the app from config and runs uvicorn."""
+"""WP-013: ``nineskeepersre serve`` wires the app from config and runs uvicorn."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.domain.errors import ConfigError
-from supportagent.entrypoints.cli import serve as serve_cli
-from supportagent.entrypoints.cli.main import app
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.entrypoints.cli import serve as serve_cli
+from nineskeepersre.entrypoints.cli.main import app
 
 
 def test_serve_runs_uvicorn_with_the_built_app(monkeypatch: pytest.MonkeyPatch) -> None:

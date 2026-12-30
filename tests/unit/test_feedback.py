@@ -13,10 +13,10 @@ from typing import Any
 
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.feedback import FeedbackService
-from supportagent.domain.model.ticket import ChangeRecord
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.app.feedback import FeedbackService
+from nineskeepersre.domain.model.ticket import ChangeRecord
 from tests.unit.api_support import (
     ADA,
     BOB,
@@ -110,7 +110,7 @@ def test_feedback_diff_from_human_change(db: Any, clock: Any, ids: Any, events: 
         ids=ids,
         events=events,
         tenant_id=TENANT,
-        integration_user="svc_supportagent",
+        integration_user="svc_nineskeepersre",
     )
     written = service.record_changes(
         "case_1",
@@ -118,7 +118,7 @@ def test_feedback_diff_from_human_change(db: Any, clock: Any, ids: Any, events: 
             _change("bob", "priority", "2", 1),  # vs the decision's P3: contradicted
             _change("bob", "urgency", "2", 2),  # vs the ticket_update proposal: confirmed
             _change("carol", "assigned_to", "u-carol", 3),  # a human action, nothing to compare
-            _change("svc_supportagent", "priority", "3", 4),  # our own write: not feedback
+            _change("svc_nineskeepersre", "priority", "3", 4),  # our own write: not feedback
             _change("bob", "short_description", "x", 5),  # not tracked, not proposed
         ],
     )

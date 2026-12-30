@@ -14,18 +14,18 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.fakes.faults import FaultInjectingTool
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.adapters.tools.logs import LogsTool
-from supportagent.app.tools import ToolRegistry
-from supportagent.domain.errors import ConfigError, DomainValidationError, ToolError
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.tools import bind_args, schema_errors, schema_fields
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from nineskeepersre.adapters.fakes.faults import FaultInjectingTool
+from nineskeepersre.adapters.llm.detectors import built_in_detectors
+from nineskeepersre.adapters.llm.redact import Redactor
+from nineskeepersre.adapters.tools.logs import LogsTool
+from nineskeepersre.app.tools import ToolRegistry
+from nineskeepersre.domain.errors import ConfigError, DomainValidationError, ToolError
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.tiers import Tier, TrustClass
+from nineskeepersre.domain.tools import bind_args, schema_errors, schema_fields
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.ports.tools import ToolResult
 
 _REDACTOR = Redactor(detectors=built_in_detectors())
 SERVICE = ServiceEntry(

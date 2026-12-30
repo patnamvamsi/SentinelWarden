@@ -18,10 +18,10 @@ from typing import Any
 
 import sqlalchemy as sa
 
-from supportagent.adapters.db.repos.cases import CaseRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.domain.fingerprint import fingerprint
-from supportagent.domain.model.alert import AlertEvent
+from nineskeepersre.adapters.db.repos.cases import CaseRepo
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.domain.fingerprint import fingerprint
+from nineskeepersre.domain.model.alert import AlertEvent
 from tests.builders import T0, a_ticket, an_alert
 
 TENANT = "acme"

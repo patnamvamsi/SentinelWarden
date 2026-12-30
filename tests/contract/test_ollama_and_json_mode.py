@@ -9,12 +9,12 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.llm.providers import make_llm_provider
-from supportagent.adapters.llm.providers.anthropic import AnthropicProvider
-from supportagent.adapters.llm.providers.ollama import OllamaProvider
-from supportagent.adapters.llm.providers.openai import OpenAIProvider
-from supportagent.domain.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
-from supportagent.ports.llm import ProviderRequest
+from nineskeepersre.adapters.llm.providers import make_llm_provider
+from nineskeepersre.adapters.llm.providers.anthropic import AnthropicProvider
+from nineskeepersre.adapters.llm.providers.ollama import OllamaProvider
+from nineskeepersre.adapters.llm.providers.openai import OpenAIProvider
+from nineskeepersre.domain.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
+from nineskeepersre.ports.llm import ProviderRequest
 
 SCHEMA = {
     "type": "object",

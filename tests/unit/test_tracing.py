@@ -14,15 +14,15 @@ from typing import Any
 
 import pytest
 
-from supportagent.app.tools import ToolRegistry
-from supportagent.app.tracing import FlowTracer
-from supportagent.domain.errors import DomainValidationError, ToolError
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.flow import Flow
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from nineskeepersre.app.tools import ToolRegistry
+from nineskeepersre.app.tracing import FlowTracer
+from nineskeepersre.domain.errors import DomainValidationError, ToolError
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
+from nineskeepersre.domain.model.flow import Flow
+from nineskeepersre.domain.tiers import Tier, TrustClass
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.ports.tools import ToolResult
 from tests.unit.test_pii import BrokenAnalyzer, RegexAnalyzer
 
 pytestmark = pytest.mark.unit
@@ -228,7 +228,7 @@ def test_pii_unavailable_keeps_the_timeline_and_passes_nothing(
     )
     assert run.verdict.kind == "stuck"
     assert run.evidence == {}
-    assert run.pii_error is not None and "supportagent[pii]" in run.pii_error
+    assert run.pii_error is not None and "nineskeepersre[pii]" in run.pii_error
 
 
 def test_no_analyser_passes_nothing(events: Any, ids: Any, clock: Any) -> None:

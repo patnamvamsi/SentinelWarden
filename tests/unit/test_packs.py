@@ -10,25 +10,25 @@ from typing import Any, TypedDict, TypeVar
 
 import pytest
 
-from supportagent.adapters.cel.check import CelCheckCompiler
-from supportagent.adapters.files.pack_loader import load_pack_set
-from supportagent.adapters.files.runbook_loader import load_runbooks
-from supportagent.app.classify import Classifier
-from supportagent.app.doctor.base import DoctorContext
-from supportagent.app.doctor.checks.local import PacksCheck
-from supportagent.app.rca import Knowledge, RcaCase
-from supportagent.bootstrap import KNOWN_TOOL_SCHEMAS, _load_bundle, _pack_set
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.base import DomainModel
-from supportagent.domain.model.calibration import CalibrationTable
-from supportagent.domain.model.case import Case
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.packs import FRAGMENT_BUDGET_CHARS, PackScope, labels_text
-from supportagent.domain.routing import Route, RoutingTable
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.adapters.cel.check import CelCheckCompiler
+from nineskeepersre.adapters.files.pack_loader import load_pack_set
+from nineskeepersre.adapters.files.runbook_loader import load_runbooks
+from nineskeepersre.app.classify import Classifier
+from nineskeepersre.app.doctor.base import DoctorContext
+from nineskeepersre.app.doctor.checks.local import PacksCheck
+from nineskeepersre.app.rca import Knowledge, RcaCase
+from nineskeepersre.bootstrap import KNOWN_TOOL_SCHEMAS, _load_bundle, _pack_set
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.model.alert import AlertEvent
+from nineskeepersre.domain.model.base import DomainModel
+from nineskeepersre.domain.model.calibration import CalibrationTable
+from nineskeepersre.domain.model.case import Case
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.packs import FRAGMENT_BUDGET_CHARS, PackScope, labels_text
+from nineskeepersre.domain.routing import Route, RoutingTable
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.domain.trace import TraceContext
 from tests.builders import an_alert
 from tests.unit.test_triage_service import _shadow_config
 

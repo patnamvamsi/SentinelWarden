@@ -37,37 +37,37 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.repos.cases import CaseRepo
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.llm.client import LLMClient, SlotSpec
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.prompts import PromptRegistry
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.app.classify import Classifier
-from supportagent.app.gate import GateService
-from supportagent.app.handlers import HANDLERS
-from supportagent.app.outbox import OutboxExecutor, OutboxWriter
-from supportagent.app.replay import ReplayService
-from supportagent.app.triage import TriageService
-from supportagent.domain.events import EventKind
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.calibration import (
+from nineskeepersre.adapters.db.repos.cases import CaseRepo
+from nineskeepersre.adapters.db.repos.events import SqlEventSink
+from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.llm.client import LLMClient, SlotSpec
+from nineskeepersre.adapters.llm.detectors import built_in_detectors
+from nineskeepersre.adapters.llm.prompts import PromptRegistry
+from nineskeepersre.adapters.llm.redact import Redactor
+from nineskeepersre.app.classify import Classifier
+from nineskeepersre.app.gate import GateService
+from nineskeepersre.app.handlers import HANDLERS
+from nineskeepersre.app.outbox import OutboxExecutor, OutboxWriter
+from nineskeepersre.app.replay import ReplayService
+from nineskeepersre.app.triage import TriageService
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.model.alert import AlertEvent
+from nineskeepersre.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.triage import Triaged
-from supportagent.domain.preclass import RuleSet
-from supportagent.domain.proposal_state import ProposalStatus
-from supportagent.domain.routing import Route, RoutingRule, RoutingTable
-from supportagent.domain.severity import Severity
-from supportagent.domain.slots import SlotName
-from supportagent.ports.llm import LLMProvider
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
+from nineskeepersre.domain.model.triage import Triaged
+from nineskeepersre.domain.preclass import RuleSet
+from nineskeepersre.domain.proposal_state import ProposalStatus
+from nineskeepersre.domain.routing import Route, RoutingRule, RoutingTable
+from nineskeepersre.domain.severity import Severity
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.ports.llm import LLMProvider
+from nineskeepersre.ports.tickets import NoteVisibility, RecordType
 from tests.builders import an_alert
 
 pytestmark = pytest.mark.integration

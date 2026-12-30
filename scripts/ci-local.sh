@@ -55,15 +55,15 @@ integration() {
 e2e() { uv run pytest -m e2e "${NET[@]}"; }
 upgrade() { scripts/upgrade-test.sh --db "$1"; }
 evals() {
-  uv run supportagent eval run --suite smoke &&
-    uv run supportagent eval lab --pack common --config evals/lab/lab.yaml --split all &&
+  uv run nineskeepersre eval run --suite smoke &&
+    uv run nineskeepersre eval lab --pack common --config evals/lab/lab.yaml --split all &&
     for evals in packs/*/evals; do  # every pack with a lab (ADR-0016: a new plugin's pack is data)
-      uv run supportagent eval lab --pack "$(basename "$(dirname "$evals")")" \
+      uv run nineskeepersre eval lab --pack "$(basename "$(dirname "$evals")")" \
         --config evals/lab/lab.yaml --split all || return 1
     done &&
-    if [ -d evals/entail ]; then uv run supportagent eval entail --config evals/lab/lab.yaml; fi &&
-    if [ -d evals/trace ]; then uv run supportagent eval trace --config evals/lab/lab.yaml; fi &&
-    if [ -d evals/onboarding ]; then uv run supportagent eval onboarding; fi
+    if [ -d evals/entail ]; then uv run nineskeepersre eval entail --config evals/lab/lab.yaml; fi &&
+    if [ -d evals/trace ]; then uv run nineskeepersre eval trace --config evals/lab/lab.yaml; fi &&
+    if [ -d evals/onboarding ]; then uv run nineskeepersre eval onboarding; fi
 }
 security() {
   local reqs
@@ -77,8 +77,8 @@ security() {
     docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.7 -no-color
 }
 image() {
-  docker build -f docker/Dockerfile -t supportagent:ci . &&
-    scripts/image-smoke.sh supportagent:ci
+  docker build -f docker/Dockerfile -t nineskeepersre:ci . &&
+    scripts/image-smoke.sh nineskeepersre:ci
 }
 
 uv sync --frozen >/dev/null || exit 1

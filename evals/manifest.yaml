@@ -4,7 +4,7 @@ snapshot_id: smoke-v0.0-2026-10-20
 # Routing, model and thresholds come from this config. Without --live it is read
 # offline (no secrets; fixture LLM). The cases are written against the example
 # catalog, so the run always uses it.
-config: supportagent.example.yaml
+config: nineskeepersre.example.yaml
 catalog: catalog/services.example.yaml
 cases: cases/
 suites:

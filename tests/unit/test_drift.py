@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 import yaml
 
-from supportagent.adapters.files.change_set import apply_change_set
-from supportagent.domain.drift import ACTIONS, ClassShape, Finding, Snapshot, diff
-from supportagent.domain.errors import ConfigError
+from nineskeepersre.adapters.files.change_set import apply_change_set
+from nineskeepersre.domain.drift import ACTIONS, ClassShape, Finding, Snapshot, diff
+from nineskeepersre.domain.errors import ConfigError
 
 pytestmark = pytest.mark.unit
 
@@ -146,14 +146,14 @@ def test_a_change_set_writes_a_changed_copy_and_never_touches_the_system(tmp_pat
 def test_onboard_drift_accepts_the_first_run_then_reports_and_accepts_a_change(
     tmp_path: Path,
 ) -> None:
-    from supportagent.bootstrap import (  # noqa: PLC0415
+    from nineskeepersre.bootstrap import (  # noqa: PLC0415
         ONBOARDING_DIR,
         _UnrecordedProvider,
         changed_system,
         load_drift_case,
         onboard_drift,
     )
-    from supportagent.config.loader import load_config_offline  # noqa: PLC0415
+    from nineskeepersre.config.loader import load_config_offline  # noqa: PLC0415
 
     cfg = load_config_offline(Path(__file__).resolve().parents[2] / "evals/lab/lab.yaml")
     system = ONBOARDING_DIR / "system-a"

@@ -15,18 +15,18 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.app.approvals import ApprovalService
-from supportagent.app.gate import GateService
-from supportagent.app.outbox import OutboxWriter
-from supportagent.domain.errors import AuthorizationDenied, DomainValidationError
-from supportagent.domain.kinds import SYSTEM_KINDS, TWO_PERSON_KINDS, ActionKind
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.proposal import Proposal
-from supportagent.domain.rbac import RoleGrant
-from supportagent.domain.roles import Role
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
+from nineskeepersre.app.approvals import ApprovalService
+from nineskeepersre.app.gate import GateService
+from nineskeepersre.app.outbox import OutboxWriter
+from nineskeepersre.domain.errors import AuthorizationDenied, DomainValidationError
+from nineskeepersre.domain.kinds import SYSTEM_KINDS, TWO_PERSON_KINDS, ActionKind
+from nineskeepersre.domain.model.action import ActionSpec, TargetRef
+from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
+from nineskeepersre.domain.model.proposal import Proposal
+from nineskeepersre.domain.rbac import RoleGrant
+from nineskeepersre.domain.roles import Role
+from nineskeepersre.domain.trace import TraceContext
 from tests.invariants.test_inv01_gate import (
     APPROVER,
     CASE_ID,

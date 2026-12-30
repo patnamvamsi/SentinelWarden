@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from supportagent.domain.severity import Severity, rank
+from nineskeepersre.domain.severity import Severity, rank
 
 
 def test_severity_rank_orders_p1_most_severe() -> None:

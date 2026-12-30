@@ -3,7 +3,7 @@
 - **Status:** accepted (2026-12-02, with the v0.3 plan the maintainer approved; tech-spec 1.3.0)
 - **Date:** 2026-12-02
 - **Code PR:** WP-304
-- **Spec sections changed:** tech-spec 02 §2 (`/api/v1/traces/{id}/audit`) and §4 (`supportagent audit`); 13-wp WP-304
+- **Spec sections changed:** tech-spec 02 §2 (`/api/v1/traces/{id}/audit`) and §4 (`nineskeepersre audit`); 13-wp WP-304
 - **Builds on:** INV-03 (the append-only event log), ADR-0027 (runbook steps, two-person rule, control credentials), ADR-0017 (onboarding's audit trail)
 
 ## Context
@@ -30,7 +30,7 @@ v1.0 promises "a full audit report generated from any trace" (ROADMAP Phase 12).
      - each runbook's SOP hash.
 3. **Versions are recorded from now on.** `llm` events carry `prompt_version`, and the triage decision (event and `decision_json`) carries `versions`. Earlier traces say "not recorded" rather than guessing.
 4. **No secrets.** Before signing, every string goes through the outbound detectors (secrets and card numbers), and the report lists what was redacted, as counts by class.
-5. **Signature: Ed25519 over the canonical JSON** (01 §7.1) of the report without its `signature` block. The key is derived from the master key with HKDF-SHA256 (`info` = `supportagent/audit-report/v1/` + tenant id), so the instance stores no new secret, and each tenant signs with its own key. The report carries the public key and its id (the first 16 hex digits of its sha256). These say which key signed it; they don't make it trusted. An auditor gets the public key once, out of band (`supportagent audit key`), and verifies against that (`supportagent audit verify --public-key`). Rotating the master key rotates the signing key. Reports signed before still verify against the old public key.
+5. **Signature: Ed25519 over the canonical JSON** (01 §7.1) of the report without its `signature` block. The key is derived from the master key with HKDF-SHA256 (`info` = `nineskeepersre/audit-report/v1/` + tenant id), so the instance stores no new secret, and each tenant signs with its own key. The report carries the public key and its id (the first 16 hex digits of its sha256). These say which key signed it; they don't make it trusted. An auditor gets the public key once, out of band (`nineskeepersre audit key`), and verifies against that (`nineskeepersre audit verify --public-key`). Rotating the master key rotates the signing key. Reports signed before still verify against the old public key.
 6. **Format version 1** (`report_version`). A verifier refuses a version it doesn't know.
 7. **Who:** admins, through the CLI and `/api/v1/traces/{id}/audit` (linked from the case page). The report is read-only and writes nothing.
 

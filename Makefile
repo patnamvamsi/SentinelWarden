@@ -1,4 +1,4 @@
-# SupportAgent developer commands (10-wp WP-000).
+# NinesKeeperSRE developer commands (10-wp WP-000).
 #
 # Targets named by the spec: check, test, invariants, e2e, record-sn.
 #

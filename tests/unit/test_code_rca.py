@@ -16,22 +16,22 @@ from pathlib import Path
 import httpx
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.events import RecordingEventSink
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.files.code_snapshot import CODE_MAP, WorkspaceCode
-from supportagent.adapters.files.graph_extract import code_map
-from supportagent.adapters.files.workspace import Workspace
-from supportagent.adapters.gitsource.reader import GitHubReader, head_commit, read_local
-from supportagent.app.code_rca import CodePolicy, CodeTrail, DeepBudget
-from supportagent.app.rca import Budget, Knowledge, RcaCase, RcaService
-from supportagent.bootstrap import build_code_map, load_plugins
-from supportagent.domain.code_trail import CodeRoot, errors_in, locate
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.onboarding import IngestedFiles
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from nineskeepersre.adapters.fakes.clock import FrozenClock
+from nineskeepersre.adapters.fakes.events import RecordingEventSink
+from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
+from nineskeepersre.adapters.files.code_snapshot import CODE_MAP, WorkspaceCode
+from nineskeepersre.adapters.files.graph_extract import code_map
+from nineskeepersre.adapters.files.workspace import Workspace
+from nineskeepersre.adapters.gitsource.reader import GitHubReader, head_commit, read_local
+from nineskeepersre.app.code_rca import CodePolicy, CodeTrail, DeepBudget
+from nineskeepersre.app.rca import Budget, Knowledge, RcaCase, RcaService
+from nineskeepersre.bootstrap import build_code_map, load_plugins
+from nineskeepersre.domain.code_trail import CodeRoot, errors_in, locate
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.onboarding import IngestedFiles
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.ports.tools import ToolResult
 from tests.unit.test_rca import ScriptedLLM
 
 pytestmark = pytest.mark.unit

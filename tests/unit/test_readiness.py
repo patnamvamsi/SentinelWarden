@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from supportagent.bootstrap import (
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     LabPipeline,
     OnboardingRun,
@@ -27,13 +27,13 @@ from supportagent.bootstrap import (
     load_reference_system,
     readiness_testable,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.graph import Edge, Node, SystemGraph
-from supportagent.domain.incident_map import GroundedReading, IncidentMap, build_map
-from supportagent.domain.model.readiness import ReadinessGates
-from supportagent.evals.lab import LabScore
-from supportagent.evals.readiness import (
+from nineskeepersre.config.loader import load_config_offline
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.graph import Edge, Node, SystemGraph
+from nineskeepersre.domain.incident_map import GroundedReading, IncidentMap, build_map
+from nineskeepersre.domain.model.readiness import ReadinessGates
+from nineskeepersre.evals.lab import LabScore
+from nineskeepersre.evals.readiness import (
     ReadinessReport,
     Replayed,
     assess,
@@ -41,7 +41,7 @@ from supportagent.evals.readiness import (
     regressions,
     service_entry,
 )
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
 
 pytestmark = pytest.mark.unit
 

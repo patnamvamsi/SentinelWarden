@@ -13,13 +13,13 @@ from datetime import UTC, datetime
 
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.app.doctor.base import CheckResult
-from supportagent.app.doctor.checks.local import PiiCheck
-from supportagent.app.pii import PiiGuard
-from supportagent.domain.errors import PiiUnavailable
-from supportagent.domain.fieldpath import project, valid_path, values_at
-from supportagent.domain.pii import PiiSpan, Pseudonyms, valid_entity
+from nineskeepersre.adapters.fakes.clock import FrozenClock
+from nineskeepersre.app.doctor.base import CheckResult
+from nineskeepersre.app.doctor.checks.local import PiiCheck
+from nineskeepersre.app.pii import PiiGuard
+from nineskeepersre.domain.errors import PiiUnavailable
+from nineskeepersre.domain.fieldpath import project, valid_path, values_at
+from nineskeepersre.domain.pii import PiiSpan, Pseudonyms, valid_entity
 
 pytestmark = pytest.mark.unit
 
@@ -47,7 +47,7 @@ class RegexAnalyzer:
 
 class BrokenAnalyzer:
     def analyze(self, text: str) -> list[PiiSpan]:
-        raise PiiUnavailable("presidio is not installed: install supportagent[pii]")  # noqa: TRY003
+        raise PiiUnavailable("presidio is not installed: install nineskeepersre[pii]")  # noqa: TRY003
 
 
 def _spans(text: str) -> list[PiiSpan]:
@@ -145,7 +145,7 @@ def test_guard_is_consistent_across_stages() -> None:
 
 def test_guard_fails_closed() -> None:
     guard = PiiGuard(BrokenAnalyzer())
-    with pytest.raises(PiiUnavailable, match="supportagent\\[pii\\]"):
+    with pytest.raises(PiiUnavailable, match="nineskeepersre\\[pii\\]"):
         guard.clean({"note": "Jane Doe"}, ["note"])
 
 
@@ -194,7 +194,7 @@ def test_doctor_pii_finds_the_probe() -> None:
 
 def test_doctor_pii_unavailable_fails() -> None:
     res = _doctor(BrokenAnalyzer(), "presidio")
-    assert res.status == "fail" and "supportagent[pii]" in res.detail
+    assert res.status == "fail" and "nineskeepersre[pii]" in res.detail
 
 
 def test_doctor_pii_blind_analyser_warns() -> None:
@@ -204,7 +204,7 @@ def test_doctor_pii_blind_analyser_warns() -> None:
 def test_config_validates_entities_and_recognizers() -> None:
     from pydantic import ValidationError  # noqa: PLC0415
 
-    from supportagent.config.schema import PiiConfig  # noqa: PLC0415
+    from nineskeepersre.config.schema import PiiConfig  # noqa: PLC0415
 
     ok = PiiConfig.model_validate(
         {"engine": "presidio", "recognizers": [{"entity": "CUSTOMER_ID", "regex": r"CUST-\\d{8}"}]}
@@ -220,7 +220,7 @@ def test_config_validates_entities_and_recognizers() -> None:
 def test_presidio_missing_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     import importlib  # noqa: PLC0415
 
-    from supportagent.adapters.pii.presidio import PresidioAnalyzer  # noqa: PLC0415
+    from nineskeepersre.adapters.pii.presidio import PresidioAnalyzer  # noqa: PLC0415
 
     real = importlib.import_module
 
@@ -233,5 +233,5 @@ def test_presidio_missing_fails_closed(monkeypatch: pytest.MonkeyPatch) -> None:
     analyzer = PresidioAnalyzer(
         entities=["PERSON"], min_score=0.5, language="en", model="en_core_web_sm"
     )
-    with pytest.raises(PiiUnavailable, match="supportagent\\[pii\\]"):
+    with pytest.raises(PiiUnavailable, match="nineskeepersre\\[pii\\]"):
         analyzer.analyze("Jane Doe")

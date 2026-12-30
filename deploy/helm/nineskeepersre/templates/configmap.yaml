@@ -1,0 +1,38 @@
+{{- if not .Values.existingConfigMap }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nineskeepersre.configMap" . }}
+  labels: {{- include "nineskeepersre.labels" . | nindent 4 }}
+data:
+  nineskeepersre.yaml: |
+{{ .Values.config | indent 4 }}
+{{- end }}
+{{- if not .Values.existingCatalogConfigMap }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nineskeepersre.catalogMap" . }}
+  labels: {{- include "nineskeepersre.labels" . | nindent 4 }}
+data:
+  services.yaml: |
+{{ .Values.catalog | indent 4 }}
+{{- end }}
+{{- if and (eq .Values.database.mode "sqlite") .Values.database.sqlite.litestream.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "nineskeepersre.fullname" . }}-litestream
+  labels: {{- include "nineskeepersre.labels" . | nindent 4 }}
+data:
+  litestream.yml: |
+    # The replica URL and its credentials come from the environment (the Secret).
+    dbs:
+      - path: {{ .Values.database.sqlite.path }}
+        replicas:
+          - url: ${LITESTREAM_REPLICA_URL}
+            retention: 168h
+            sync-interval: 1s
+{{- end }}

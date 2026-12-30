@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.files.eval_loader import load_yaml_records
-from supportagent.adapters.files.taxonomy_loader import load_hypotheses
-from supportagent.adapters.servicenow.history_export import past_incidents
-from supportagent.app.incident_map import IncidentsAnswer, ReadingAnswer, map_incidents
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
+from nineskeepersre.adapters.files.eval_loader import load_yaml_records
+from nineskeepersre.adapters.files.taxonomy_loader import load_hypotheses
+from nineskeepersre.adapters.servicenow.history_export import past_incidents
+from nineskeepersre.app.incident_map import IncidentsAnswer, ReadingAnswer, map_incidents
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     build_incident_map,
     detect_plugins,
@@ -22,8 +22,8 @@ from supportagent.bootstrap import (
     load_plugins,
     onboard_incidents,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.incident_map import (
+from nineskeepersre.config.loader import load_config_offline
+from nineskeepersre.domain.incident_map import (
     BUILT_IN_CAUSES,
     PastIncident,
     Reading,

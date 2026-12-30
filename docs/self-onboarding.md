@@ -1,6 +1,6 @@
-# Pointing SupportAgent at a new system
+# Pointing NinesKeeperSRE at a new system
 
-SupportAgent learns a system by itself (ADR-0023). Setting it up is three things:
+NinesKeeperSRE learns a system by itself (ADR-0023). Setting it up is three things:
 
 1. **Install it** from GitHub.
 2. **Give it** a language model, a sign-in, and where the system is: its code, and optionally its signals and tickets.

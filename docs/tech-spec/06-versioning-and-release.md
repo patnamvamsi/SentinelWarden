@@ -6,7 +6,7 @@ Every artifact that can change behaviour has a version, and the version appears 
 
 ## 1. Application version (SemVer)
 
-`supportagent` follows **SemVer 2.0** with pre-1.0 semantics: in `0.MINOR.PATCH`, MINOR is a roadmap release and PATCH is a fix within it.
+`nineskeepersre` follows **SemVer 2.0** with pre-1.0 semantics: in `0.MINOR.PATCH`, MINOR is a roadmap release and PATCH is a fix within it.
 
 | Roadmap release | Version line | Git tag | Weeks |
 |---|---|---|---|
@@ -15,12 +15,12 @@ Every artifact that can change behaviour has a version, and the version appears 
 | v0.2 support analyst with hands | `0.2.x` | `v0.2.0` | 13–18 |
 | v0.3 = **v1.0** | `1.0.0` | `v1.0.0` | 19–24 |
 
-The version is single-sourced in `pyproject.toml` and exposed as `supportagent.__version__`, in `/readyz` and in every `ingest` event (`payload.app_version`). Pre-release builds use `0.1.0rc1` etc.
+The version is single-sourced in `pyproject.toml` and exposed as `nineskeepersre.__version__`, in `/readyz` and in every `ingest` event (`payload.app_version`). Pre-release builds use `0.1.0rc1` etc.
 
 ## 2. Database schema
 
 - Alembic revisions are numbered in one sequence (`0001` on), whatever the release. Each release's range and head are in its release notes. (The first plan encoded the release in the number, `00xx` to `03xx`; it was never used.)
-- On startup, if the DB is not at head, `/readyz` fails and the worker refuses to run (`supportagent migrate` must run first). The app never auto-migrates in production.
+- On startup, if the DB is not at head, `/readyz` fails and the worker refuses to run (`nineskeepersre migrate` must run first). The app never auto-migrates in production.
 - A release may only add migrations. Released revisions are immutable; fix forward.
 - Every release tag records its head revision in `docs/releases/<version>.md`.
 
@@ -28,7 +28,7 @@ The version is single-sourced in `pyproject.toml` and exposed as `supportagent._
 
 | Artifact | Version field | Rule |
 |---|---|---|
-| `supportagent.yaml` | `config_version: 1` | Additive changes keep the version. A breaking change bumps it, ships a `supportagent config migrate` step, and the loader rejects unknown versions |
+| `nineskeepersre.yaml` | `config_version: 1` | Additive changes keep the version. A breaking change bumps it, ships a `nineskeepersre config migrate` step, and the loader rejects unknown versions |
 | `taxonomy/classification.yaml`, `taxonomy/hypotheses.yaml` | `version: MAJOR.MINOR.PATCH` | Add a label = MINOR; rename or remove = MAJOR (needs routing, runbook and eval updates in the same PR); a description fix = PATCH. Recorded in `classify` events |
 | `catalog/services.yaml` | `version:` (customer-owned, free-form) | Recorded in `decision_json.catalog_version` |
 | Action kinds (`domain/kinds.py`) | tied to the app version | A new kind needs a migration that regenerates trigger literals and CHECK lists |
@@ -55,7 +55,7 @@ The version is single-sourced in `pyproject.toml` and exposed as `supportagent._
 1. All WPs for the release are `done` in their WP file's status table.
 2. CI is green on `main`, including the nightly soak and the eval gates for the release (v0.0: smoke + invariants; v0.1+: quality gates on the holdout).
 3. Bump the version in `pyproject.toml`, and generate release notes from conventional commits into `docs/releases/<version>.md`. The notes contain: WPs delivered, migrations (head revision), config changes, prompt/model/taxonomy versions, calibration grade, known limitations.
-4. Tag `v<version>`; CI builds and signs the Docker image `supportagent:<version>` (and `:<minor>` floating tag), and attaches the SBOM.
+4. Tag `v<version>`; CI builds and signs the Docker image `nineskeepersre:<version>` (and `:<minor>` floating tag), and attaches the SBOM.
 5. Run the release's exit demo (ROADMAP §3) on a staging instance against FakeServiceNow **and** a ServiceNow developer instance; record the result in the release notes.
 6. Update `docs/CHANGELOG.md` only for design-level decisions (ADRs referenced), not for code changes.
 

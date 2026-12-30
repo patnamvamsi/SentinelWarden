@@ -4,7 +4,7 @@ Canonical test ID (10-wp WP-007):
 
 - ``test_fault_injection_llm_timeout_yields_none``
 
-``SUPPORTAGENT_FAULT_INJECT=llm_timeout`` makes the provider fail; the client
+``NINESKEEPERSRE_FAULT_INJECT=llm_timeout`` makes the provider fail; the client
 must swallow it into ``None`` (never raise) and record an ``llm`` event with
 status ``error``. The inner provider is never reached — the fault
 short-circuits before any network call.
@@ -20,10 +20,10 @@ from typing import Any
 
 import pytest
 
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.triage import TriageResult
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.triage import TriageResult
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.domain.trace import TraceContext
 
 _TRACE = TraceContext.new("acme", "trace_0001", "span_llm")
 _VARS: dict[str, str] = {
@@ -42,8 +42,8 @@ def test_fault_injection_llm_timeout_yields_none(
     _build_llm_client: Any,
 ) -> None:
     """``llm_timeout`` fault → ``None`` + error event; inner provider untouched."""
-    monkeypatch.setenv("SUPPORTAGENT_FAULT_INJECT", "llm_timeout")
-    from supportagent.adapters.llm.faults import FaultInjectingLLMProvider  # noqa: PLC0415
+    monkeypatch.setenv("NINESKEEPERSRE_FAULT_INJECT", "llm_timeout")
+    from nineskeepersre.adapters.llm.faults import FaultInjectingLLMProvider  # noqa: PLC0415
 
     client = _build_llm_client(FaultInjectingLLMProvider(fake_llm))
     result = client.structured(SlotName.CLASSIFY, dict(_VARS), TriageResult, trace=_TRACE)
@@ -67,8 +67,8 @@ def test_fault_injection_spec_faults_yield_none(
     fault: str,
 ) -> None:
     """10-wp WP-007 fault names: garbage payload and 429 both collapse to ``None``."""
-    monkeypatch.setenv("SUPPORTAGENT_FAULT_INJECT", fault)
-    from supportagent.adapters.llm.faults import FaultInjectingLLMProvider  # noqa: PLC0415
+    monkeypatch.setenv("NINESKEEPERSRE_FAULT_INJECT", fault)
+    from nineskeepersre.adapters.llm.faults import FaultInjectingLLMProvider  # noqa: PLC0415
 
     client = _build_llm_client(FaultInjectingLLMProvider(fake_llm))
     result = client.structured(SlotName.CLASSIFY, dict(_VARS), TriageResult, trace=_TRACE)

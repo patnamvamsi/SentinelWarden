@@ -25,11 +25,11 @@ Tests named in the WP exist with the exact IDs and were committed red first:
 
 ## Lab report (pack, prompt, tool or model changes)
 
-Run `supportagent eval lab --pack <id> --live --samples 3 --split all` and paste:
+Run `nineskeepersre eval lab --pack <id> --live --samples 3 --split all` and paste:
 
 - before → after (passed/total, false causes, classification LB):
 - per-case diff against the baseline (newly passing / newly failing):
-- `supportagent pack validate --strict packs/<id>`: ok
+- `nineskeepersre pack validate --strict packs/<id>`: ok
 
 N/A (no pack, prompt, tool or model change)
 

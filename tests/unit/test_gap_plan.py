@@ -10,10 +10,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.request_review import RequestReview, request_id
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.app.request_review import RequestReview, request_id
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     build_gap_plan,
     build_incident_map,
@@ -23,11 +23,11 @@ from supportagent.bootstrap import (
     load_plugins,
     snapshot_from_sources,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.gap_plan import GapPlan, find_targets, target_name
-from supportagent.domain.graph import Node, SystemGraph
-from supportagent.domain.model.plugin import TargetFinder
-from supportagent.domain.plugins import DocPage, SourceSnapshot
+from nineskeepersre.config.loader import load_config_offline
+from nineskeepersre.domain.gap_plan import GapPlan, find_targets, target_name
+from nineskeepersre.domain.graph import Node, SystemGraph
+from nineskeepersre.domain.model.plugin import TargetFinder
+from nineskeepersre.domain.plugins import DocPage, SourceSnapshot
 from tests.unit.api_support import ADA, TENANT, login, make_client
 
 pytestmark = pytest.mark.unit

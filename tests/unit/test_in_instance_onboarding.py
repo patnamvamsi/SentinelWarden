@@ -15,23 +15,23 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.onboarding_control import (
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from nineskeepersre.app.onboarding_control import (
     STALE_RUN_S,
     OnboardingControl,
     OnboardingControlStore,
 )
-from supportagent.bootstrap import (
+from nineskeepersre.bootstrap import (
     _UnrecordedProvider,
     api_context_for,
     onboarding_control_for,
     run_autopilot,
     validate_manifest_text,
 )
-from supportagent.domain.errors import DomainValidationError
-from supportagent.entrypoints.api.app import create_app
-from supportagent.entrypoints.worker.jobs import AutopilotJob, JobResult
+from nineskeepersre.domain.errors import DomainValidationError
+from nineskeepersre.entrypoints.api.app import create_app
+from nineskeepersre.entrypoints.worker.jobs import AutopilotJob, JobResult
 from tests.unit.api_support import ADA, MARKER, SECRET, TENANT, catalog, login
 from tests.unit.test_triage_service import _shadow_config
 
@@ -208,8 +208,8 @@ def test_the_job_runs_beside_the_loop_and_holds_its_lease() -> None:
 def test_an_installer_sets_the_system_without_a_browser(
     tmp_path: Path, db: Any, clock: Any
 ) -> None:
-    from supportagent.bootstrap import onboard_system  # noqa: PLC0415
-    from supportagent.domain.errors import ConfigError  # noqa: PLC0415
+    from nineskeepersre.bootstrap import onboard_system  # noqa: PLC0415
+    from nineskeepersre.domain.errors import ConfigError  # noqa: PLC0415
 
     config = _config(tmp_path)
     path = tmp_path / "system.yaml"

@@ -7,16 +7,16 @@ from pathlib import Path
 import pytest
 import yaml
 
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.files.graph_extract import structured_facts
+from nineskeepersre.bootstrap import (
     ONBOARDING_DIR,
     build_system_graph,
     discovery_rules,
     load_plugins,
     load_reference_system,
 )
-from supportagent.domain.graph import AliasFact, EdgeFact, Fact, NodeFact, SystemGraph, build
-from supportagent.domain.graph_prose import (
+from nineskeepersre.domain.graph import AliasFact, EdgeFact, Fact, NodeFact, SystemGraph, build
+from nineskeepersre.domain.graph_prose import (
     GraphExtraction,
     ProseEntity,
     ProseFact,
@@ -24,7 +24,7 @@ from supportagent.domain.graph_prose import (
     chunks,
     ground,
 )
-from supportagent.evals.onboarding import OnboardingResult, ResultEdge, ResultNode, score
+from nineskeepersre.evals.onboarding import OnboardingResult, ResultEdge, ResultNode, score
 
 pytestmark = pytest.mark.unit
 

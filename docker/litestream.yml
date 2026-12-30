@@ -7,7 +7,7 @@ dbs:
     replicas:
       - type: s3
         bucket: ${LITESTREAM_BUCKET}
-        path: supportagent/sa.db
+        path: nineskeepersre/sa.db
         endpoint: ${LITESTREAM_ENDPOINT}
         region: ${LITESTREAM_REGION}
         retention: 168h          # 7 days of WAL history

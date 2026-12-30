@@ -14,7 +14,7 @@
 # own over any of them.
 !LICENSE
 !NOTICE
-!supportagent.example.yaml
+!nineskeepersre.example.yaml
 !catalog/
 !taxonomy/
 !packs/

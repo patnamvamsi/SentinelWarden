@@ -16,13 +16,13 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.files.eval_loader import load_yaml_document
-from supportagent.adapters.tools.changes import RecentChangesTool
-from supportagent.adapters.tools.gha import GitHubActionsTool
-from supportagent.adapters.tools.loki import LokiSearchTool
-from supportagent.adapters.tools.prometheus import PrometheusQueryTool
-from supportagent.app.tools import ToolRegistry
-from supportagent.bootstrap import (
+from nineskeepersre.adapters.files.eval_loader import load_yaml_document
+from nineskeepersre.adapters.tools.changes import RecentChangesTool
+from nineskeepersre.adapters.tools.gha import GitHubActionsTool
+from nineskeepersre.adapters.tools.loki import LokiSearchTool
+from nineskeepersre.adapters.tools.prometheus import PrometheusQueryTool
+from nineskeepersre.app.tools import ToolRegistry
+from nineskeepersre.bootstrap import (
     KNOWN_TOOL_SCHEMAS,
     ONBOARDING_DIR,
     LabPipeline,
@@ -34,14 +34,14 @@ from supportagent.bootstrap import (
     load_evidence,
     onboard_evidence,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.errors import HistoryUnavailable, ToolError
-from supportagent.domain.evidence import PlannedRead, capture, capture_plan
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.model.runbook import Probe, Runbook
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from nineskeepersre.config.loader import load_config_offline
+from nineskeepersre.domain.errors import HistoryUnavailable, ToolError
+from nineskeepersre.domain.evidence import PlannedRead, capture, capture_plan
+from nineskeepersre.domain.model.catalog import ServiceEntry
+from nineskeepersre.domain.model.runbook import Probe, Runbook
+from nineskeepersre.domain.tiers import Tier, TrustClass
+from nineskeepersre.domain.trace import TraceContext
+from nineskeepersre.ports.tools import ToolResult
 from tests.unit.test_readiness import _Classifier, _truth_map
 
 pytestmark = pytest.mark.unit

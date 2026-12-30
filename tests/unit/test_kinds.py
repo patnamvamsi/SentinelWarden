@@ -4,14 +4,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from supportagent.domain.kinds import (
+from nineskeepersre.domain.kinds import (
     CUSTOMER_FACING_KINDS,
     KIND_META,
     NEVER_EXECUTABLE_KINDS,
     ActionKind,
     KindMeta,
 )
-from supportagent.domain.tiers import Tier
+from nineskeepersre.domain.tiers import Tier
 
 ARCH = Path(__file__).resolve().parents[2] / "docs" / "spec" / "ARCHITECTURE.md"
 

@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.files.preclass_loader import load_preclass_rules
-from supportagent.adapters.files.taxonomy_loader import load_classification
-from supportagent.domain.errors import ConfigError, DomainValidationError
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.preclass import PreclassRule, RuleSet
+from nineskeepersre.adapters.files.preclass_loader import load_preclass_rules
+from nineskeepersre.adapters.files.taxonomy_loader import load_classification
+from nineskeepersre.domain.errors import ConfigError, DomainValidationError
+from nineskeepersre.domain.model.alert import AlertEvent
+from nineskeepersre.domain.preclass import PreclassRule, RuleSet
 from tests.builders import an_alert
 
 

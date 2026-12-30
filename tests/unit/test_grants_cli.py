@@ -1,4 +1,4 @@
-"""WP-012: ``supportagent grants request --from config`` — wiring and exit codes."""
+"""WP-012: ``nineskeepersre grants request --from config`` — wiring and exit codes."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.domain.errors import ConfigError
-from supportagent.entrypoints.cli import grants as grants_cli
-from supportagent.entrypoints.cli.main import app
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.entrypoints.cli import grants as grants_cli
+from nineskeepersre.entrypoints.cli.main import app
 
 
 def test_grants_request_from_config_reports_count(monkeypatch: pytest.MonkeyPatch) -> None:

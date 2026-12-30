@@ -6,9 +6,9 @@ Canonical test IDs from 10-wp §WP-010:
 
 from __future__ import annotations
 
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.routing import Route, RoutingRule, RoutingTable
-from supportagent.domain.severity import Severity
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.routing import Route, RoutingRule, RoutingTable
+from nineskeepersre.domain.severity import Severity
 
 
 def _route(id: str) -> Route:

@@ -18,10 +18,10 @@ import yaml
 from pydantic import SecretStr
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.tools.records import PsycopgRecordReader, RecordsQueryTool
-from supportagent.bootstrap import trace_object
-from supportagent.config.schema import ToolPostgresDatabase, ToolRecords
-from supportagent.domain.errors import ToolError
+from nineskeepersre.adapters.tools.records import PsycopgRecordReader, RecordsQueryTool
+from nineskeepersre.bootstrap import trace_object
+from nineskeepersre.config.schema import ToolPostgresDatabase, ToolRecords
+from nineskeepersre.domain.errors import ToolError
 from tests.unit.test_pii import RegexAnalyzer
 from tests.unit.test_triage_service import _shadow_config
 

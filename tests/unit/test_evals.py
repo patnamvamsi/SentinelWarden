@@ -14,13 +14,13 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.bootstrap import EvalPipeline, eval_config, load_eval_suite
-from supportagent.domain.model.triage import TriageDecision
-from supportagent.entrypoints.cli.main import app
-from supportagent.evals.calibration import build_calibration
-from supportagent.evals.cases import EvalCase
-from supportagent.evals.harness import Manifest, run_suite, select
-from supportagent.evals.scoring import CaseRun, score
+from nineskeepersre.bootstrap import EvalPipeline, eval_config, load_eval_suite
+from nineskeepersre.domain.model.triage import TriageDecision
+from nineskeepersre.entrypoints.cli.main import app
+from nineskeepersre.evals.calibration import build_calibration
+from nineskeepersre.evals.cases import EvalCase
+from nineskeepersre.evals.harness import Manifest, run_suite, select
+from nineskeepersre.evals.scoring import CaseRun, score
 
 _REPO = Path(__file__).resolve().parents[2]
 _MANIFEST = _REPO / "evals" / "manifest.yaml"

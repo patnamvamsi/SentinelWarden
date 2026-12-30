@@ -13,18 +13,18 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.bootstrap import build_rca_job, build_worker
-from supportagent.config.schema import AppConfig
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.model.calibration import (
+from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
+from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from nineskeepersre.bootstrap import build_rca_job, build_worker
+from nineskeepersre.config.schema import AppConfig
+from nineskeepersre.domain.errors import ConfigError
+from nineskeepersre.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from supportagent.entrypoints.worker.jobs import COMMS_CADENCE_LEASE, OUTBOX_EXECUTE_LEASE
-from supportagent.entrypoints.worker.loop import Worker
+from nineskeepersre.entrypoints.worker.jobs import COMMS_CADENCE_LEASE, OUTBOX_EXECUTE_LEASE
+from nineskeepersre.entrypoints.worker.loop import Worker
 from tests.integration.test_shadow_worker import _config
 from tests.integration.test_wp101_lifecycle import _SVC, _Ticket
 

@@ -13,9 +13,9 @@ from cryptography.exceptions import InvalidTag
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import BlobRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.crypto.aead import Aead
+from nineskeepersre.adapters.db.repos.blobs import BlobRepo
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
 
 
 def _tenant_key_count(db: Engine, tenant_id: str) -> int:

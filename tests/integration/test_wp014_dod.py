@@ -14,29 +14,29 @@ import re
 from pathlib import Path
 from typing import Any
 
-from supportagent.adapters.db.repos.cases import CaseRepo
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.shadow import ShadowRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.files.preclass_loader import load_preclass_rules
-from supportagent.adapters.llm.client import LLMClient, SlotSpec
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.prompts import PromptRegistry
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.adapters.servicenow.export import read_export
-from supportagent.app.classify import Classifier
-from supportagent.app.shadow import ShadowRunner, import_history
-from supportagent.app.stats import StatsService
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.calibration import (
+from nineskeepersre.adapters.db.repos.cases import CaseRepo
+from nineskeepersre.adapters.db.repos.events import SqlEventSink
+from nineskeepersre.adapters.db.repos.shadow import ShadowRepo
+from nineskeepersre.adapters.db.uow import SqlUnitOfWork
+from nineskeepersre.adapters.files.preclass_loader import load_preclass_rules
+from nineskeepersre.adapters.llm.client import LLMClient, SlotSpec
+from nineskeepersre.adapters.llm.detectors import built_in_detectors
+from nineskeepersre.adapters.llm.prompts import PromptRegistry
+from nineskeepersre.adapters.llm.redact import Redactor
+from nineskeepersre.adapters.servicenow.export import read_export
+from nineskeepersre.app.classify import Classifier
+from nineskeepersre.app.shadow import ShadowRunner, import_history
+from nineskeepersre.app.stats import StatsService
+from nineskeepersre.domain.kinds import ActionKind
+from nineskeepersre.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from supportagent.domain.model.catalog import Catalog
-from supportagent.domain.routing import Route, RoutingTable
-from supportagent.domain.slots import SlotName
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from nineskeepersre.domain.model.catalog import Catalog
+from nineskeepersre.domain.routing import Route, RoutingTable
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.api_support import service
 
 _REPO = Path(__file__).resolve().parents[2]

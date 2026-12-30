@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from supportagent.domain.tiers import Tier, TrustClass, class_agrees_with_tier
+from nineskeepersre.domain.tiers import Tier, TrustClass, class_agrees_with_tier
 
 # 01 §4 / 10-wp: read → T0 only; execute → T1 or T2; state-changing → T2 only.
 _EXPECTED: dict[TrustClass, frozenset[Tier]] = {

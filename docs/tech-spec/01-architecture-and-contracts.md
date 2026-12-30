@@ -9,10 +9,10 @@ Implements: ARCH §1–§12, §15, §18. Package layout per [ADR-0001](../adr/00
 The style is hexagonal (ports and adapters). The domain is pure, use cases depend only on ports, adapters implement ports, and one composition root wires everything together.
 
 ```
-supportagent/                         repository root
-├── pyproject.toml                    uv-managed; one distribution: supportagent
-├── supportagent.example.yaml         reference config (02 §1)
-├── src/supportagent/
+nineskeepersre/                         repository root
+├── pyproject.toml                    uv-managed; one distribution: nineskeepersre
+├── nineskeepersre.example.yaml         reference config (02 §1)
+├── src/nineskeepersre/
 │   ├── domain/                       PURE: no I/O, no clocks, no randomness, no frameworks
 │   │   ├── ids.py  hashing.py  errors.py  severity.py  tiers.py
 │   │   ├── kinds.py                  ActionKind + KIND_META, CUSTOMER_FACING_KINDS, NEVER_EXECUTABLE_KINDS (ARCH §12.2)
@@ -49,7 +49,7 @@ supportagent/                         repository root
 │   │   ├── paging/                   pagerduty.py, opsgenie.py, noop.py                  [v0.1; noop v0.0]
 │   │   ├── webhook/verify.py                                                             [v0.1]
 │   │   └── fakes/                    FakeServiceNow(+HTTP), FakeLLMProvider, FakeOIDC, FakeTool, faults
-│   ├── config/                       schema.py (pydantic models of supportagent.yaml), loader.py
+│   ├── config/                       schema.py (pydantic models of nineskeepersre.yaml), loader.py
 │   ├── evals/                        harness.py, scoring.py, snapshot.py, calibration.py
 │   ├── entrypoints/
 │   │   ├── api/                      app.py, deps.py, csrf.py, routes/*.py, templates/*.html, static/
@@ -82,10 +82,10 @@ Enforced by **import-linter** in CI (`.importlinter`):
 
 | Contract | Rule |
 |---|---|
-| `domain-pure` | `supportagent.domain` imports only stdlib, `pydantic`, `typing_extensions` and itself. Forbidden: `sqlalchemy`, `httpx`, `fastapi`, `jinja2`, `openai`, `anthropic`, `celpy`, `structlog`, `cryptography`; `os.environ` and `datetime.now` are banned by a ruff rule scoped to `domain/`. |
-| `ports-protocol-only` | `supportagent.ports` imports only `domain` and `typing`. It contains no classes with method bodies other than `...`. |
-| `app-no-adapters` | `supportagent.app` must not import `supportagent.adapters`, `supportagent.entrypoints` or `supportagent.bootstrap`. |
-| `adapters-independent` | No `supportagent.adapters.<x>` subpackage imports another `supportagent.adapters.<y>` (import-linter `independence` contract over all adapter subpackages). Shared code goes to `domain` or `ports`. `adapters.fakes` may import ports and domain only. |
+| `domain-pure` | `nineskeepersre.domain` imports only stdlib, `pydantic`, `typing_extensions` and itself. Forbidden: `sqlalchemy`, `httpx`, `fastapi`, `jinja2`, `openai`, `anthropic`, `celpy`, `structlog`, `cryptography`; `os.environ` and `datetime.now` are banned by a ruff rule scoped to `domain/`. |
+| `ports-protocol-only` | `nineskeepersre.ports` imports only `domain` and `typing`. It contains no classes with method bodies other than `...`. |
+| `app-no-adapters` | `nineskeepersre.app` must not import `nineskeepersre.adapters`, `nineskeepersre.entrypoints` or `nineskeepersre.bootstrap`. |
+| `adapters-independent` | No `nineskeepersre.adapters.<x>` subpackage imports another `nineskeepersre.adapters.<y>` (import-linter `independence` contract over all adapter subpackages). Shared code goes to `domain` or `ports`. `adapters.fakes` may import ports and domain only. |
 | `only-bootstrap-wires` | Only `bootstrap` and `entrypoints` import `adapters`. |
 | `entrypoints-thin` | `entrypoints` call `app` services. They never execute SQL or HTTP directly. |
 
@@ -339,8 +339,8 @@ Each service is a class constructed with its ports (constructor injection). It h
 ## 6. Error taxonomy
 
 ```
-SupportAgentError                      base; never raised directly
-├── ConfigError                        invalid supportagent.yaml / catalog / taxonomy (startup fails)
+NinesKeeperSREError                      base; never raised directly
+├── ConfigError                        invalid nineskeepersre.yaml / catalog / taxonomy (startup fails)
 ├── DomainValidationError              a domain rule was violated by input (e.g. float in payload)
 ├── AuthorizationDenied                INV-01 trigger ABORT, self-approval, RBAC denial
 │     .code: Literal["no_valid_authorization", "self_approval", "immutable", "rbac"]
@@ -420,7 +420,7 @@ All keys are the first 32 hex characters. A grant-path action with the same case
 
 - **ServiceNow journal** (`work_notes`, `comments`): the last line of the text is `[sa:<idempotency_key>]`. `find_marker` queries `sys_journal_field` with `element_id=<sys_id>^valueLIKE[sa:<key>]`.
 - **ServiceNow field update:** before writing, read the field values. If they already equal the target values, it's a no-op returning the existing ref. Field updates are naturally idempotent, so no marker is needed.
-- **Email:** header `X-SupportAgent-Key: <key>` plus a local `comms` row check. Email cannot be read back, so its reconciliation is local-only. This is a documented limitation, and the soak measures it.
+- **Email:** header `X-NinesKeeperSRE-Key: <key>` plus a local `comms` row check. Email cannot be read back, so its reconciliation is local-only. This is a documented limitation, and the soak measures it.
 
 ### 7.6 Wilson lower bound
 

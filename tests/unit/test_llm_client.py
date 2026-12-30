@@ -16,12 +16,12 @@ from __future__ import annotations
 
 from typing import Any
 
-from supportagent.domain.errors import LLMTimeout
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.triage import TriageResult
-from supportagent.domain.severity import Severity
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from nineskeepersre.domain.errors import LLMTimeout
+from nineskeepersre.domain.events import EventKind
+from nineskeepersre.domain.model.triage import TriageResult
+from nineskeepersre.domain.severity import Severity
+from nineskeepersre.domain.slots import SlotName
+from nineskeepersre.domain.trace import TraceContext
 
 _TRACE = TraceContext.new("acme", "trace_0001", "span_llm")
 _VARS: dict[str, str] = {
