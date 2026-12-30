@@ -4,7 +4,7 @@
 - **Date:** 2026-12-30
 - **Backlog:** BL-060
 - **Release:** 1.1, after v1.0.0 (maintainer, 2026-12-30: reviews first, after v1.0.0)
-- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1); ARCHITECTURE §15 (one event kind); tech-spec 02 (routes, CLI, config) and 03 (two tables). They change with the code.
+- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1) and ARCHITECTURE §20. With the code: ARCHITECTURE §15 (one event kind), tech-spec 02 (routes, CLI, config) and 03 (two tables).
 - **Builds on:** ADR-0024 (outcomes a person records), ADR-0027 (recorded recovery steps), ADR-0028 (what the audit report gathers), ADR-0033 (templates over case facts, never model text)
 
 ## Context
