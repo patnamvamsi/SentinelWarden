@@ -1,21 +1,21 @@
-# NinesKeeperSRE on your laptop: driven by ./install.sh (see README "Install").
+# SentinelWarden on your laptop: driven by ./install.sh (see README "Install").
 #
 #   ./install.sh            set up (wizard), build, calibrate, start
 #   ./install.sh doctor     diagnose a broken install
 #
-#   NinesKeeperSRE  http://localhost:${SA_APP_PORT}       admin UI, API and worker (shadow mode)
-#   Keycloak      http://localhost:${SA_KEYCLOAK_PORT}  sign-in (realm nineskeepersre)
+#   SentinelWarden  http://localhost:${SA_APP_PORT}       admin UI, API and worker (shadow mode)
+#   Keycloak      http://localhost:${SA_KEYCLOAK_PORT}  sign-in (realm sentinelwarden)
 #   Postgres 16   internal only
 #   demo-servicenow  internal; only with the demo profile (no ServiceNow instance needed)
 #
-# Every value comes from local/.env, which `nineskeepersre init` writes (secrets
+# Every value comes from local/.env, which `sentinelwarden init` writes (secrets
 # included, chmod 600, git-ignored). Ports bind 127.0.0.1 only: nothing here
 # is reachable from your network. The app mounts the repo's data directories
 # read-only, and local/ read-write for its config and calibration.
-name: nineskeepersre-local
+name: sentinelwarden-local
 
 x-app: &app
-  image: ${SA_IMAGE:-nineskeepersre:local}
+  image: ${SA_IMAGE:-sentinelwarden:local}
   build:
     context: ../..
     dockerfile: docker/Dockerfile
@@ -44,11 +44,11 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: nineskeepersre
+      POSTGRES_USER: sentinelwarden
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./install.sh first}
-      POSTGRES_DB: nineskeepersre
+      POSTGRES_DB: sentinelwarden
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nineskeepersre -d nineskeepersre"]
+      test: ["CMD-SHELL", "pg_isready -U sentinelwarden -d sentinelwarden"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -99,7 +99,7 @@ services:
   # One-off: bring the database schema to head, then exit (the app waits for it).
   migrate:
     <<: *app
-    command: ["migrate", "--config", "local/nineskeepersre.yaml"]
+    command: ["migrate", "--config", "local/sentinelwarden.yaml"]
     depends_on:
       postgres:
         condition: service_healthy
@@ -107,7 +107,7 @@ services:
 
   app:
     <<: *app
-    command: ["run", "--host", "0.0.0.0", "--port", "8000", "--config", "local/nineskeepersre.yaml"]
+    command: ["run", "--host", "0.0.0.0", "--port", "8000", "--config", "local/sentinelwarden.yaml"]
     ports:
       - "127.0.0.1:${SA_APP_PORT:-8800}:8000"
     depends_on:

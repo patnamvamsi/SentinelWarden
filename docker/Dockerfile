@@ -1,5 +1,5 @@
-# NinesKeeperSRE runtime image — 10-wp WP-000: multi-stage, non-root user,
-# `nineskeepersre` entrypoint. The image is the walking skeleton; the API and
+# SentinelWarden runtime image — 10-wp WP-000: multi-stage, non-root user,
+# `sentinelwarden` entrypoint. The image is the walking skeleton; the API and
 # worker entrypoints grow with their WPs (WP-013, WP-004/006).
 #
 # Both stages use python:3.12-slim; uv 0.8.17 is pinned in the builder —
@@ -37,17 +37,17 @@ ENV PYTHONUNBUFFERED=1 \
 # Non-root (05 §1): fixed uid/gid so host volume mounts are predictable.
 # /app is world-traversable: the local install (docker/local) runs the
 # container as the host user, so files it writes under local/ stay theirs.
-RUN groupadd --gid 10001 nineskeepersre \
-    && useradd --uid 10001 --gid nineskeepersre --create-home --home-dir /app nineskeepersre \
+RUN groupadd --gid 10001 sentinelwarden \
+    && useradd --uid 10001 --gid sentinelwarden --create-home --home-dir /app sentinelwarden \
     && chmod 755 /app \
-    && install -d -o nineskeepersre -g nineskeepersre -m 750 /app/data
+    && install -d -o sentinelwarden -g sentinelwarden -m 750 /app/data
 # /app/data: the instance's own state (ADR-0023: the onboarding workspace). A named
 # volume mounted here starts owned by the app user.
 WORKDIR /app
-# The non-editable install puts nineskeepersre in /venv/site-packages; the
+# The non-editable install puts sentinelwarden in /venv/site-packages; the
 # runtime image carries no source tree and no project metadata.
 COPY --from=builder /venv /venv
-# `nineskeepersre migrate` (WP-003) needs the Alembic history; the installed
+# `sentinelwarden migrate` (WP-003) needs the Alembic history; the installed
 # wheel carries no source tree, so it resolves these from WORKDIR.
 COPY alembic.ini ./
 COPY migrations ./migrations
@@ -55,7 +55,7 @@ COPY migrations ./migrations
 # prompts, runbooks, templates, the eval cases and the calibration artifact,
 # the example catalog and config. The image then runs without a checkout;
 # a deployment mounts its own catalog (and anything it customises) over these.
-COPY LICENSE NOTICE nineskeepersre.example.yaml ./
+COPY LICENSE NOTICE sentinelwarden.example.yaml ./
 COPY catalog ./catalog
 COPY taxonomy ./taxonomy
 COPY packs ./packs
@@ -64,9 +64,9 @@ COPY prompts ./prompts
 COPY runbooks ./runbooks
 COPY templates ./templates
 COPY evals ./evals
-USER nineskeepersre
+USER sentinelwarden
 EXPOSE 8000
-ENTRYPOINT ["nineskeepersre"]
+ENTRYPOINT ["sentinelwarden"]
 # Single-container mode (02 §4): the API + admin UI and the worker in one
 # process; bind all interfaces inside the container. Split deployments run
 # `serve` and `worker` as separate containers instead.

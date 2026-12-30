@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Keycloak for staging (runbook step 3, BL-023): realm `nineskeepersre`, a
-# confidential client for NinesKeeperSRE, and two users: ada (first login, so
+# Keycloak for staging (runbook step 3, BL-023): realm `sentinelwarden`, a
+# confidential client for SentinelWarden, and two users: ada (first login, so
 # she becomes the admin) and bob (made an approver by ada in the UI).
 #
 #   cd docker/staging && ./keycloak-setup.sh
@@ -23,26 +23,26 @@ until curl -fsS http://localhost:8880/realms/master >/dev/null; do sleep 2; done
 kc config credentials --server http://localhost:8080 --realm master \
   --user "$KEYCLOAK_ADMIN_USER" --password "$KEYCLOAK_ADMIN_PASSWORD"
 
-kc get realms/nineskeepersre >/dev/null 2>&1 || kc create realms -s realm=nineskeepersre -s enabled=true
+kc get realms/sentinelwarden >/dev/null 2>&1 || kc create realms -s realm=sentinelwarden -s enabled=true
 
-if [ -z "$(kc get clients -r nineskeepersre -q clientId=nineskeepersre --fields id --format csv --noquotes)" ]; then
-  kc create clients -r nineskeepersre \
-    -s clientId=nineskeepersre -s enabled=true -s publicClient=false \
+if [ -z "$(kc get clients -r sentinelwarden -q clientId=sentinelwarden --fields id --format csv --noquotes)" ]; then
+  kc create clients -r sentinelwarden \
+    -s clientId=sentinelwarden -s enabled=true -s publicClient=false \
     -s standardFlowEnabled=true -s directAccessGrantsEnabled=false \
     -s 'redirectUris=["http://staging.example.internal:8800/auth/callback"]' \
     -s 'attributes={"pkce.code.challenge.method":"S256","post.logout.redirect.uris":"http://staging.example.internal:8800/ui/login"}'
 fi
-cid=$(kc get clients -r nineskeepersre -q clientId=nineskeepersre --fields id --format csv --noquotes)
-secret=$(kc get "clients/$cid/client-secret" -r nineskeepersre --fields value --format csv --noquotes)
+cid=$(kc get clients -r sentinelwarden -q clientId=sentinelwarden --fields id --format csv --noquotes)
+secret=$(kc get "clients/$cid/client-secret" -r sentinelwarden --fields value --format csv --noquotes)
 
 for who in ada bob; do
   name=$([ "$who" = ada ] && echo "Ada Admin" || echo "Bob Approver")
-  if [ -z "$(kc get users -r nineskeepersre -q username=$who --fields id --format csv --noquotes)" ]; then
-    kc create users -r nineskeepersre -s username=$who -s enabled=true \
+  if [ -z "$(kc get users -r sentinelwarden -q username=$who --fields id --format csv --noquotes)" ]; then
+    kc create users -r sentinelwarden -s username=$who -s enabled=true \
       -s email=$who@staging.test -s emailVerified=true \
       -s firstName="${name%% *}" -s lastName="${name#* }"
   fi
-  kc set-password -r nineskeepersre --username $who --new-password "$STAGING_USER_PASSWORD"
+  kc set-password -r sentinelwarden --username $who --new-password "$STAGING_USER_PASSWORD"
 done
 
 if grep -q '^OIDC_CLIENT_SECRET=' .env; then
@@ -50,4 +50,4 @@ if grep -q '^OIDC_CLIENT_SECRET=' .env; then
 else
   echo "OIDC_CLIENT_SECRET='$secret'" >> .env
 fi
-echo "keycloak ready: realm nineskeepersre, client nineskeepersre, users ada and bob"
+echo "keycloak ready: realm sentinelwarden, client sentinelwarden, users ada and bob"

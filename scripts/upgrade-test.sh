@@ -64,7 +64,7 @@ else
 fi
 
 # Releases before 1.0.0 were called supportagent (ADR-0036).
-export NINESKEEPERSRE_DB_URL=$url SUPPORTAGENT_DB_URL=$url SN_CLIENT_ID=x SN_CLIENT_SECRET=x OIDC_CLIENT_ID=x \
+export SENTINELWARDEN_DB_URL=$url SUPPORTAGENT_DB_URL=$url SN_CLIENT_ID=x SN_CLIENT_SECRET=x OIDC_CLIENT_ID=x \
   OIDC_CLIENT_SECRET=x PAGERDUTY_TOKEN=x
 SA_SESSION_SECRET=$(printf 's%.0s' $(seq 40))
 SA_MASTER_KEY_ENV=$(printf '0%.0s' $(seq 64))
@@ -73,7 +73,7 @@ export SA_SESSION_SECRET SA_MASTER_KEY_ENV
 # A tree's example config, runnable here: the example catalog, and a model
 # nobody listens on.
 config() {
-  local example="$1/nineskeepersre.example.yaml"
+  local example="$1/sentinelwarden.example.yaml"
   [ -f "$example" ] || example="$1/supportagent.example.yaml"
   sed -e 's#catalog: catalog/services.yaml#catalog: catalog/services.example.yaml#' \
     -e 's#^  provider: anthropic.*#  provider: ollama#' \
@@ -98,7 +98,7 @@ PY
 
 git worktree add --quiet --detach "$work/from" "$from"
 config "$work/from" "$work/from.yaml"
-cli=nineskeepersre
+cli=sentinelwarden
 [ -d "$work/from/src/$cli" ] || cli=supportagent
 (
   cd "$work/from"
@@ -115,7 +115,7 @@ if [ "$cases" -eq 0 ] || [ "$shadow" -eq 0 ]; then
 fi
 
 config "$here" "$work/head.yaml"
-uv run --project "$here" --frozen nineskeepersre migrate --config "$work/head.yaml" >/dev/null
+uv run --project "$here" --frozen sentinelwarden migrate --config "$work/head.yaml" >/dev/null
 revision=$(uv run --project "$here" --frozen python - "$url" <<'PY'
 import sys
 import sqlalchemy as sa
@@ -138,7 +138,7 @@ if [ "$cases2" -lt "$cases" ] || [ "$events2" -lt "$events" ] || [ "$shadow2" -l
 fi
 echo "ok    nothing lost: $cases2 cases, $events2 events, $shadow2 shadow records"
 
-uv run --project "$here" --frozen nineskeepersre stats --mode shadow --window all \
+uv run --project "$here" --frozen sentinelwarden stats --mode shadow --window all \
   --config "$work/head.yaml" >"$work/stats.txt"
 if ! grep -q "$shadow" "$work/stats.txt"; then
   echo "::error::stats after the upgrade doesn't show the $shadow imported records"

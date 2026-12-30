@@ -1,4 +1,4 @@
-<title>NinesKeeperSRE Blueprint</title>
+<title>SentinelWarden Blueprint</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -232,7 +232,7 @@ pre.code .c { color: var(--muted); }
     <div>
       <p class="eyebrow">Blueprint · an application support agent framework</p>
       <h1>The LLM decides content. <em>Code decides control.</em></h1>
-      <p class="lede">NinesKeeperSRE triages incidents and investigates their root causes the way a support analyst does: it reads the ticket, pulls evidence from the systems behind the service, and proposes what to do. A fixed trust core enforces every guarantee. Knowledge about each technology stack, the tools it can query, the incident system it works in and the documentation it can read all plug in around that core. They add capability, never authority.</p>
+      <p class="lede">SentinelWarden triages incidents and investigates their root causes the way a support analyst does: it reads the ticket, pulls evidence from the systems behind the service, and proposes what to do. A fixed trust core enforces every guarantee. Knowledge about each technology stack, the tools it can query, the incident system it works in and the documentation it can read all plug in around that core. They add capability, never authority.</p>
     </div>
     <div class="status" aria-label="Project status">
       <dl>
@@ -384,7 +384,7 @@ pre.code .c { color: var(--muted); }
 <section id="trust">
   <div class="wrap">
     <h2>The trust core: six guarantees, each with a test</h2>
-    <p class="sec-intro">These are the only things NinesKeeperSRE claims. Each has a test ID that must pass in CI on both SQLite and Postgres. If a test can't be written, the guarantee isn't claimed.</p>
+    <p class="sec-intro">These are the only things SentinelWarden claims. Each has a test ID that must pass in CI on both SQLite and Postgres. If a test can't be written, the guarantee isn't claimed.</p>
     <div class="grid g3">
       <div class="card"><span class="inv-id">INV-01 · authorization</span><h4>No unapproved action</h4><p>A write executes only if its outbox row points at exactly one valid authorization: a single-use approval matching the payload hash, an in-scope policy grant, or an approved comms plan. Database triggers enforce it.</p></div>
       <div class="card"><span class="inv-id">INV-02 · dedup</span><h4>One case per fingerprint</h4><p>Duplicates increment a counter; a severity escalation re-triages the same case in place. A partial unique index enforces it.</p></div>
@@ -467,7 +467,7 @@ evals:      evals/                 <span class="c"># lab scenarios with known ro
   <div class="wrap">
     <h2>Tools: capabilities bound to backends, including MCP <span class="pill planned">planned · WP-M04, M06</span></h2>
     <p class="sec-intro">Packs name what they need to look at, a capability with one result schema. A deployment decides where it comes from. The same pack then works on Prometheus or Datadog, on a self-hosted database or a managed one, through a first-party adapter or an MCP server.</p>
-<pre class="code"><span class="c"># nineskeepersre.yaml</span>
+<pre class="code"><span class="c"># sentinelwarden.yaml</span>
 tools:
   postgres.activity: {first_party: postgres, dsn_env: PG_READONLY_DSN}
   metrics.query:     {first_party: prometheus, base_url: http://prometheus:9090}
@@ -552,7 +552,7 @@ tools:
       <div class="card"><h4>Takeover</h4><p>When a person changes the assignee or status, the case becomes human-owned: the agent stops proposing and sending, and turns due updates into drafts for the owner.</p></div>
       <div class="card"><h4>Customer comms plans</h4><p>One approval covers a cadence of updates from a fixed template. Fields come only from values a person set, including when they raised the ticket (ADR-0010), never from model inference.</p></div>
       <div class="card"><h4>Severity from the source</h4><p>Severity routes on the incident system's priority (ADR-0009), with the model's guess only as a fallback. A raised priority re-triages the case.</p></div>
-      <div class="card"><h4>Replay anything</h4><p><code>nineskeepersre replay &lt;trace&gt;</code> prints every step: what was read, what the model returned, what was decided, who approved, what was sent.</p></div>
+      <div class="card"><h4>Replay anything</h4><p><code>sentinelwarden replay &lt;trace&gt;</code> prints every step: what was read, what the model returned, what was decided, who approved, what was sent.</p></div>
     </div>
   </div>
 </section>

@@ -12,12 +12,12 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.app.setup import SetupService, expand_grant_requests
-from nineskeepersre.config.schema import GrantRequest
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.setup import SetupService, expand_grant_requests
+from sentinelwarden.config.schema import GrantRequest
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
 
 
 def _catalog() -> Catalog:

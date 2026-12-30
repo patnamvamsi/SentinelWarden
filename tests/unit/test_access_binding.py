@@ -21,32 +21,32 @@ import pytest
 import sqlalchemy as sa
 from fastapi.testclient import TestClient
 
-from nineskeepersre.adapters.crypto.vault import FileCredentialVault
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.tools.access import (
+from sentinelwarden.adapters.crypto.vault import FileCredentialVault
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.tools.access import (
     AccessRefusedError,
     MongoAccessVerifier,
     OracleAccessVerifier,
     RabbitAccessVerifier,
 )
-from nineskeepersre.app.access_binding import AccessBinding
-from nineskeepersre.app.onboarding_audit import history
-from nineskeepersre.app.request_review import RequestReview, request_id
-from nineskeepersre.bootstrap import (
+from sentinelwarden.app.access_binding import AccessBinding
+from sentinelwarden.app.onboarding_audit import history
+from sentinelwarden.app.request_review import RequestReview, request_id
+from sentinelwarden.bootstrap import (
     _event_sink,
     build_access_binding,
     build_tool_registry,
     load_plugins,
 )
-from nineskeepersre.config.loader import load_config_offline
-from nineskeepersre.config.schema import AppConfig
-from nineskeepersre.domain.access_verify import ProbeResult, judge, redact
-from nineskeepersre.domain.errors import ConfigError, DomainValidationError, ToolError
-from nineskeepersre.domain.gap_plan import AccessRequest, GapPlan
-from nineskeepersre.ports.access import AccessVerifier
-from nineskeepersre.ports.credentials import StoredCredential
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.domain.access_verify import ProbeResult, judge, redact
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError, ToolError
+from sentinelwarden.domain.gap_plan import AccessRequest, GapPlan
+from sentinelwarden.ports.access import AccessVerifier
+from sentinelwarden.ports.credentials import StoredCredential
 from tests.unit.api_support import ADA, TENANT, login, make_client
 
 pytestmark = pytest.mark.unit
@@ -398,7 +398,7 @@ def test_rabbitmq_writes_touch_no_real_queue(
         RABBIT_RW, "events", can=contract.verify_can, cannot=contract.verify_cannot, timeout_s=5
     )
     writes = [(m, p) for m, p in rabbit.calls if m in ("POST", "DELETE")]
-    assert writes and all("nineskeepersre-verify-p1" in p or "amq.default" in p for _, p in writes)
+    assert writes and all("sentinelwarden-verify-p1" in p or "amq.default" in p for _, p in writes)
 
 
 def test_an_administrator_tag_counts_as_every_write(
@@ -593,7 +593,7 @@ def test_the_requests_page_shows_bound_and_refused_credentials(  # noqa: PLR0913
     assert "proven read-only, in the credential vault" in page
     assert "Its credential was refused, and nothing was stored" in page
     assert "it can publish a message" in page
-    assert f"nineskeepersre onboard bind {request_id(*_REQUESTS[1])}" in page  # approved, waiting
+    assert f"sentinelwarden onboard bind {request_id(*_REQUESTS[1])}" in page  # approved, waiting
     assert "rw-pass-1" not in page and "ro-pass-1" not in page
     activity = client.get("/ui/onboarding").text
     assert "bound, proven read-only" in activity

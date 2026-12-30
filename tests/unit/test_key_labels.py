@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from nineskeepersre.adapters.crypto import vault
-from nineskeepersre.adapters.crypto.signing import Ed25519ReportSigner
+from sentinelwarden.adapters.crypto import vault
+from sentinelwarden.adapters.crypto.signing import Ed25519ReportSigner
 
 
 def test_key_derivation_labels_never_change() -> None:

@@ -20,21 +20,21 @@ import httpx
 import pytest
 import yaml
 
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from nineskeepersre.adapters.files.eval_loader import load_yaml_document, load_yaml_records
-from nineskeepersre.adapters.files.workspace import Workspace
-from nineskeepersre.adapters.gitsource.reader import GitHubReader, path_matches, read_local
-from nineskeepersre.app import ingest as ingest_module
-from nineskeepersre.bootstrap import (
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.adapters.files.eval_loader import load_yaml_document, load_yaml_records
+from sentinelwarden.adapters.files.workspace import Workspace
+from sentinelwarden.adapters.gitsource.reader import GitHubReader, path_matches, read_local
+from sentinelwarden.app import ingest as ingest_module
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     IngestTransports,
     detect_plugins,
     ingest_system,
     load_plugins,
 )
-from nineskeepersre.config.system_manifest import GitSource
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.onboarding import IngestedFiles
+from sentinelwarden.config.system_manifest import GitSource
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.onboarding import IngestedFiles
 from tests.unit.test_triage_service import _shadow_config
 
 pytestmark = pytest.mark.unit
@@ -475,9 +475,9 @@ def test_a_source_is_read_again_when_its_definition_changes_or_it_ages(tmp_path:
     """ADR-0023: a changed manifest takes effect, and the instance keeps up with the code."""
     from datetime import UTC, datetime, timedelta  # noqa: PLC0415
 
-    from nineskeepersre.adapters.files.workspace import Workspace  # noqa: PLC0415
-    from nineskeepersre.app.ingest import MAX_AGE_S, IngestService  # noqa: PLC0415
-    from nineskeepersre.config.loader import load_system_manifest  # noqa: PLC0415
+    from sentinelwarden.adapters.files.workspace import Workspace  # noqa: PLC0415
+    from sentinelwarden.app.ingest import MAX_AGE_S, IngestService  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_system_manifest  # noqa: PLC0415
 
     root = tmp_path / "shop"
     for rel in ("app/main.py", "backups/old/app/main.py"):

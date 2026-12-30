@@ -18,31 +18,31 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from nineskeepersre.adapters.cel.check import CelCheck
-from nineskeepersre.adapters.crypto.aead import Aead
-from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.app.approvals import ApprovalService
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.outbox import OutboxWriter
-from nineskeepersre.app.queries import AdminQueries, auto_timeline
-from nineskeepersre.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
-from nineskeepersre.app.setup import SetupService
-from nineskeepersre.domain.auto import AutoConditions
-from nineskeepersre.domain.errors import (
+from sentinelwarden.adapters.cel.check import CelCheck
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.approvals import ApprovalService
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.outbox import OutboxWriter
+from sentinelwarden.app.queries import AdminQueries, auto_timeline
+from sentinelwarden.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
+from sentinelwarden.app.setup import SetupService
+from sentinelwarden.domain.auto import AutoConditions
+from sentinelwarden.domain.errors import (
     CheckUnevaluated,
     ConcurrencyConflict,
     DomainValidationError,
 )
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.model.catalog import Catalog
-from nineskeepersre.domain.model.runbook import RcaBudget
-from nineskeepersre.domain.rbac import RoleGrant
-from nineskeepersre.domain.readiness import ReadinessPolicy
-from nineskeepersre.domain.roles import Role
-from nineskeepersre.domain.slots import SlotName
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.catalog import Catalog
+from sentinelwarden.domain.model.runbook import RcaBudget
+from sentinelwarden.domain.rbac import RoleGrant
+from sentinelwarden.domain.readiness import ReadinessPolicy
+from sentinelwarden.domain.roles import Role
+from sentinelwarden.domain.slots import SlotName
 from tests.integration.test_sop_requests_db import _SOP, _docs
 from tests.integration.test_wp110_rca import _ROUTED
 from tests.unit.test_rca import (

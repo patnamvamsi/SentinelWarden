@@ -15,18 +15,18 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.app.approvals import ApprovalService
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.outbox import OutboxWriter
-from nineskeepersre.domain.errors import AuthorizationDenied, DomainValidationError
-from nineskeepersre.domain.kinds import SYSTEM_KINDS, TWO_PERSON_KINDS, ActionKind
-from nineskeepersre.domain.model.action import ActionSpec, TargetRef
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.model.proposal import Proposal
-from nineskeepersre.domain.rbac import RoleGrant
-from nineskeepersre.domain.roles import Role
-from nineskeepersre.domain.trace import TraceContext
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.app.approvals import ApprovalService
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.outbox import OutboxWriter
+from sentinelwarden.domain.errors import AuthorizationDenied, DomainValidationError
+from sentinelwarden.domain.kinds import SYSTEM_KINDS, TWO_PERSON_KINDS, ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.proposal import Proposal
+from sentinelwarden.domain.rbac import RoleGrant
+from sentinelwarden.domain.roles import Role
+from sentinelwarden.domain.trace import TraceContext
 from tests.invariants.test_inv01_gate import (
     APPROVER,
     CASE_ID,

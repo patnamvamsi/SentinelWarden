@@ -7,16 +7,16 @@ from pathlib import Path
 import pytest
 import yaml
 
-from nineskeepersre.adapters.files.graph_extract import structured_facts
-from nineskeepersre.bootstrap import (
+from sentinelwarden.adapters.files.graph_extract import structured_facts
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     build_system_graph,
     discovery_rules,
     load_plugins,
     load_reference_system,
 )
-from nineskeepersre.domain.graph import AliasFact, EdgeFact, Fact, NodeFact, SystemGraph, build
-from nineskeepersre.domain.graph_prose import (
+from sentinelwarden.domain.graph import AliasFact, EdgeFact, Fact, NodeFact, SystemGraph, build
+from sentinelwarden.domain.graph_prose import (
     GraphExtraction,
     ProseEntity,
     ProseFact,
@@ -24,7 +24,7 @@ from nineskeepersre.domain.graph_prose import (
     chunks,
     ground,
 )
-from nineskeepersre.evals.onboarding import OnboardingResult, ResultEdge, ResultNode, score
+from sentinelwarden.evals.onboarding import OnboardingResult, ResultEdge, ResultNode, score
 
 pytestmark = pytest.mark.unit
 

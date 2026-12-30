@@ -16,22 +16,22 @@ from pathlib import Path
 import httpx
 import pytest
 
-from nineskeepersre.adapters.fakes.clock import FrozenClock
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.adapters.files.code_snapshot import CODE_MAP, WorkspaceCode
-from nineskeepersre.adapters.files.graph_extract import code_map
-from nineskeepersre.adapters.files.workspace import Workspace
-from nineskeepersre.adapters.gitsource.reader import GitHubReader, head_commit, read_local
-from nineskeepersre.app.code_rca import CodePolicy, CodeTrail, DeepBudget
-from nineskeepersre.app.rca import Budget, Knowledge, RcaCase, RcaService
-from nineskeepersre.bootstrap import build_code_map, load_plugins
-from nineskeepersre.domain.code_trail import CodeRoot, errors_in, locate
-from nineskeepersre.domain.model.catalog import ServiceEntry
-from nineskeepersre.domain.onboarding import IngestedFiles
-from nineskeepersre.domain.slots import SlotName
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.ports.tools import ToolResult
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.files.code_snapshot import CODE_MAP, WorkspaceCode
+from sentinelwarden.adapters.files.graph_extract import code_map
+from sentinelwarden.adapters.files.workspace import Workspace
+from sentinelwarden.adapters.gitsource.reader import GitHubReader, head_commit, read_local
+from sentinelwarden.app.code_rca import CodePolicy, CodeTrail, DeepBudget
+from sentinelwarden.app.rca import Budget, Knowledge, RcaCase, RcaService
+from sentinelwarden.bootstrap import build_code_map, load_plugins
+from sentinelwarden.domain.code_trail import CodeRoot, errors_in, locate
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.onboarding import IngestedFiles
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tools import ToolResult
 from tests.unit.test_rca import ScriptedLLM
 
 pytestmark = pytest.mark.unit

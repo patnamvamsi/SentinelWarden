@@ -10,11 +10,11 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre import bootstrap
-from nineskeepersre.adapters.kms import PROVIDERS, unwrapper_for
-from nineskeepersre.adapters.kms.aws import AwsKmsUnwrapper
-from nineskeepersre.config.loader import WrappedMasterKey, load_master_key_source
-from nineskeepersre.domain.errors import ConfigError
+from sentinelwarden import bootstrap
+from sentinelwarden.adapters.kms import PROVIDERS, unwrapper_for
+from sentinelwarden.adapters.kms.aws import AwsKmsUnwrapper
+from sentinelwarden.config.loader import WrappedMasterKey, load_master_key_source
+from sentinelwarden.domain.errors import ConfigError
 
 pytestmark = pytest.mark.unit
 
@@ -56,12 +56,12 @@ def test_the_source_is_raw_or_wrapped_never_both() -> None:
     blob = base64.b64encode(b"cipher").decode()
     wrapped = load_master_key_source(
         {
-            "SA_MASTER_KEY_KMS": "aws:alias/nineskeepersre",
+            "SA_MASTER_KEY_KMS": "aws:alias/sentinelwarden",
             "SA_MASTER_KEY_WRAPPED": blob,
             "SA_MASTER_KEY_KMS_REGION": "eu-west-1",
         }
     )
-    assert wrapped == WrappedMasterKey("aws", "alias/nineskeepersre", b"cipher", "eu-west-1")
+    assert wrapped == WrappedMasterKey("aws", "alias/sentinelwarden", b"cipher", "eu-west-1")
     with pytest.raises(ConfigError, match="not both"):
         load_master_key_source(
             {

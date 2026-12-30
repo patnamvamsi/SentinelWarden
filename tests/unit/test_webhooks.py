@@ -14,18 +14,18 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.crypto.aead import Aead
-from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore
-from nineskeepersre.adapters.db.repos.webhooks import WebhookInbox
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.app.webhooks import WebhookDrainer, WebhookSource
-from nineskeepersre.bootstrap import api_context_for
-from nineskeepersre.config.schema import Webhook
-from nineskeepersre.domain.errors import DomainValidationError
-from nineskeepersre.domain.model.alert import AlertEvent
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.domain.webhook import extract, signature, validate_mapping
-from nineskeepersre.entrypoints.api.app import create_app
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.webhooks import WebhookInbox
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.webhooks import WebhookDrainer, WebhookSource
+from sentinelwarden.bootstrap import api_context_for
+from sentinelwarden.config.schema import Webhook
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.webhook import extract, signature, validate_mapping
+from sentinelwarden.entrypoints.api.app import create_app
 from tests.unit.api_support import MARKER, SECRET, TENANT, catalog
 
 _SECRET = b"nagios-webhook-secret-0123456789abcdef"

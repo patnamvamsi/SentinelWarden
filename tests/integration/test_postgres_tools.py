@@ -12,9 +12,9 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.tools.postgres import POSTGRES_TOOLS, PsycopgReader
-from nineskeepersre.domain.errors import ToolError
-from nineskeepersre.domain.tools import schema_errors
+from sentinelwarden.adapters.tools.postgres import POSTGRES_TOOLS, PsycopgReader
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.tools import schema_errors
 
 pytestmark = pytest.mark.integration
 

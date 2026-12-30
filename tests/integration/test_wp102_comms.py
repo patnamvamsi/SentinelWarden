@@ -21,33 +21,33 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNow
-from nineskeepersre.adapters.files.comms_loader import load_comms_catalog
-from nineskeepersre.adapters.servicenow.semantics import ServiceNowSemantics
-from nineskeepersre.app.approvals import ApprovalService
-from nineskeepersre.app.comms import CadenceJob, CommsPlanner, CommsPlans
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.handlers import HANDLERS
-from nineskeepersre.app.outbox import Authorization, OutboxExecutor, OutboxWriter
-from nineskeepersre.app.queries import AdminQueries
-from nineskeepersre.domain.errors import AuthorizationDenied
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.action import ActionSpec, TargetRef
-from nineskeepersre.domain.model.proposal import Proposal
-from nineskeepersre.domain.proposal_state import ProposalStatus
-from nineskeepersre.domain.rbac import RoleGrant
-from nineskeepersre.domain.roles import Role
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.adapters.files.comms_loader import load_comms_catalog
+from sentinelwarden.adapters.servicenow.semantics import ServiceNowSemantics
+from sentinelwarden.app.approvals import ApprovalService
+from sentinelwarden.app.comms import CadenceJob, CommsPlanner, CommsPlans
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.handlers import HANDLERS
+from sentinelwarden.app.outbox import Authorization, OutboxExecutor, OutboxWriter
+from sentinelwarden.app.queries import AdminQueries
+from sentinelwarden.domain.errors import AuthorizationDenied
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.proposal import Proposal
+from sentinelwarden.domain.proposal_state import ProposalStatus
+from sentinelwarden.domain.rbac import RoleGrant
+from sentinelwarden.domain.roles import Role
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.unit.api_support import catalog
 
 _REPO = Path(__file__).resolve().parents[2]
 _TENANT = "acme"
 _SYS = "INC0000001"
-_SVC = "svc_nineskeepersre"
+_SVC = "svc_sentinelwarden"
 _APPROVER = [RoleGrant(Role.APPROVER)]
 
 

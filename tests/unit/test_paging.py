@@ -18,33 +18,33 @@ import httpx
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.paging.noop import NullPaging, RoutedPaging
-from nineskeepersre.adapters.paging.opsgenie import OpsgeniePaging
-from nineskeepersre.adapters.paging.pagerduty import PagerDutyPaging
-from nineskeepersre.app.handlers import (
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.paging.noop import NullPaging, RoutedPaging
+from sentinelwarden.adapters.paging.opsgenie import OpsgeniePaging
+from sentinelwarden.adapters.paging.pagerduty import PagerDutyPaging
+from sentinelwarden.app.handlers import (
     HANDLERS,
     NO_OPEN_PAGE,
     EnrichPageHandler,
     build_handlers,
     marker,
 )
-from nineskeepersre.app.propose import build_action_specs
-from nineskeepersre.domain.errors import ExternalServiceError
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.kinds import NEVER_EXECUTABLE_KINDS, ActionKind
-from nineskeepersre.domain.model.case import Case
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.model.event import Event
-from nineskeepersre.domain.model.external import ExternalRef
-from nineskeepersre.domain.model.preclass import PreclassRule, RuleSet
-from nineskeepersre.domain.model.triage import SafeDefaulted, Triaged
-from nineskeepersre.domain.routing import Route
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.ports.paging import PageRef, PagingIntegration
-from nineskeepersre.ports.tickets import RecordType
+from sentinelwarden.app.propose import build_action_specs
+from sentinelwarden.domain.errors import ExternalServiceError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.kinds import NEVER_EXECUTABLE_KINDS, ActionKind
+from sentinelwarden.domain.model.case import Case
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.event import Event
+from sentinelwarden.domain.model.external import ExternalRef
+from sentinelwarden.domain.model.preclass import PreclassRule, RuleSet
+from sentinelwarden.domain.model.triage import SafeDefaulted, Triaged
+from sentinelwarden.domain.routing import Route
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.ports.paging import PageRef, PagingIntegration
+from sentinelwarden.ports.tickets import RecordType
 from tests.unit.api_support import ADA, TENANT, catalog, login, make_client, seed_proposal
 from tests.unit.test_triage_service import _catalog, _evt, _llm_json, _wire
 
@@ -90,7 +90,7 @@ def _payload(source_ref: str = "INC0000001") -> dict[str, object]:
         "template_id": "enrich_page_v1",
         "integration": _INTEGRATION,
         "source_ref": source_ref,
-        "text": "NinesKeeperSRE case case_1: payments / P1 / payments/api",
+        "text": "SentinelWarden case case_1: payments / P1 / payments/api",
     }
 
 
@@ -361,4 +361,4 @@ def test_case_view_shows_page_recommended_banner(  # noqa: PLR0913, PLR0917
         uow.commit()
     page = client.get("/ui/cases/case_1").text
     assert "Page recommended." in page
-    assert "NinesKeeperSRE never pages" in page
+    assert "SentinelWarden never pages" in page

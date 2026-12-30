@@ -17,26 +17,26 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.files.deprecation_loader import load_deprecation_feed
-from nineskeepersre.adapters.llm.retirement import RetiredModelGuard
-from nineskeepersre.adapters.resilience.breaker import (
+from sentinelwarden.adapters.files.deprecation_loader import load_deprecation_feed
+from sentinelwarden.adapters.llm.retirement import RetiredModelGuard
+from sentinelwarden.adapters.resilience.breaker import (
     CircuitBreaker,
     CircuitBreakerLLMProvider,
     CircuitBreakerTicketSink,
 )
-from nineskeepersre.adapters.resilience.retry import RetryingTicketSink
-from nineskeepersre.adapters.servicenow.errors import ServiceNowError
-from nineskeepersre.config.loader import load_fault_injection
-from nineskeepersre.domain.deprecation import deprecation_notices
-from nineskeepersre.domain.errors import ConfigError, ConnectorError, LLMUnavailable
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.faults import Fault, parse_faults
-from nineskeepersre.domain.model.external import ExternalRef
-from nineskeepersre.domain.model.triage import SafeDefaulted, TriageResult
-from nineskeepersre.domain.slots import SlotName
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.entrypoints.worker.jobs import llm_deprecation_check
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.adapters.resilience.retry import RetryingTicketSink
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.config.loader import load_fault_injection
+from sentinelwarden.domain.deprecation import deprecation_notices
+from sentinelwarden.domain.errors import ConfigError, ConnectorError, LLMUnavailable
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.faults import Fault, parse_faults
+from sentinelwarden.domain.model.external import ExternalRef
+from sentinelwarden.domain.model.triage import SafeDefaulted, TriageResult
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.entrypoints.worker.jobs import llm_deprecation_check
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.unit.test_triage_service import _evt, _wire
 
 _REF = ExternalRef(system="servicenow", ref="sys_journal/1")
@@ -204,7 +204,7 @@ def test_deprecation_warning_at_t_minus_90(caplog: pytest.LogCaptureFixture) -> 
         def release(self, **_: Any) -> None:
             return None
 
-    with caplog.at_level(logging.WARNING, logger="nineskeepersre.worker"):
+    with caplog.at_level(logging.WARNING, logger="sentinelwarden.worker"):
         res = llm_deprecation_check(notices=lambda: notices, lease=_Lease(), owner="w")
     assert res.ran and res.rows == 2
     assert "entail" in caplog.text and "retired" in caplog.text
@@ -239,6 +239,6 @@ def test_fault_names_parse_and_unknown_is_rejected() -> None:
     assert parse_faults(None) == frozenset()
     with pytest.raises(ConfigError, match="llm_slow"):
         parse_faults("llm_slow")
-    assert load_fault_injection({"NINESKEEPERSRE_FAULT_INJECT": "crash_after_send"}) == {
+    assert load_fault_injection({"SENTINELWARDEN_FAULT_INJECT": "crash_after_send"}) == {
         Fault.CRASH_AFTER_SEND
     }

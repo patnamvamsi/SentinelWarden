@@ -14,7 +14,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
 from tests.unit.api_support import ADA, BOB, csrf, login, make_client
 
 
@@ -98,16 +98,16 @@ def test_healthz(client: TestClient) -> None:
 
 
 def test_readyz_reports_the_version_and_schema_head(client: TestClient) -> None:
-    import nineskeepersre  # noqa: PLC0415
+    import sentinelwarden  # noqa: PLC0415
 
     body = client.get("/readyz").json()
     assert body["status"] == "ready"
-    assert body["version"] == nineskeepersre.__version__
+    assert body["version"] == sentinelwarden.__version__
     assert body["revision"]
 
 
 def test_readyz_is_503_until_migrated(client: TestClient) -> None:
-    from nineskeepersre.domain.errors import ExternalServiceError  # noqa: PLC0415
+    from sentinelwarden.domain.errors import ExternalServiceError  # noqa: PLC0415
 
     class _Behind:
         def __init__(self, current: str | None, *, down: bool = False) -> None:
@@ -126,7 +126,7 @@ def test_readyz_is_503_until_migrated(client: TestClient) -> None:
 
     import dataclasses  # noqa: PLC0415
 
-    from nineskeepersre.entrypoints.api.app import create_app  # noqa: PLC0415
+    from sentinelwarden.entrypoints.api.app import create_app  # noqa: PLC0415
 
     ctx = client.app.state.ctx  # type: ignore[attr-defined]
     for probe, reason in (

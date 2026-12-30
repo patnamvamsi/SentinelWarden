@@ -1,6 +1,6 @@
 # Walkthrough: "it doesn't notice when the Postgres disk is full" (WP-M09)
 
-The WP-M09 acceptance walkthrough. A gap described in plain language becomes a pack change that the lab measures, using only the analyst tools and the [extend-nineskeepersre](../../.claude/skills/extend-nineskeepersre/SKILL.md) skill.
+The WP-M09 acceptance walkthrough. A gap described in plain language becomes a pack change that the lab measures, using only the analyst tools and the [extend-sentinelwarden](../../.claude/skills/extend-sentinelwarden/SKILL.md) skill.
 
 ## 1. The gap, in plain language
 
@@ -11,14 +11,14 @@ The skill's table maps this to: **it misses a cause it could check with an exist
 ## 2. Reproduce it as a lab scenario
 
 ```
-nineskeepersre scenario new --pack python-postgres --from-incident inc0107.json --split tune
+sentinelwarden scenario new --pack python-postgres --from-incident inc0107.json --split tune
 ```
 
 The generated file was redacted on the way in: the on-call email became `<EMAIL_1>`. Running the walkthrough found a bug: the host-name scrub ate the error signature `psycopg.errors.DiskFull`. It was fixed in WP-M09 by requiring host names to end in a domain suffix, and the fix has a test.
 
 The ground truth was filled in by hand: `database/failure`, P1, root cause `pg_disk_full`, SUPPORTED, must cite `metrics.query`, and `pg_table_bloat` as a trap. The database is large but not bloated. The result is [`packs/python-postgres/evals/pg-disk-full.yaml`](../../packs/python-postgres/evals/pg-disk-full.yaml).
 
-`nineskeepersre pack validate packs/python-postgres` then reported the gap:
+`sentinelwarden pack validate packs/python-postgres` then reported the gap:
 
 ```
 problem: scenario pg-disk-full: unknown hypothesis id(s) ['pg_disk_full']
@@ -34,7 +34,7 @@ problem: scenario pg-disk-full: unknown hypothesis id(s) ['pg_disk_full']
 - `classify.md`: writes failing while reads work means `database/failure`.
 - `pack.yaml` 1.1.0 becomes 1.2.0.
 
-`nineskeepersre pack validate --strict packs/python-postgres` reports `ok`.
+`sentinelwarden pack validate --strict packs/python-postgres` reports `ok`.
 
 ## 4. Measure
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import httpx
 
-from nineskeepersre.adapters.servicenow.http import (
+from sentinelwarden.adapters.servicenow.http import (
     DEFAULT_CONNECT_TIMEOUT_S,
     DEFAULT_READ_TIMEOUT_S,
     build_client,

@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://nineskeepersre.dev/schemas/runbook.schema.json",
-  "title": "NinesKeeperSRE runbook (ARCH §5.1)",
+  "$id": "https://sentinelwarden.dev/schemas/runbook.schema.json",
+  "title": "SentinelWarden runbook (ARCH §5.1)",
   "type": "object",
   "required": ["id", "applies_when", "steps"],
   "additionalProperties": false,

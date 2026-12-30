@@ -4,7 +4,7 @@ The spec in [../spec/ARCHITECTURE.md](../spec/ARCHITECTURE.md) is frozen for the
 
 | ADR | Title | Status |
 |---|---|---|
-| [0001](0001-python-package-layout.md) | Python package layout: hexagonal `src/nineskeepersre/` | accepted |
+| [0001](0001-python-package-layout.md) | Python package layout: hexagonal `src/sentinelwarden/` | accepted |
 | [0002](0002-calibrated-score-definition.md) | `calibrated_score` is the Wilson lower bound of per-label holdout accuracy | accepted |
 | 0003 | Provisional thresholds from the v0.0 shadow run | expected at the end of v0.0 (WP-016) |
 | [0004](0004-yaml-parsing-dependency.md) | PyYAML as the explicit runtime dependency for config parsing | accepted |
@@ -38,7 +38,7 @@ The spec in [../spec/ARCHITECTURE.md](../spec/ARCHITECTURE.md) is frozen for the
 | [0032](0032-jira-service-management-connector.md) | Jira Service Management as the second ticket connector | accepted |
 | [0033](0033-internal-comms-cadence.md) | Internal comms cadence through the T1 grant path (BL-033) | accepted |
 | [0034](0034-propose-on-evidence-act-on-proof.md) | Propose a reviewed SOP's steps on a tool-supported cause; act unattended only on proof; no-answer incidents not measured | accepted |
-| [0036](0036-rename-to-nineskeepersre.md) | The product is named NinesKeeperSRE; existing installs keep their data, sign-in and keys | accepted |
+| [0036](0036-rename-to-sentinelwarden.md) | The product is named SentinelWarden; existing installs keep their data, sign-in and keys | accepted |
 
 ## Naming
 

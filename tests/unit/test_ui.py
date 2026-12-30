@@ -15,8 +15,8 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.domain.hashing import payload_hash
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.domain.hashing import payload_hash
 from tests.unit.api_support import (
     ADA,
     BOB,
@@ -161,12 +161,12 @@ def test_ui_pages_render_for_admin(client: TestClient, oidc: FakeOIDC, db: Any) 
 
 def _auto_sent(db: Any, master_key: bytes, clock: Any) -> None:
     """An SOP step sent on an auto grant: the proposal and its gate event (ADR-0014 part 2)."""
-    from nineskeepersre.adapters.crypto.aead import Aead  # noqa: PLC0415
-    from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
-    from nineskeepersre.adapters.db.repos.events import SqlEventSink  # noqa: PLC0415
-    from nineskeepersre.adapters.db.uow import SqlUnitOfWork  # noqa: PLC0415
-    from nineskeepersre.domain.events import EventKind  # noqa: PLC0415
-    from nineskeepersre.domain.model.event import Event  # noqa: PLC0415
+    from sentinelwarden.adapters.crypto.aead import Aead  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.events import SqlEventSink  # noqa: PLC0415
+    from sentinelwarden.adapters.db.uow import SqlUnitOfWork  # noqa: PLC0415
+    from sentinelwarden.domain.events import EventKind  # noqa: PLC0415
+    from sentinelwarden.domain.model.event import Event  # noqa: PLC0415
     from tests.unit.api_support import TENANT  # noqa: PLC0415
 
     payload: dict[str, object] = {

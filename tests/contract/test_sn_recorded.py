@@ -15,11 +15,11 @@ from typing import Any
 import httpx
 import pytest
 
-from nineskeepersre.adapters.servicenow.auth import BasicAuth
-from nineskeepersre.adapters.servicenow.http import ServiceNowHTTP, build_client
-from nineskeepersre.adapters.servicenow.mapping import row_to_record
-from nineskeepersre.adapters.servicenow.source import ServiceNowSource
-from nineskeepersre.ports.tickets import RecordType
+from sentinelwarden.adapters.servicenow.auth import BasicAuth
+from sentinelwarden.adapters.servicenow.http import ServiceNowHTTP, build_client
+from sentinelwarden.adapters.servicenow.mapping import row_to_record
+from sentinelwarden.adapters.servicenow.source import ServiceNowSource
+from sentinelwarden.ports.tickets import RecordType
 
 _DATA = Path(__file__).resolve().parents[1] / "data" / "sn"
 _SYS_ID = re.compile(r"^[0-9a-f]{32}$")

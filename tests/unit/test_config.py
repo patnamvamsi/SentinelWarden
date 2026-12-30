@@ -13,12 +13,12 @@ from pathlib import Path
 import pytest
 from pydantic import SecretStr
 
-from nineskeepersre.bootstrap import ticket_connector
-from nineskeepersre.config.loader import load_config
-from nineskeepersre.config.schema import BasicAuth
-from nineskeepersre.config.validation import validate_bundle
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.model import Catalog, ClassificationTaxonomy, HypothesisTaxonomy
+from sentinelwarden.bootstrap import ticket_connector
+from sentinelwarden.config.loader import load_config
+from sentinelwarden.config.schema import BasicAuth
+from sentinelwarden.config.validation import validate_bundle
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.model import Catalog, ClassificationTaxonomy, HypothesisTaxonomy
 from tests.builders import SECRET_ENV, a_catalog_file, a_config_file
 from tests.yaml_io import write_yaml_file
 
@@ -38,7 +38,7 @@ def test_config_secret_from_env_masked(tmp_path: Path) -> None:
     cfg = load_config(path, SECRET_ENV)
     url = cfg.database.url
     assert isinstance(url, SecretStr)
-    assert url.get_secret_value() == SECRET_ENV["NINESKEEPERSRE_DB_URL"]
+    assert url.get_secret_value() == SECRET_ENV["SENTINELWARDEN_DB_URL"]
     # Masking: no secret value may appear in rendered forms.
     rendered = repr(cfg) + str(cfg.database) + repr(cfg.identity)
     assert "sa:sa@localhost" not in rendered
@@ -131,7 +131,7 @@ def test_config_session_secret_requires_32_bytes(tmp_path: Path) -> None:
 
 
 def test_config_fixture_provider_requires_test_env(tmp_path: Path) -> None:
-    # 02 §1: the fixture provider is only usable with NINESKEEPERSRE_ENV=test
+    # 02 §1: the fixture provider is only usable with SENTINELWARDEN_ENV=test
     # (or the --demo CLI flag, which conventionally sets that variable).
     data = a_config_file()
     data["llm"]["provider"] = "fixture"
@@ -139,7 +139,7 @@ def test_config_fixture_provider_requires_test_env(tmp_path: Path) -> None:
     path = write_yaml_file(tmp_path, "config.yaml", data)
     with pytest.raises(ConfigError, match="fixture"):
         load_config(path, SECRET_ENV)
-    assert load_config(path, {**SECRET_ENV, "NINESKEEPERSRE_ENV": "test"}).llm.provider == "fixture"
+    assert load_config(path, {**SECRET_ENV, "SENTINELWARDEN_ENV": "test"}).llm.provider == "fixture"
 
 
 def test_config_basic_auth_variant_resolves(tmp_path: Path) -> None:
@@ -171,10 +171,10 @@ def test_config_rejects_invalid_routing_action(tmp_path: Path) -> None:
 
 def test_load_config_offline_needs_no_secrets_and_selects_the_fixture_llm() -> None:
     """WP-016: ``eval run`` without ``--live`` reads the example config offline."""
-    from nineskeepersre.config.loader import load_config_offline  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_config_offline  # noqa: PLC0415
 
     repo = Path(__file__).resolve().parents[2]
-    cfg = load_config_offline(repo / "nineskeepersre.example.yaml")
+    cfg = load_config_offline(repo / "sentinelwarden.example.yaml")
     assert cfg.llm.provider == "fixture"
     assert cfg.llm.api_key is None
     assert cfg.routing[0].id == "db-saturation"

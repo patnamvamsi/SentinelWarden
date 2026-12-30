@@ -13,14 +13,14 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.files.knowledge_loader import load_markdown_source
-from nineskeepersre.app.propose import sop_step_spec
-from nineskeepersre.app.rca import Budget
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.knowledge import DocScope
-from nineskeepersre.domain.sop import Sop, SopMatch, SopStep, sop_scope
-from nineskeepersre.evals.lab import LabScenario, score_outcome
+from sentinelwarden.adapters.files.knowledge_loader import load_markdown_source
+from sentinelwarden.app.propose import sop_step_spec
+from sentinelwarden.app.rca import Budget
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.knowledge import DocScope
+from sentinelwarden.domain.sop import Sop, SopMatch, SopStep, sop_scope
+from sentinelwarden.evals.lab import LabScenario, score_outcome
 from tests.unit.test_knowledge import _SCOPE, _index, _meta, _rca, _redact
 from tests.unit.test_lab import _outcome
 from tests.unit.test_rca import FakeTools, _case

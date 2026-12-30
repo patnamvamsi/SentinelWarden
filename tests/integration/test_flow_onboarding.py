@@ -16,14 +16,14 @@ import yaml
 from sqlalchemy import Engine
 from typer.testing import CliRunner
 
-from nineskeepersre.bootstrap import (
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     _UnrecordedProvider,
     load_flow_file,
     onboard_flows,
     verify_flow,
 )
-from nineskeepersre.domain.errors import ConfigError
+from sentinelwarden.domain.errors import ConfigError
 from tests.integration.test_trace_db import _setup
 from tests.unit.test_triage_service import _shadow_config
 
@@ -69,7 +69,7 @@ def test_onboard_flows_on_an_infrastructure_history(tmp_path: Path) -> None:
 
 
 def test_flow_verify_cli_exit_codes(tmp_path: Path) -> None:
-    from nineskeepersre.entrypoints.cli.main import app  # noqa: PLC0415
+    from sentinelwarden.entrypoints.cli.main import app  # noqa: PLC0415
 
     res = CliRunner().invoke(
         app, ["flow", "verify", str(tmp_path / "missing.yaml"), "--sample", "x"]

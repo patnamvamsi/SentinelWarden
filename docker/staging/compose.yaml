@@ -2,24 +2,24 @@
 #
 #   cd docker/staging && docker compose --env-file .env up -d --build
 #
-#   NinesKeeperSRE  http://staging.example.internal:8800   (API, admin UI, worker; shadow mode)
+#   SentinelWarden  http://staging.example.internal:8800   (API, admin UI, worker; shadow mode)
 #   Keycloak      http://staging.example.internal:8880   (the real OIDC provider, BL-023)
 #   Postgres 16   internal only
 #
 # Secrets come from docker/staging/.env on the host (see staging.env.example); the
 # file is git-ignored and never leaves the host. The app reads the repo's
 # catalog, taxonomy, prompts, runbooks and calibration read-only.
-name: nineskeepersre-staging
+name: sentinelwarden-staging
 
 services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: nineskeepersre
+      POSTGRES_USER: sentinelwarden
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
-      POSTGRES_DB: nineskeepersre
+      POSTGRES_DB: sentinelwarden
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nineskeepersre -d nineskeepersre"]
+      test: ["CMD-SHELL", "pg_isready -U sentinelwarden -d sentinelwarden"]
       interval: 2s
       timeout: 3s
       retries: 30
@@ -45,14 +45,14 @@ services:
     build:
       context: ../..
       dockerfile: docker/Dockerfile
-    image: nineskeepersre:staging
-    command: ["run", "--host", "0.0.0.0", "--port", "8000", "--config", "docker/staging/nineskeepersre.yaml"]
+    image: sentinelwarden:staging
+    command: ["run", "--host", "0.0.0.0", "--port", "8000", "--config", "docker/staging/sentinelwarden.yaml"]
     environment:
-      NINESKEEPERSRE_DB_URL: postgresql+psycopg://nineskeepersre:${POSTGRES_PASSWORD}@postgres:5432/nineskeepersre
+      SENTINELWARDEN_DB_URL: postgresql+psycopg://sentinelwarden:${POSTGRES_PASSWORD}@postgres:5432/sentinelwarden
       SA_MASTER_KEY_ENV: ${SA_MASTER_KEY:?set in .env}   # 03 §3: 64 hex chars
       SN_USER: ${SN_USER:?set in .env}
       SN_PASSWORD: ${SN_PASSWORD:?set in .env}
-      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-nineskeepersre}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-sentinelwarden}
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:?set in .env}
       SA_SESSION_SECRET: ${SA_SESSION_SECRET:?set in .env}
       LMSTUDIO_API_KEY: lm-studio
@@ -68,7 +68,7 @@ services:
       - ../../runbooks:/app/runbooks:ro
       - ../../evals:/app/evals:ro
       - ../../templates:/app/templates:ro
-      - ./nineskeepersre.yaml:/app/docker/staging/nineskeepersre.yaml:ro
+      - ./sentinelwarden.yaml:/app/docker/staging/sentinelwarden.yaml:ro
       - ./catalog.yaml:/app/docker/staging/catalog.yaml:ro
     depends_on:
       postgres:

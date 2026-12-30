@@ -29,24 +29,24 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.app.handlers import HANDLERS, marker
-from nineskeepersre.app.outbox import (
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.handlers import HANDLERS, marker
+from sentinelwarden.app.outbox import (
     DEFAULT_LEASE_S,
     MAX_ATTEMPTS,
     Authorization,
     OutboxExecutor,
     backoff_s,
 )
-from nineskeepersre.domain.errors import ExternalServiceError
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.hashing import payload_hash
-from nineskeepersre.domain.idempotency import approval_key
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.action import ActionSpec, TargetRef
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.domain.errors import ExternalServiceError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.hashing import payload_hash
+from sentinelwarden.domain.idempotency import approval_key
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 
 TENANT = "acme"
 CASE_ID = "case_inv04"

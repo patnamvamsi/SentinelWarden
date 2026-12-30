@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from nineskeepersre.domain.model.alert import AlertEvent
-from nineskeepersre.domain.severity import Severity, severity_escalated
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.severity import Severity, severity_escalated
 from tests.builders import an_alert
 
 

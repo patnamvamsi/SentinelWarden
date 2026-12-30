@@ -45,8 +45,8 @@ They landed in a PR that changed nothing under `src/`. Every stage the lab enfor
 ## One command for any system (ADR-0017)
 
 ```bash
-nineskeepersre onboard run --system system.yaml --workspace <dir>   # re-run to continue
-nineskeepersre onboard status --workspace <dir>
+sentinelwarden onboard run --system system.yaml --workspace <dir>   # re-run to continue
+sentinelwarden onboard status --workspace <dir>
 ```
 
 `onboard run` takes any system through ingest, sense, graph, incidents, requests and readiness, and records each step in `onboarding.json`:
@@ -58,13 +58,13 @@ It ends with **what's needed from you**, ranked by the incident weight each item
 
 ## A real system has the same layout
 
-`nineskeepersre onboard ingest --system system.yaml --out <workspace>` reads a live system's ServiceNow, Confluence and Git sources into exactly this layout: redacted, within the manifest's budget, and resumable. Every stage then reads a real system the way it reads a reference one. `tests/unit/test_ingest.py` checks this by serving each reference system through fake ServiceNow, Confluence and GitHub servers, ingesting it, and requiring the same plugins to be detected.
+`sentinelwarden onboard ingest --system system.yaml --out <workspace>` reads a live system's ServiceNow, Confluence and Git sources into exactly this layout: redacted, within the manifest's budget, and resumable. Every stage then reads a real system the way it reads a reference one. `tests/unit/test_ingest.py` checks this by serving each reference system through fake ServiceNow, Confluence and GitHub servers, ingesting it, and requiring the same plugins to be detected.
 
 ## Running it
 
 ```bash
-uv run nineskeepersre eval onboarding          # both systems
-uv run nineskeepersre eval onboarding --json
+uv run sentinelwarden eval onboarding          # both systems
+uv run sentinelwarden eval onboarding --json
 ```
 
 Until the pipeline stages exist (WP-O1..O6), the lab proves itself. For each system:
@@ -105,7 +105,7 @@ The model's answers are recorded in `recordings/` and replayed in CI. A changed 
    - an incident a **change** caused is `recent_change_push`.
 3. Incidents with a cause group by cause. Those without one group by label (routine requests, say) and count as not covered.
 
-Each class is weighted by count × severity (P1 = 8 … P4 = 1) × (1 + days to resolve), and **coverage** is the share of incidents with a known cause. `nineskeepersre onboard incidents --workspace <dir>` writes `incident_map.json` for a real system.
+Each class is weighted by count × severity (P1 = 8 … P4 = 1) × (1 + days to resolve), and **coverage** is the share of incidents with a known cause. `sentinelwarden onboard incidents --workspace <dir>` writes `incident_map.json` for a real system.
 
 Recorded with `qwen/qwen3.8-27b` (about 18 minutes for both systems): pair F1 1 and cause accuracy 1 on both. System A's label accuracy is 0.911: for the portal class, the model put the cause id in the label field, so the label was dropped.
 
@@ -115,7 +115,7 @@ Recorded with `qwen/qwen3.8-27b` (about 18 minutes for both systems): pair F1 1 
 
 A request **unlocks** an incident class when it serves a capability the class's cause needs: the capabilities of the plugin that declares the cause, plus that plugin's `needs` (the built-in causes have fixed needs in `BUILT_IN_NEEDS`). For a target in the graph, the class's CIs must also reach it. For example, lock contention on payment-service unlocks the PAYDB request, not the CRMDB one. Requests are ranked by the share of incident weight they unlock. A class nothing unlocks is a **gap**.
 
-`nineskeepersre onboard requests --workspace <dir>` saves the plan for review at `/ui/onboarding/requests` and writes `requests.json`. Approving a request records that a person will provide the credential. Binding it and running the contract's `verify_can` and `verify_cannot` probes is the plugin backend's job when it lands.
+`sentinelwarden onboard requests --workspace <dir>` saves the plan for review at `/ui/onboarding/requests` and writes `requests.json`. Approving a request records that a person will provide the credential. Binding it and running the contract's `verify_can` and `verify_cannot` probes is the plugin backend's job when it lands.
 
 ## Readiness (WP-O6)
 
@@ -144,7 +144,7 @@ So the recorded triage model makes System A **63% ready, under the 70% bar**, wi
 
 System B is untestable everywhere except its no-cause class, since none of its plugins is evaluated yet. `tests/unit/test_readiness.py` replays both systems with a stand-in that classifies every ticket correctly, so the knowledge and evidence are proven without a model. The lab replays the recorded triage model on top. Every replay must be recorded, and no class `readiness_baseline.json` has ready may stop being ready (`--write-readiness-baseline` accepts a new run).
 
-`nineskeepersre onboard readiness --workspace <dir>` does the same for a workspace, saves the report and writes `readiness.json`. From the next start:
+`sentinelwarden onboard readiness --workspace <dir>` does the same for a workspace, saves the report and writes `readiness.json`. From the next start:
 - triage routes only the labels of ready classes; any other case safe-defaults to a person (`class-not-ready`);
 - RCA never lets a claim for a cause whose class isn't ready be sent;
 - `/ui/onboarding/readiness` shows each class, its share, its top-1 and why it isn't ready.
@@ -171,7 +171,7 @@ A system that has never been assessed routes as before.
 
 The lab applies it to a copy (`adapters/files/change_set.py`), re-onboards, and requires the diff to equal `expected` exactly: the kafka plugin, the rename (not a removal and an addition), the new service, its cluster and its four relationships, the consumer-lag class, the change-caused class growing, and the `kafka_ro` request on the new cluster. The docs still say customer-service, so what they state about its schema no longer attaches: three edges are reported gone. That is a real finding, since the docs need the new name.
 
-`nineskeepersre onboard drift --workspace <dir>` does the same for a workspace. It compares the current run with the last accepted snapshot (`onboarding_snapshot.json`; the first run is accepted) and writes `drift.json`. `--accept` takes the new run once its findings are dealt with. The graph review already keeps each fact's decision across rebuilds and marks facts that are gone, so `/ui/onboarding` shows the same changes fact by fact.
+`sentinelwarden onboard drift --workspace <dir>` does the same for a workspace. It compares the current run with the last accepted snapshot (`onboarding_snapshot.json`; the first run is accepted) and writes `drift.json`. `--accept` takes the new run once its findings are dealt with. The graph review already keeps each fact's decision across rebuilds and marks facts that are gone, so `/ui/onboarding` shows the same changes fact by fact.
 
 ## Changing the history
 

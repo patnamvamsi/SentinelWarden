@@ -4,10 +4,10 @@
 
 ## What the image is
 
-`ghcr.io/patnamvamsi/nineskeepersre:<version>`, built for linux/amd64 and linux/arm64. Each release is signed, with an SBOM and build provenance. Check it before deploying:
+`ghcr.io/patnamvamsi/sentinelwarden:<version>`, built for linux/amd64 and linux/arm64. Each release is signed, with an SBOM and build provenance. Check it before deploying:
 
 ```bash
-cosign verify ghcr.io/patnamvamsi/nineskeepersre:<version> \
+cosign verify ghcr.io/patnamvamsi/sentinelwarden:<version> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --certificate-identity https://github.com/patnamvamsi/SupportAgent/.github/workflows/release.yml@refs/tags/v<version>
 ```
@@ -18,8 +18,8 @@ The image runs as uid 10001 and listens on port 8000. It carries everything the 
 
 | | What | Notes |
 |---|---|---|
-| Database | Postgres 16 | Managed is easiest (RDS, Cloud SQL, Azure Database for PostgreSQL). `NINESKEEPERSRE_DB_URL=postgresql+psycopg://user:pass@host:5432/db`. SQLite only suits one container with a persistent disk. |
-| Config | `nineskeepersre.yaml` at `/app/nineskeepersre.yaml` | Start from [`nineskeepersre.example.yaml`](../../nineskeepersre.example.yaml). It names environment variables (`*_env`) and never holds secrets. |
+| Database | Postgres 16 | Managed is easiest (RDS, Cloud SQL, Azure Database for PostgreSQL). `SENTINELWARDEN_DB_URL=postgresql+psycopg://user:pass@host:5432/db`. SQLite only suits one container with a persistent disk. |
+| Config | `sentinelwarden.yaml` at `/app/sentinelwarden.yaml` | Start from [`sentinelwarden.example.yaml`](../../sentinelwarden.example.yaml). It names environment variables (`*_env`) and never holds secrets. |
 | Catalog | your services at `/app/catalog/services.yaml` | Start from [`catalog/services.example.yaml`](../../catalog/services.example.yaml). |
 | Secrets | environment variables from your secret manager | The ones your config names, plus `SA_MASTER_KEY_ENV` (64 hex characters, `openssl rand -hex 32`). Keep the master key out of database backups; without it, sealed credentials can't be read. |
 | *Or* a KMS-wrapped master key | AWS KMS ([ADR-0030](../adr/0030-kms-wrapped-master-key.md)) | Keep the plaintext key out of your secret store: see **The master key in AWS KMS** below. |
@@ -30,7 +30,7 @@ The image runs as uid 10001 and listens on port 8000. It carries everything the 
 
 ## Run it
 
-1. **Migrate first, as a one-off job,** on every upgrade too: `nineskeepersre migrate --config nineskeepersre.yaml`. The app never migrates itself, and `/readyz` returns 503 until the database is at the image's head revision.
+1. **Migrate first, as a one-off job,** on every upgrade too: `sentinelwarden migrate --config sentinelwarden.yaml`. The app never migrates itself, and `/readyz` returns 503 until the database is at the image's head revision.
 2. **Then start one container** running the default command (`run`): the API, the admin UI and the worker in one process.
 3. **Probes:** liveness `GET /healthz`, readiness `GET /readyz`. `/readyz` returns 200 with the version and revision when the database is reachable and migrated.
 4. **Keep it always on.** The worker polls ServiceNow and runs scheduled jobs, so a platform that scales to zero or throttles CPU between requests stops it. On Cloud Run, set the minimum instances to 1 and turn CPU throttling off. On Azure Container Apps, set the minimum replicas to 1.
@@ -40,20 +40,20 @@ The image runs as uid 10001 and listens on port 8000. It carries everything the 
 ## Docker Compose on a VM (any cloud)
 
 ```yaml
-# compose.yaml next to nineskeepersre.yaml, catalog/services.yaml and .env (chmod 600)
+# compose.yaml next to sentinelwarden.yaml, catalog/services.yaml and .env (chmod 600)
 services:
   migrate:
-    image: ghcr.io/patnamvamsi/nineskeepersre:<version>
-    command: ["migrate", "--config", "nineskeepersre.yaml"]
+    image: ghcr.io/patnamvamsi/sentinelwarden:<version>
+    command: ["migrate", "--config", "sentinelwarden.yaml"]
     env_file: .env
-    volumes: ["./nineskeepersre.yaml:/app/nineskeepersre.yaml:ro", "./catalog:/app/catalog:ro"]
+    volumes: ["./sentinelwarden.yaml:/app/sentinelwarden.yaml:ro", "./catalog:/app/catalog:ro"]
   app:
-    image: ghcr.io/patnamvamsi/nineskeepersre:<version>
+    image: ghcr.io/patnamvamsi/sentinelwarden:<version>
     depends_on: {migrate: {condition: service_completed_successfully}}
     env_file: .env
     ports: ["127.0.0.1:8000:8000"] # your TLS proxy (Caddy, nginx) in front
     volumes:
-      - ./nineskeepersre.yaml:/app/nineskeepersre.yaml:ro
+      - ./sentinelwarden.yaml:/app/sentinelwarden.yaml:ro
       - ./catalog:/app/catalog:ro
       - sa-local:/app/local
     healthcheck:
@@ -66,20 +66,20 @@ volumes:
 
 ## Kubernetes
 
-**With the Helm chart** ([`deploy/helm/nineskeepersre`](../../deploy/helm/nineskeepersre), WP-306):
+**With the Helm chart** ([`deploy/helm/sentinelwarden`](../../deploy/helm/sentinelwarden), WP-306):
 
 ```bash
-kubectl create secret generic nineskeepersre-env --from-env-file=.env   # chmod 600 first
-helm install nineskeepersre deploy/helm/nineskeepersre \
-  --set existingSecret=nineskeepersre-env \
-  --set-file config=nineskeepersre.yaml --set-file catalog=catalog/services.yaml \
-  --set ingress.enabled=true --set ingress.host=nineskeepersre.example.com --set ingress.tlsSecret=nineskeepersre-tls
+kubectl create secret generic sentinelwarden-env --from-env-file=.env   # chmod 600 first
+helm install sentinelwarden deploy/helm/sentinelwarden \
+  --set existingSecret=sentinelwarden-env \
+  --set-file config=sentinelwarden.yaml --set-file catalog=catalog/services.yaml \
+  --set ingress.enabled=true --set ingress.host=sentinelwarden.example.com --set ingress.tlsSecret=sentinelwarden-tls
 ```
 
 - **One instance:** one replica, `Recreate` on upgrade, and `migrate` as an init container before the app starts.
 - **Volume:** a persistent volume for `/app/local` (the credential vault, the onboarding workspace). It's kept on uninstall.
 - **Hardened pod:** a read-only root filesystem, uid 10001, and every capability dropped.
-- **Database:** `database.mode: postgres` (the default) reads `NINESKEEPERSRE_DB_URL` from your Secret. `database.mode: sqlite` keeps the database on the volume and replicates it with a Litestream sidecar; it's restored from the replica by an init container on start. Name a Secret with `LITESTREAM_REPLICA_URL` and the store's credentials in `database.sqlite.litestream.existingSecret`.
+- **Database:** `database.mode: postgres` (the default) reads `SENTINELWARDEN_DB_URL` from your Secret. `database.mode: sqlite` keeps the database on the volume and replicates it with a Litestream sidecar; it's restored from the replica by an init container on start. Name a Secret with `LITESTREAM_REPLICA_URL` and the store's credentials in `database.sqlite.litestream.existingSecret`.
 - **Pinning:** `image.digest` pins the image by digest.
 - **Control proxy:** the container control proxy (`docker/control`, ADR-0027) runs on the Docker host whose containers it controls, not in the cluster.
 
@@ -88,37 +88,37 @@ helm install nineskeepersre deploy/helm/nineskeepersre \
 ```yaml
 apiVersion: apps/v1
 kind: Deployment
-metadata: {name: nineskeepersre}
+metadata: {name: sentinelwarden}
 spec:
   replicas: 1
   strategy: {type: Recreate} # one instance at a time
-  selector: {matchLabels: {app: nineskeepersre}}
+  selector: {matchLabels: {app: sentinelwarden}}
   template:
-    metadata: {labels: {app: nineskeepersre}}
+    metadata: {labels: {app: sentinelwarden}}
     spec:
       securityContext: {runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, runAsNonRoot: true}
       initContainers:
         - name: migrate
-          image: ghcr.io/patnamvamsi/nineskeepersre:<version>
-          args: ["migrate", "--config", "nineskeepersre.yaml"]
-          envFrom: [{secretRef: {name: nineskeepersre-env}}]
+          image: ghcr.io/patnamvamsi/sentinelwarden:<version>
+          args: ["migrate", "--config", "sentinelwarden.yaml"]
+          envFrom: [{secretRef: {name: sentinelwarden-env}}]
           volumeMounts: &mounts
-            - {name: config, mountPath: /app/nineskeepersre.yaml, subPath: nineskeepersre.yaml}
+            - {name: config, mountPath: /app/sentinelwarden.yaml, subPath: sentinelwarden.yaml}
             - {name: catalog, mountPath: /app/catalog}
             - {name: local, mountPath: /app/local}
       containers:
         - name: app
-          image: ghcr.io/patnamvamsi/nineskeepersre:<version>
+          image: ghcr.io/patnamvamsi/sentinelwarden:<version>
           ports: [{containerPort: 8000}]
-          envFrom: [{secretRef: {name: nineskeepersre-env}}]
+          envFrom: [{secretRef: {name: sentinelwarden-env}}]
           volumeMounts: *mounts
           livenessProbe: {httpGet: {path: /healthz, port: 8000}, periodSeconds: 30}
           readinessProbe: {httpGet: {path: /readyz, port: 8000}, periodSeconds: 10}
           resources: {requests: {cpu: 250m, memory: 512Mi}, limits: {memory: 1Gi}}
       volumes:
-        - {name: config, configMap: {name: nineskeepersre-config}}
-        - {name: catalog, configMap: {name: nineskeepersre-catalog}}
-        - {name: local, persistentVolumeClaim: {claimName: nineskeepersre-local}}
+        - {name: config, configMap: {name: sentinelwarden-config}}
+        - {name: catalog, configMap: {name: sentinelwarden-catalog}}
+        - {name: local, persistentVolumeClaim: {claimName: sentinelwarden-local}}
 ```
 
 Put a Service and your Ingress (with TLS) in front of port 8000.
@@ -129,13 +129,13 @@ Instead of `SA_MASTER_KEY_ENV`, keep the master key wrapped by a KMS key that on
 
 ```bash
 openssl rand 32 > master.key                     # the 32-byte key; delete it once wrapped
-aws kms encrypt --key-id alias/nineskeepersre --plaintext fileb://master.key \
+aws kms encrypt --key-id alias/sentinelwarden --plaintext fileb://master.key \
   --query CiphertextBlob --output text           # base64: the wrapped key
 shred -u master.key
 ```
 
 Then give the instance these variables instead of `SA_MASTER_KEY_ENV`:
-- `SA_MASTER_KEY_KMS=aws:alias/nineskeepersre`, or the key's ARN.
+- `SA_MASTER_KEY_KMS=aws:alias/sentinelwarden`, or the key's ARN.
 - `SA_MASTER_KEY_WRAPPED=<that base64>`.
 - `SA_MASTER_KEY_KMS_REGION`, optional.
 

@@ -17,17 +17,17 @@ import pytest
 import sqlalchemy as sa
 from cryptography.exceptions import InvalidTag
 
-from nineskeepersre.adapters.crypto.aead import Aead
-from nineskeepersre.adapters.crypto.vault import FileCredentialVault
-from nineskeepersre.adapters.db.repos.cases import CaseRepo
-from nineskeepersre.adapters.fakes.clock import FrozenClock
-from nineskeepersre.app.graph import GraphBuild
-from nineskeepersre.app.graph_review import GraphReview
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.graph import NodeFact, build
-from nineskeepersre.ports.credentials import StoredCredential
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.crypto.vault import FileCredentialVault
+from sentinelwarden.adapters.db.repos.cases import CaseRepo
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.app.graph import GraphBuild
+from sentinelwarden.app.graph_review import GraphReview
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.graph import NodeFact, build
+from sentinelwarden.ports.credentials import StoredCredential
 
-SRC = Path(__file__).resolve().parents[2] / "src" / "nineskeepersre"
+SRC = Path(__file__).resolve().parents[2] / "src" / "sentinelwarden"
 _TEXT_SCOPED = re.compile(r"tenant_id\s*(=|IN\b)", re.I)
 _CORE_SCOPED = re.compile(r"tenant_id\s*==")
 _READ_OR_WRITE = re.compile(r"^\s*(SELECT|UPDATE|DELETE)\b|\bUNION\s+SELECT\b", re.I)
@@ -161,7 +161,7 @@ def test_control_credentials_never_cross_tenants(tmp_path: Path) -> None:
             target="sa-control",
             backend="first_party:docker_proxy",
             bound_ts=1,
-            secret="http://nineskeepersre:token@sa-control:2375",  # noqa: S106 — a fake
+            secret="http://sentinelwarden:token@sa-control:2375",  # noqa: S106 — a fake
         )
     )
     assert acme.get("control:docker") is not None

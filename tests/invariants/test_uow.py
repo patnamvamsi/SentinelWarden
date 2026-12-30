@@ -10,8 +10,8 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.clock import FrozenClock
 
 
 def _insert_user(uow: SqlUnitOfWork, uid: str, ts: int) -> None:

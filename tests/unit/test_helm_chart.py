@@ -19,7 +19,7 @@ import yaml
 pytestmark = pytest.mark.unit
 
 ROOT = Path(__file__).resolve().parents[2]
-CHART = ROOT / "deploy" / "helm" / "nineskeepersre"
+CHART = ROOT / "deploy" / "helm" / "sentinelwarden"
 
 
 def _helm() -> str:
@@ -68,15 +68,15 @@ def test_helm_template_renders() -> None:
     assert spec["replicas"] == 1 and spec["strategy"] == {"type": "Recreate"}, "ADR-0015"
     pod = spec["template"]["spec"]
     assert [c["name"] for c in pod["initContainers"]] == ["migrate"], "migrate before it starts"
-    assert pod["initContainers"][0]["args"] == ["migrate", "--config", "nineskeepersre.yaml"]
+    assert pod["initContainers"][0]["args"] == ["migrate", "--config", "sentinelwarden.yaml"]
     (app,) = pod["containers"]
-    assert app["image"] == "ghcr.io/patnamvamsi/nineskeepersre:1.0.0"
+    assert app["image"] == "ghcr.io/patnamvamsi/sentinelwarden:1.0.0"
     assert app["readinessProbe"]["httpGet"]["path"] == "/readyz"
     assert app["envFrom"] == [{"secretRef": {"name": "sa-env"}}]
     assert pod["securityContext"]["runAsUser"] == 10001
     assert app["securityContext"]["readOnlyRootFilesystem"] is True
     mounts = {m["mountPath"] for m in app["volumeMounts"]}
-    assert {"/app/nineskeepersre.yaml", "/app/catalog", "/app/local", "/tmp"} <= mounts  # noqa: S108
+    assert {"/app/sentinelwarden.yaml", "/app/catalog", "/app/local", "/tmp"} <= mounts  # noqa: S108
     pvc = _one(docs, "PersistentVolumeClaim")
     assert pvc["metadata"]["annotations"]["helm.sh/resource-policy"] == "keep", "the vault"
     assert not [d for d in docs if d["kind"] in {"Ingress", "ServiceAccount"}]
@@ -96,7 +96,7 @@ def test_helm_template_renders() -> None:
     assert [c["name"] for c in pod["containers"]] == ["app", "litestream"]
     app = pod["containers"][0]
     assert app["image"].endswith("@sha256:" + "a" * 64), "a digest pins the image"
-    assert {"name": "NINESKEEPERSRE_DB_URL", "value": "sqlite:////app/local/nineskeepersre.db"} in (
+    assert {"name": "SENTINELWARDEN_DB_URL", "value": "sqlite:////app/local/sentinelwarden.db"} in (
         app["env"]
     )
     account = _one(sqlite, "ServiceAccount")

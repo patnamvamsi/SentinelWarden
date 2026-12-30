@@ -15,7 +15,7 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.bootstrap import (
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     LabPipeline,
     OnboardingRun,
@@ -27,13 +27,13 @@ from nineskeepersre.bootstrap import (
     load_reference_system,
     readiness_testable,
 )
-from nineskeepersre.config.loader import load_config_offline
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.graph import Edge, Node, SystemGraph
-from nineskeepersre.domain.incident_map import GroundedReading, IncidentMap, build_map
-from nineskeepersre.domain.model.readiness import ReadinessGates
-from nineskeepersre.evals.lab import LabScore
-from nineskeepersre.evals.readiness import (
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.graph import Edge, Node, SystemGraph
+from sentinelwarden.domain.incident_map import GroundedReading, IncidentMap, build_map
+from sentinelwarden.domain.model.readiness import ReadinessGates
+from sentinelwarden.evals.lab import LabScore
+from sentinelwarden.evals.readiness import (
     ReadinessReport,
     Replayed,
     assess,
@@ -41,7 +41,7 @@ from nineskeepersre.evals.readiness import (
     regressions,
     service_entry,
 )
-from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
 
 pytestmark = pytest.mark.unit
 

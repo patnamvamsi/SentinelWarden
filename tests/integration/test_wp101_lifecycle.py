@@ -20,13 +20,13 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from nineskeepersre.bootstrap import build_worker
-from nineskeepersre.entrypoints.worker.loop import Worker
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.bootstrap import build_worker
+from sentinelwarden.entrypoints.worker.loop import Worker
 from tests.integration.test_shadow_worker import _config
 
-_SVC = "svc_nineskeepersre"
+_SVC = "svc_sentinelwarden"
 
 
 @pytest.fixture

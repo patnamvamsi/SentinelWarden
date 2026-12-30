@@ -13,13 +13,13 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from nineskeepersre.adapters.files.calibration_loader import load_calibration
-from nineskeepersre.domain.classification import calibrated_score
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.model.calibration import CalibrationTable
-from nineskeepersre.domain.quality import CaseOutcome
-from nineskeepersre.entrypoints.cli.main import app
-from nineskeepersre.evals.calibration import build_holdout_calibration
+from sentinelwarden.adapters.files.calibration_loader import load_calibration
+from sentinelwarden.domain.classification import calibrated_score
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.model.calibration import CalibrationTable
+from sentinelwarden.domain.quality import CaseOutcome
+from sentinelwarden.entrypoints.cli.main import app
+from sentinelwarden.evals.calibration import build_holdout_calibration
 from tests.unit.test_triage_service import _shadow_config
 
 _MODEL = "claude-sonnet-4-5-20250929"

@@ -13,11 +13,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.app import system_view
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.model.event import Event
-from nineskeepersre.entrypoints.api import case_story
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app import system_view
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.event import Event
+from sentinelwarden.entrypoints.api import case_story
 from tests.unit.api_support import ADA, BOB, TENANT, login, make_client, seed_users
 from tests.unit.test_system_view import _save
 
@@ -72,7 +72,7 @@ def test_graph_json_needs_the_view_permission(
 
 
 def test_an_edge_to_an_undeclared_node_still_draws() -> None:
-    from nineskeepersre.app.graph_review import FactView  # noqa: PLC0415
+    from sentinelwarden.app.graph_review import FactView  # noqa: PLC0415
 
     edge = FactView(
         id="f1", fact="edge", src="service:a", kind="publishes", dst="topic:t", tech=(),

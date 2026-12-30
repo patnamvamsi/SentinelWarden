@@ -8,10 +8,10 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nineskeepersre.domain.errors import DomainValidationError
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model import (
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model import (
     ActionSpec,
     AlertEvent,
     Approval,
@@ -24,11 +24,11 @@ from nineskeepersre.domain.model import (
     TriageResult,
     User,
 )
-from nineskeepersre.domain.model.approval import ApprovalStatus
-from nineskeepersre.domain.model.comms import CommsPlanStatus
-from nineskeepersre.domain.model.grant import GrantStatus
-from nineskeepersre.domain.proposal_state import ProposalStatus
-from nineskeepersre.domain.severity import Severity
+from sentinelwarden.domain.model.approval import ApprovalStatus
+from sentinelwarden.domain.model.comms import CommsPlanStatus
+from sentinelwarden.domain.model.grant import GrantStatus
+from sentinelwarden.domain.proposal_state import ProposalStatus
+from sentinelwarden.domain.severity import Severity
 from tests.builders import T0, a_grant, a_proposal, a_ticket, an_alert, an_approval
 
 UTC_PLUS_5 = timezone(timedelta(hours=5))

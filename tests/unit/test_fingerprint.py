@@ -14,8 +14,8 @@ import re
 from hypothesis import given
 from hypothesis import strategies as st
 
-from nineskeepersre.domain.fingerprint import fingerprint
-from nineskeepersre.domain.model.alert import AlertEvent
+from sentinelwarden.domain.fingerprint import fingerprint
+from sentinelwarden.domain.model.alert import AlertEvent
 from tests.builders import a_ticket, an_alert
 
 _FP_SHAPE = re.compile(r"^[0-9a-f]{40}$")

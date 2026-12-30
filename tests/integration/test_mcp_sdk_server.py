@@ -24,19 +24,19 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError as McpToolError
 from mcp.types import ToolAnnotations
 
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.adapters.tools.capabilities import CAPABILITIES
-from nineskeepersre.adapters.tools.mcp import McpBoundTool, McpHttpClient, verify_server
-from nineskeepersre.app.tools import ToolRegistry
-from nineskeepersre.bootstrap import LabPipeline, load_lab
-from nineskeepersre.domain.errors import ToolError
-from nineskeepersre.domain.model.catalog import ServiceEntry
-from nineskeepersre.domain.tiers import Tier, TrustClass
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.evals.lab import LabOutcome, LabScenario, WorldEntry, WorldTools
-from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
-from nineskeepersre.ports.tools import ToolResult
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.tools.capabilities import CAPABILITIES
+from sentinelwarden.adapters.tools.mcp import McpBoundTool, McpHttpClient, verify_server
+from sentinelwarden.app.tools import ToolRegistry
+from sentinelwarden.bootstrap import LabPipeline, load_lab
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.tiers import Tier, TrustClass
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.evals.lab import LabOutcome, LabScenario, WorldEntry, WorldTools
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.ports.tools import ToolResult
 from tests.unit.test_lab import _config
 from tests.unit.test_python_postgres_pack import _Oracle
 

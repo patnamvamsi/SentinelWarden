@@ -19,16 +19,16 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.crypto.signing import Ed25519ReportSigner, verify_signature
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.llm.detectors import outbound_detectors
-from nineskeepersre.adapters.llm.redact import Redactor
-from nineskeepersre.app.audit_report import AuditReportService
-from nineskeepersre.app.onboarding_audit import OnboardingAudit
-from nineskeepersre.domain.audit_report import check
-from nineskeepersre.domain.errors import NotFound
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.model.event import Event
+from sentinelwarden.adapters.crypto.signing import Ed25519ReportSigner, verify_signature
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.llm.detectors import outbound_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.app.audit_report import AuditReportService
+from sentinelwarden.app.onboarding_audit import OnboardingAudit
+from sentinelwarden.domain.audit_report import check
+from sentinelwarden.domain.errors import NotFound
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.event import Event
 from tests.unit.test_runbook_steps import CASE, TENANT, TRACE, World, _matches
 
 pytestmark = pytest.mark.unit
@@ -206,8 +206,8 @@ def test_an_admin_downloads_the_report_and_the_cli_verifies_it(  # noqa: PLR0913
 ) -> None:
     from typer.testing import CliRunner  # noqa: PLC0415
 
-    from nineskeepersre.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
-    from nineskeepersre.entrypoints.cli.main import app  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
+    from sentinelwarden.entrypoints.cli.main import app  # noqa: PLC0415
     from tests.unit.api_support import ADA, BOB, login, logout, make_client  # noqa: PLC0415
 
     oidc = FakeOIDC()

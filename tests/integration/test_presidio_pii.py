@@ -1,6 +1,6 @@
 """ADR-0021 §4a: the real Presidio analyser, when it is installed.
 
-Skipped unless ``nineskeepersre[pii]`` and the small spaCy model are installed
+Skipped unless ``sentinelwarden[pii]`` and the small spaCy model are installed
 (``en_core_web_sm``). It checks the adapter against the engine itself: the
 built-in recognisers, a deployment recogniser, the score threshold, and the
 pseudonymised result end to end.
@@ -12,16 +12,16 @@ import importlib.util
 
 import pytest
 
-from nineskeepersre.adapters.pii.presidio import PiiRecognizerSpec, PresidioAnalyzer
-from nineskeepersre.app.pii import PiiGuard
-from nineskeepersre.domain.errors import PiiUnavailable
+from sentinelwarden.adapters.pii.presidio import PiiRecognizerSpec, PresidioAnalyzer
+from sentinelwarden.app.pii import PiiGuard
+from sentinelwarden.domain.errors import PiiUnavailable
 
 pytestmark = [
     pytest.mark.integration,
     pytest.mark.skipif(
         importlib.util.find_spec("presidio_analyzer") is None
         or importlib.util.find_spec("en_core_web_sm") is None,
-        reason="nineskeepersre[pii] and en_core_web_sm are not installed",
+        reason="sentinelwarden[pii] and en_core_web_sm are not installed",
     ),
 ]
 

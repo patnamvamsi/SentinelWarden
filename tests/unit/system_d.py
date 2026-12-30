@@ -3,7 +3,7 @@ Prometheus and Loki HTTP APIs (WP-211, WP-226).
 
 Onboarding measures it and the detector evaluator queries it through the real
 ``HttpSignalHistory``, so the run in CI reads a deployment the way an instance does.
-Only the queries NinesKeeperSRE sends are understood; any other is a test failure, so a
+Only the queries SentinelWarden sends are understood; any other is a test failure, so a
 change in what is queried shows up here instead of passing against a guess.
 
 Its containers sit behind a control proxy (``docker/control``'s rules: the listed
@@ -201,7 +201,7 @@ class SystemD:
     def _proxy(self, request: httpx.Request) -> httpx.Response:
         if (
             request.headers.get("authorization")
-            != httpx.BasicAuth("nineskeepersre", self.proxy_token)._auth_header
+            != httpx.BasicAuth("sentinelwarden", self.proxy_token)._auth_header
         ):
             return httpx.Response(401)
         m = _PROXY_PATH.fullmatch(request.url.path)

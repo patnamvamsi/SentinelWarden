@@ -5,9 +5,9 @@ from __future__ import annotations
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from nineskeepersre.adapters.db.repos.users import UserRepo
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.domain.model.user import User
+from sentinelwarden.adapters.db.repos.users import UserRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.domain.model.user import User
 
 
 def _user(**overrides: object) -> User:

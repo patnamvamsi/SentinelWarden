@@ -16,21 +16,21 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.servicenow.semantics import ServiceNowSemantics
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.lifecycle import LifecycleService
-from nineskeepersre.app.setup import SetupService
-from nineskeepersre.bootstrap import require_automation_decided
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.lifecycle import CaseEvent, CaseStatus
-from nineskeepersre.domain.model.action import ActionSpec, TargetRef
-from nineskeepersre.domain.model.proposal import Skipped
-from nineskeepersre.domain.model.ticket import ChangeRecord
-from nineskeepersre.domain.takeover import is_human_actor, lifecycle_signals
-from nineskeepersre.domain.trace import TraceContext
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.servicenow.semantics import ServiceNowSemantics
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.lifecycle import LifecycleService
+from sentinelwarden.app.setup import SetupService
+from sentinelwarden.bootstrap import require_automation_decided
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.lifecycle import CaseEvent, CaseStatus
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.proposal import Skipped
+from sentinelwarden.domain.model.ticket import ChangeRecord
+from sentinelwarden.domain.takeover import is_human_actor, lifecycle_signals
+from sentinelwarden.domain.trace import TraceContext
 from tests.unit.api_support import (
     ADA,
     BOB,
@@ -47,7 +47,7 @@ from tests.unit.api_support import (
 from tests.unit.test_triage_service import _shadow_config
 
 _T0 = datetime(2026, 10, 20, 9, 0, tzinfo=UTC)
-_SVC = "svc_nineskeepersre"
+_SVC = "svc_sentinelwarden"
 
 
 def _audit(user: str, field: str, new: str, minute: int = 0, checkpoint: int = 2) -> ChangeRecord:

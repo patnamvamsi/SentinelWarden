@@ -14,14 +14,14 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.app.setup import SetupService
-from nineskeepersre.domain.errors import AuthenticationFailed, AuthorizationDenied
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.roles import Role
-from nineskeepersre.ports.identity import IdentityClaims
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.setup import SetupService
+from sentinelwarden.domain.errors import AuthenticationFailed, AuthorizationDenied
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.roles import Role
+from sentinelwarden.ports.identity import IdentityClaims
 
 TENANT = "acme"
 MARKER = "config:abc123def456"

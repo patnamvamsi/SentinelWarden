@@ -11,9 +11,9 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.bootstrap import _catalog_view, catalog_review_for
-from nineskeepersre.domain.errors import DomainValidationError
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.bootstrap import _catalog_view, catalog_review_for
+from sentinelwarden.domain.errors import DomainValidationError
 from tests.unit.api_support import ADA, login, make_client
 from tests.unit.test_detector_step import _History, _run
 from tests.unit.test_in_instance_onboarding import _config

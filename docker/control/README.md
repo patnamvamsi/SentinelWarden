@@ -1,8 +1,8 @@
 # Container control (ADR-0027 §4)
 
-NinesKeeperSRE never gets the Docker socket. This stack runs a deny-by-default
+SentinelWarden never gets the Docker socket. This stack runs a deny-by-default
 proxy in front of it (`haproxy`, see `haproxy.cfg`). It allows only these calls,
-and only with NinesKeeperSRE's user and token:
+and only with SentinelWarden's user and token:
 
 - `GET /containers/<name>/json`: a dry run reads the container's state;
 - `POST /containers/<name>/restart|stop|start`: an approved step runs.
@@ -15,8 +15,8 @@ create, delete, images, volumes, networks, and every other container.
 export SA_CONTROL_TOKEN=$(openssl rand -hex 24)
 export SA_CONTROL_CONTAINERS='proj-feed-1|proj-consumer-1'   # exact names; write "." as "\."
 docker compose -p sa-control -f docker/control/compose.yaml up -d
-docker network connect <nineskeepersre's network> sa-control-sa-control-1
-nineskeepersre control bind          # http://nineskeepersre:<token>@sa-control-sa-control-1:2375
+docker network connect <sentinelwarden's network> sa-control-sa-control-1
+sentinelwarden control bind          # http://sentinelwarden:<token>@sa-control-sa-control-1:2375
 ```
 
 `control bind` stores the credential only if it can read and restart the canary

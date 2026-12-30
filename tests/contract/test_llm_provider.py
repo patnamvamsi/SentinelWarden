@@ -19,8 +19,8 @@ import httpx2
 import openai
 import pytest
 
-from nineskeepersre.domain.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
-from nineskeepersre.ports.llm import ProviderRequest
+from sentinelwarden.domain.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
+from sentinelwarden.ports.llm import ProviderRequest
 
 
 class _RaisingMessages:
@@ -72,10 +72,10 @@ def _provider_for(sdk: str, client: _RaisingClient) -> Any:
     The ignores below are for that, not for real type errors.
     """
     if sdk == "anthropic":
-        from nineskeepersre.adapters.llm.providers.anthropic import AnthropicProvider  # noqa: PLC0415
+        from sentinelwarden.adapters.llm.providers.anthropic import AnthropicProvider  # noqa: PLC0415
 
         return AnthropicProvider(client)  # type: ignore[arg-type]
-    from nineskeepersre.adapters.llm.providers.openai import OpenAIProvider  # noqa: PLC0415
+    from sentinelwarden.adapters.llm.providers.openai import OpenAIProvider  # noqa: PLC0415
 
     return OpenAIProvider(client)  # type: ignore[arg-type]
 

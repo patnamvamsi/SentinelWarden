@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Smoke-test a built NinesKeeperSRE image on its own, with no checkout mounted, the
+# Smoke-test a built SentinelWarden image on its own, with no checkout mounted, the
 # way a cloud container service runs it:
 #
 #   1. `--version` prints the version in pyproject.toml (or $2);
@@ -7,8 +7,8 @@
 #   3. `migrate` and `serve` start on SQLite with the example config and catalog,
 #      and /healthz and /readyz answer 200.
 #
-#   scripts/image-smoke.sh nineskeepersre:ci
-#   scripts/image-smoke.sh ghcr.io/owner/nineskeepersre@sha256:... 0.1.0
+#   scripts/image-smoke.sh sentinelwarden:ci
+#   scripts/image-smoke.sh ghcr.io/owner/sentinelwarden@sha256:... 0.1.0
 #
 # The credentials are dummies: nothing here reaches ServiceNow, an IdP or a model.
 set -euo pipefail
@@ -32,16 +32,16 @@ port=${SMOKE_PORT:-18800}
 cleanup() { docker rm -f "$name" >/dev/null 2>&1 || true; }
 trap cleanup EXIT
 docker run -d --name "$name" -p "127.0.0.1:$port:8000" \
-  -e NINESKEEPERSRE_DB_URL=sqlite:////tmp/sa.db \
+  -e SENTINELWARDEN_DB_URL=sqlite:////tmp/sa.db \
   -e SA_MASTER_KEY_ENV="$(printf '0%.0s' $(seq 64))" \
   -e SA_SESSION_SECRET="$(printf 's%.0s' $(seq 40))" \
   -e SN_CLIENT_ID=x -e SN_CLIENT_SECRET=x -e OIDC_CLIENT_ID=x -e OIDC_CLIENT_SECRET=x \
   -e ANTHROPIC_API_KEY=x -e PAGERDUTY_TOKEN=x \
   --entrypoint sh "$image" -c '
     sed "s#catalog: catalog/services.yaml#catalog: catalog/services.example.yaml#" \
-      nineskeepersre.example.yaml > /tmp/smoke.yaml &&
-    nineskeepersre migrate --config /tmp/smoke.yaml &&
-    exec nineskeepersre serve --config /tmp/smoke.yaml --host 0.0.0.0 --port 8000' >/dev/null
+      sentinelwarden.example.yaml > /tmp/smoke.yaml &&
+    sentinelwarden migrate --config /tmp/smoke.yaml &&
+    exec sentinelwarden serve --config /tmp/smoke.yaml --host 0.0.0.0 --port 8000' >/dev/null
 
 for path in healthz readyz; do
   code=000

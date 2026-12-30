@@ -1,1 +1,1 @@
-Detector rule files (`*.yml`) go here, or in the directory `DETECTOR_RULES_DIR` names. NinesKeeperSRE's onboarding proposes them for review (WP-215); nothing loads a rule a person hasn't put here.
+Detector rule files (`*.yml`) go here, or in the directory `DETECTOR_RULES_DIR` names. SentinelWarden's onboarding proposes them for review (WP-215); nothing loads a rule a person hasn't put here.

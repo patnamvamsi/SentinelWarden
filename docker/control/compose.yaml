@@ -1,11 +1,11 @@
-# ADR-0027 §4: NinesKeeperSRE's write access to containers, scoped by name.
+# ADR-0027 §4: SentinelWarden's write access to containers, scoped by name.
 #
 #   SA_CONTROL_TOKEN=<random> SA_CONTROL_CONTAINERS='proj-feed-1|proj-consumer-1' \
 #     docker compose -p sa-control -f docker/control/compose.yaml up -d
 #
-# Connect it to the network NinesKeeperSRE runs on, then bind:
-#   docker network connect <nineskeepersre's network> sa-control-sa-control-1
-#   nineskeepersre control bind    # http://nineskeepersre:<token>@sa-control-sa-control-1:2375
+# Connect it to the network SentinelWarden runs on, then bind:
+#   docker network connect <sentinelwarden's network> sa-control-sa-control-1
+#   sentinelwarden control bind    # http://sentinelwarden:<token>@sa-control-sa-control-1:2375
 #
 # Container names are exact (regex-escaped by you: a "." must be written "\.").
 # The canary is the one container the binding probes restart.

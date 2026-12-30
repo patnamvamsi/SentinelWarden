@@ -3,9 +3,9 @@
 #
 # Runs ./install.sh with an answers file (the demo ServiceNow, a local model
 # nobody listens on, calibration skipped), then checks what a new user sees:
-#   - NinesKeeperSRE answers /healthz and /readyz;
+#   - SentinelWarden answers /healthz and /readyz;
 #   - /ui sends a signed-out user to sign in;
-#   - Keycloak serves the nineskeepersre realm's OIDC discovery;
+#   - Keycloak serves the sentinelwarden realm's OIDC discovery;
 #   - ./install.sh status and doctor run.
 # Then it removes everything it created, local/ included.
 #
@@ -16,13 +16,13 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-if [ -e local/nineskeepersre.yaml ]; then
+if [ -e local/sentinelwarden.yaml ]; then
   echo "::error::local/ already holds an install; run this on a clean checkout"
   exit 2
 fi
 app_port=18810
 kc_port=18890
-export COMPOSE_PROJECT_NAME="sa-fresh-$$" SA_IMAGE="nineskeepersre:fresh-$$"
+export COMPOSE_PROJECT_NAME="sa-fresh-$$" SA_IMAGE="sentinelwarden:fresh-$$"
 answers=$(mktemp -d)/answers.json
 cat >"$answers" <<EOF
 {
@@ -59,11 +59,11 @@ expect() { # $1 what, $2 url, $3 the accepted HTTP codes (a regex)
   ./install.sh logs app 2>&1 | tail -40 || true
   return 1
 }
-expect "NinesKeeperSRE /healthz" "http://127.0.0.1:$app_port/healthz" 200
-expect "NinesKeeperSRE /readyz" "http://127.0.0.1:$app_port/readyz" 200
+expect "SentinelWarden /healthz" "http://127.0.0.1:$app_port/healthz" 200
+expect "SentinelWarden /readyz" "http://127.0.0.1:$app_port/readyz" 200
 expect "the UI sends a signed-out user to sign in" "http://127.0.0.1:$app_port/ui" "302|303|307"
-expect "Keycloak's nineskeepersre realm" \
-  "http://127.0.0.1:$kc_port/realms/nineskeepersre/.well-known/openid-configuration" 200
+expect "Keycloak's sentinelwarden realm" \
+  "http://127.0.0.1:$kc_port/realms/sentinelwarden/.well-known/openid-configuration" 200
 ./install.sh status
 ./install.sh doctor || true # the model is unreachable on purpose: doctor reports it
 echo "ok    fresh install"

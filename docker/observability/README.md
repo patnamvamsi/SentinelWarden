@@ -13,7 +13,7 @@ Prometheus, Loki, Grafana and Grafana's MCP server (`mcp-grafana`), for the tool
 | Grafana | 3300 | provisioned datasources, uids `prometheus` and `loki`; anonymous access is **Viewer** only |
 | mcp-grafana | 8810, path `/mcp` | streamable HTTP; callers need `Authorization: Bearer $MCP_GRAFANA_SERVER_TOKEN`; started with `-disable-write` |
 
-The MCP server reaches Grafana as an anonymous Viewer, so it can read but can't write, whatever tool a caller asks for. NinesKeeperSRE also calls only the tools declared for the server.
+The MCP server reaches Grafana as an anonymous Viewer, so it can read but can't write, whatever tool a caller asks for. SentinelWarden also calls only the tools declared for the server.
 
 ## Run
 
@@ -32,7 +32,7 @@ tools:
     grafana:
       url: http://<host>:8810/mcp
       token_env: MCP_GRAFANA_SERVER_TOKEN
-      tools: [query_prometheus]         # the only tools NinesKeeperSRE will call
+      tools: [query_prometheus]         # the only tools SentinelWarden will call
   bindings:
     metrics.query:
       mcp: grafana
@@ -41,7 +41,7 @@ tools:
       args: {datasourceUid: prometheus}
 ```
 
-`nineskeepersre doctor` then shows `mcp: grafana serves metrics.query`.
+`sentinelwarden doctor` then shows `mcp: grafana serves metrics.query`.
 
 ## Bind `logs.search` to it
 
@@ -71,7 +71,7 @@ Alloy then also reads that project's containers through the Docker socket. Each 
 
 ## Exporters for a Compose-run system (opt-in, WP-212)
 
-`compose.exporters.yaml` adds the signals NinesKeeperSRE's onboarding discovers and its detectors read (ADR-0022 §3, §4), attached to the system from outside: no change to its code. Each exporter has a profile, so run only what the system's stack has:
+`compose.exporters.yaml` adds the signals SentinelWarden's onboarding discovers and its detectors read (ADR-0022 §3, §4), attached to the system from outside: no change to its code. Each exporter has a profile, so run only what the system's stack has:
 
 | Profile | Exporter | Signals |
 |---|---|---|
@@ -81,7 +81,7 @@ Alloy then also reads that project's containers through the Docker socket. Each 
 | `kafka` | kafka-exporter | topic offsets, consumer group lag |
 | `redis` | redis-exporter | up, memory, clients, keyspace |
 | `http` | blackbox-exporter | HTTP probes of the URLs in `BLACKBOX_TARGETS` |
-| `alerts` | Alertmanager | receives the detectors' alerts; sends nowhere until you add NinesKeeperSRE's receiver |
+| `alerts` | Alertmanager | receives the detectors' alerts; sends nowhere until you add SentinelWarden's receiver |
 
 Targets come from `.env`:
 
@@ -108,35 +108,35 @@ Prometheus finds the exporters by Docker DNS (`exporters/scrape.yml`): one that 
 
 ## Detectors onboarding proposes (WP-215)
 
-With `tools.prometheus` and/or `tools.loki` configured, `nineskeepersre onboard detectors --workspace <ws>` measures each component's signals over the last `--days` (default 7) and writes `detectors.proposed.yaml`: container down and crash loop (cAdvisor), log silence (Loki), topic progress stopped (Kafka offsets) and host restart (node-exporter), every one disabled. Thresholds come from the system's own history: twice its longest normal quiet run, where a step with no samples is unknown, not quiet, and the few longest quiet runs are set aside and listed as **suspected outages** (often past incidents). A signal with too little history, or too irregular to tell quiet from broken, is listed with the reason.
+With `tools.prometheus` and/or `tools.loki` configured, `sentinelwarden onboard detectors --workspace <ws>` measures each component's signals over the last `--days` (default 7) and writes `detectors.proposed.yaml`: container down and crash loop (cAdvisor), log silence (Loki), topic progress stopped (Kafka offsets) and host restart (node-exporter), every one disabled. Thresholds come from the system's own history: twice its longest normal quiet run, where a step with no samples is unknown, not quiet, and the few longest quiet runs are set aside and listed as **suspected outages** (often past incidents). A signal with too little history, or too irregular to tell quiet from broken, is listed with the reason.
 
-Set `enabled: true` on what you want, then `nineskeepersre onboard detectors --workspace <ws> --apply --rules-dir <DETECTOR_RULES_DIR>`: it writes `nineskeepersre-detectors.yml` (Prometheus, `rules.d`) and `loki/nineskeepersre-detectors.yml` (Loki's ruler, which this stack mounts as tenant `fake`). Prometheus reloads rules on restart (`docker compose restart prometheus`); Loki's ruler re-reads its directory. Firing alerts go to Alertmanager, and from there to NinesKeeperSRE (below).
+Set `enabled: true` on what you want, then `sentinelwarden onboard detectors --workspace <ws> --apply --rules-dir <DETECTOR_RULES_DIR>`: it writes `sentinelwarden-detectors.yml` (Prometheus, `rules.d`) and `loki/sentinelwarden-detectors.yml` (Loki's ruler, which this stack mounts as tenant `fake`). Prometheus reloads rules on restart (`docker compose restart prometheus`); Loki's ruler re-reads its directory. Firing alerts go to Alertmanager, and from there to SentinelWarden (below).
 
-## Send alerts to NinesKeeperSRE (WP-213)
+## Send alerts to SentinelWarden (WP-213)
 
-Configure a source in NinesKeeperSRE (`webhooks:` with `kind: alertmanager`, see `nineskeepersre.example.yaml`), then give Alertmanager a receiver with the same token. Copy `alertmanager/alertmanager.yml`, point `ALERTMANAGER_CONFIG` at the copy, and add:
+Configure a source in SentinelWarden (`webhooks:` with `kind: alertmanager`, see `sentinelwarden.example.yaml`), then give Alertmanager a receiver with the same token. Copy `alertmanager/alertmanager.yml`, point `ALERTMANAGER_CONFIG` at the copy, and add:
 
 ```yaml
 route:
-  receiver: nineskeepersre
+  receiver: sentinelwarden
   group_by: [alertname, service]
 receivers:
-  - name: nineskeepersre
+  - name: sentinelwarden
     webhook_configs:
-      - url: http://<nineskeepersre>:8000/api/v1/webhooks/alertmanager
+      - url: http://<sentinelwarden>:8000/api/v1/webhooks/alertmanager
         send_resolved: true              # a resolved alert is noted on its open case, never closes it
         http_config:
-          authorization: {type: Bearer, credentials_file: /run/secrets/nineskeepersre_token}
+          authorization: {type: Bearer, credentials_file: /run/secrets/sentinelwarden_token}
 ```
 
-Set `ALERTMANAGER_TOKEN_FILE=/path/to/token` in `.env`: the file holds the same value as `NINESKEEPERSRE_ALERTMANAGER_TOKEN`, and Compose mounts it as a secret, never as a value. It must be readable by Alertmanager's user (`nobody`). Each alert becomes one incident candidate: its `fingerprint` is the identity, so Alertmanager's repeats land on the same case, and the first of `service_labels` it carries names the service for the catalog. A Grafana Alerting contact point works the same way with `kind: grafana` (webhook, `Authorization` header `Bearer <token>`).
+Set `ALERTMANAGER_TOKEN_FILE=/path/to/token` in `.env`: the file holds the same value as `SENTINELWARDEN_ALERTMANAGER_TOKEN`, and Compose mounts it as a secret, never as a value. It must be readable by Alertmanager's user (`nobody`). Each alert becomes one incident candidate: its `fingerprint` is the identity, so Alertmanager's repeats land on the same case, and the first of `service_labels` it carries names the service for the catalog. A Grafana Alerting contact point works the same way with `kind: grafana` (webhook, `Authorization` header `Bearer <token>`).
 
 ## Contract check
 
 ```sh
-NINESKEEPERSRE_MCP_GRAFANA_URL=http://<host>:8810/mcp \
-NINESKEEPERSRE_MCP_GRAFANA_TOKEN=... \
-NINESKEEPERSRE_PROMETHEUS_URL=http://<host>:9390 \
-NINESKEEPERSRE_LOKI_URL=http://<host>:3110 \
+SENTINELWARDEN_MCP_GRAFANA_URL=http://<host>:8810/mcp \
+SENTINELWARDEN_MCP_GRAFANA_TOKEN=... \
+SENTINELWARDEN_PROMETHEUS_URL=http://<host>:9390 \
+SENTINELWARDEN_LOKI_URL=http://<host>:3110 \
 uv run pytest -m contract tests/contract/test_mcp_grafana_live.py
 ```

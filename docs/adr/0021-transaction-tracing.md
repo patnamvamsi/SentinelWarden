@@ -7,7 +7,7 @@
 
 ## Context
 
-NinesKeeperSRE answers "what is wrong with this system?". A ticket or alert comes in, triage gives it an incident class, and RCA tests that class's causes against tools. The unit of work is an incident class, and "wrong" means that tool results support a known cause.
+SentinelWarden answers "what is wrong with this system?". A ticket or alert comes in, triage gives it an incident class, and RCA tests that class's causes against tools. The unit of work is an incident class, and "wrong" means that tool results support a known cause.
 
 Many support questions aren't like that. "Trade XYZ123 was submitted but never reached settlement" is about one business object. Every system can be healthy while that trade is stuck, so no alert fires and no incident class matches. To answer it, someone must know the stages the trade should pass through, find this trade at each stage, and say where it stopped and why. The maintainer raised this from an outside write-up ("business-to-production intelligence"). Its central idea is comparing expected behaviour with actual behaviour, and that is a real gap.
 
@@ -23,7 +23,7 @@ The write-up also suggests LangGraph, Neo4j and several cooperating agents. None
 
 ### 1. A separate read-only capability, alongside triage
 
-A new investigation answers one question: *where is business object X in flow F, and does that match what F says should happen?* A support engineer asks it from the case page or the CLI (`nineskeepersre trace <flow> <id>`), optionally against a ticket.
+A new investigation answers one question: *where is business object X in flow F, and does that match what F says should happen?* A support engineer asks it from the case page or the CLI (`sentinelwarden trace <flow> <id>`), optionally against a ticket.
 
 It doesn't classify, route, claim or propose. Its output is an answer with cited evidence on the case timeline. Any action still goes through the existing kinds and the approval gate.
 
@@ -69,7 +69,7 @@ Logs and messages carry personal data as often as database rows do, so this appl
 - **The field allow-list runs first:** fields not on it never reach detection or the model.
 - **Fails closed:** if the analyser isn't installed or errors, no stage result reaches the model. The answer says tracing is unavailable and why. A flow can't be enabled while `doctor` reports the analyser missing.
 - **Recorded:** per-class counts of what was pseudonymised go on the case timeline, never the values.
-- **Packaging:** Presidio and its language model are an optional install (`nineskeepersre[pii]`), so deployments that never trace don't carry them. The image used for tracing includes them.
+- **Packaging:** Presidio and its language model are an optional install (`sentinelwarden[pii]`), so deployments that never trace don't carry them. The image used for tracing includes them.
 - **Measured:** the flow lab includes records and log lines seeded with PII. A gate requires that none of it appears in any recorded model request.
 
 ### 5. The answer: a timeline, the first deviation, then the cause

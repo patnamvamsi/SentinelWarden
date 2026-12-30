@@ -43,24 +43,24 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.domain.errors import (
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.domain.errors import (
     AuthorizationDenied,
     ConcurrencyConflict,
     DomainValidationError,
 )
-from nineskeepersre.domain.hashing import canonical_json, payload_hash
-from nineskeepersre.domain.kinds import (
+from sentinelwarden.domain.hashing import canonical_json, payload_hash
+from sentinelwarden.domain.kinds import (
     CUSTOMER_FACING_KINDS,
     NEVER_EXECUTABLE_KINDS,
     ActionKind,
 )
-from nineskeepersre.domain.model.action import ActionSpec, TargetRef
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.model.proposal import Proposal
-from nineskeepersre.domain.proposal_state import ProposalStatus
-from nineskeepersre.domain.trace import TraceContext
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.proposal import Proposal
+from sentinelwarden.domain.proposal_state import ProposalStatus
+from sentinelwarden.domain.trace import TraceContext
 
 # --- constants ----------------------------------------------------------------
 
@@ -631,9 +631,9 @@ def test_grant_statuses_and_config_requester_storable(db: Any) -> None:
 
 def test_gate_status_literals_match_domain() -> None:
     """03 §1: CHECK literal sets are generated from the domain enums."""
-    from nineskeepersre.adapters.db import tables  # noqa: PLC0415
-    from nineskeepersre.domain.model.comms import CommsPlanStatus  # noqa: PLC0415
-    from nineskeepersre.domain.model.grant import GrantStatus  # noqa: PLC0415
+    from sentinelwarden.adapters.db import tables  # noqa: PLC0415
+    from sentinelwarden.domain.model.comms import CommsPlanStatus  # noqa: PLC0415
+    from sentinelwarden.domain.model.grant import GrantStatus  # noqa: PLC0415
 
     assert set(tables.POLICY_GRANT_STATUSES) == {s.value for s in GrantStatus}
     assert set(tables.COMMS_PLAN_STATUSES) == {s.value for s in CommsPlanStatus}

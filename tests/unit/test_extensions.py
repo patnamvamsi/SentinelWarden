@@ -21,16 +21,16 @@ import yaml
 from pydantic import BaseModel, ValidationError
 from typer.testing import CliRunner
 
-from nineskeepersre.adapters.tools.capabilities import CAPABILITIES
-from nineskeepersre.adapters.tools.mcp import PROFILES
-from nineskeepersre.app.extend import (
+from sentinelwarden.adapters.tools.capabilities import CAPABILITIES
+from sentinelwarden.adapters.tools.mcp import PROFILES
+from sentinelwarden.app.extend import (
     GAPS,
     NeedsEngineeringError,
     pack_scaffold,
     scenario_from_incident,
     tool_scaffold,
 )
-from nineskeepersre.bootstrap import (
+from sentinelwarden.bootstrap import (
     KNOWN_TOOL_SCHEMAS,
     LabPipeline,
     distill_runbook,
@@ -39,17 +39,17 @@ from nineskeepersre.bootstrap import (
     validate_pack,
     write_scaffold,
 )
-from nineskeepersre.config.loader import load_config_offline
-from nineskeepersre.config.schema import McpServer, ToolBinding
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.model.knowledge import DocFrontMatter, SopMatter, SopStepMatter
-from nineskeepersre.domain.model.pack import AppliesTo, KnowledgeScope, PackManifest
-from nineskeepersre.domain.model.preclass import PreclassRule
-from nineskeepersre.domain.model.runbook import AppliesWhen, Probe, Runbook, RunbookStep
-from nineskeepersre.domain.tiers import Tier, TrustClass
-from nineskeepersre.domain.tools import schema_errors
-from nineskeepersre.entrypoints.cli.main import app
-from nineskeepersre.evals.lab import (
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.config.schema import McpServer, ToolBinding
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.model.knowledge import DocFrontMatter, SopMatter, SopStepMatter
+from sentinelwarden.domain.model.pack import AppliesTo, KnowledgeScope, PackManifest
+from sentinelwarden.domain.model.preclass import PreclassRule
+from sentinelwarden.domain.model.runbook import AppliesWhen, Probe, Runbook, RunbookStep
+from sentinelwarden.domain.tiers import Tier, TrustClass
+from sentinelwarden.domain.tools import schema_errors
+from sentinelwarden.entrypoints.cli.main import app
+from sentinelwarden.evals.lab import (
     LabDoc,
     LabIncident,
     LabScenario,
@@ -61,7 +61,7 @@ from tests.unit.test_lab import _config
 from tests.unit.test_python_postgres_pack import _Oracle
 
 _REPO = Path(__file__).resolve().parents[2]
-_SKILL = _REPO / ".claude" / "skills" / "extend-nineskeepersre" / "SKILL.md"
+_SKILL = _REPO / ".claude" / "skills" / "extend-sentinelwarden" / "SKILL.md"
 
 
 def _with_packs(packs_dir: Path) -> Any:
@@ -128,19 +128,19 @@ def test_tool_new_scaffold_has_schema_fake_and_contract_test(
     """The adapter declares its schema and read/T0; its contract test passes on its fake."""
     scaffold = tool_scaffold("queue.depth", known=KNOWN_TOOL_SCHEMAS)
     assert set(scaffold.files) == {
-        "src/nineskeepersre/adapters/tools/queue_depth.py",
-        "src/nineskeepersre/adapters/fakes/tool_queue_depth.py",
+        "src/sentinelwarden/adapters/tools/queue_depth.py",
+        "src/sentinelwarden/adapters/fakes/tool_queue_depth.py",
         "tests/contract/test_queue_depth_contract.py",
     }
     write_scaffold(scaffold, tmp_path)
     adapter = _load_module(
-        "nineskeepersre.adapters.tools.queue_depth",
-        tmp_path / "src/nineskeepersre/adapters/tools/queue_depth.py",
+        "sentinelwarden.adapters.tools.queue_depth",
+        tmp_path / "src/sentinelwarden/adapters/tools/queue_depth.py",
         monkeypatch,
     )
     _load_module(
-        "nineskeepersre.adapters.fakes.tool_queue_depth",
-        tmp_path / "src/nineskeepersre/adapters/fakes/tool_queue_depth.py",
+        "sentinelwarden.adapters.fakes.tool_queue_depth",
+        tmp_path / "src/sentinelwarden/adapters/fakes/tool_queue_depth.py",
         monkeypatch,
     )
     tool_cls = adapter.QueueDepthTool
@@ -267,7 +267,7 @@ _CONTRACTS: tuple[type[BaseModel], ...] = (
 def test_skill_doc_names_every_contract() -> None:
     """Every field, capability, profile and gap the doc covers is in it, so it can't drift."""
     doc = _SKILL.read_text()
-    assert doc.startswith("---\nname: extend-nineskeepersre\n")
+    assert doc.startswith("---\nname: extend-sentinelwarden\n")
     named = set(re.findall(r"`([^`]+)`", doc))
     missing = [
         f"{model.__name__}.{f}"
@@ -301,7 +301,7 @@ def test_cli_pack_new_then_validate(tmp_path: Path) -> None:
     )
     assert made.exit_code == 0, made.output
     pack_dir = str(tmp_path / "packs" / "kafka-jvm")
-    config = str(_REPO / "nineskeepersre.example.yaml")
+    config = str(_REPO / "sentinelwarden.example.yaml")
     ok = runner.invoke(app, ["pack", "validate", pack_dir, "--config", config])
     assert ok.exit_code == 0, ok.output
     strict = runner.invoke(app, ["pack", "validate", "--strict", pack_dir, "--config", config])
@@ -340,7 +340,7 @@ def test_runbook_distilled_from_a_doc_orders_the_packs_probes(tmp_path: Path) ->
     pack_dir = _pack_copy(tmp_path)
     doc = tmp_path / "order-history.md"
     doc.write_text(_REPLICA_DOC, encoding="utf-8")
-    config = load_config_offline(_REPO / "nineskeepersre.example.yaml")
+    config = load_config_offline(_REPO / "sentinelwarden.example.yaml")
     scaffold = distill_runbook(config, pack_dir, doc, classification="app/replica_reads")
     [(rel, text)] = scaffold.files.items()
     assert rel == "packs/python-postgres/runbooks/order-history.yaml"
@@ -362,7 +362,7 @@ def test_runbook_distilled_from_a_doc_orders_the_packs_probes(tmp_path: Path) ->
 
 def test_runbook_distillation_refusals(tmp_path: Path) -> None:
     pack_dir = _pack_copy(tmp_path)
-    config = load_config_offline(_REPO / "nineskeepersre.example.yaml")
+    config = load_config_offline(_REPO / "sentinelwarden.example.yaml")
     doc = tmp_path / "doc.md"
     doc.write_text(_REPLICA_DOC, encoding="utf-8")
     with pytest.raises(ConfigError, match="already applies"):

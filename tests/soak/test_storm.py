@@ -30,38 +30,38 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from nineskeepersre.adapters.crypto.aead import Aead
-from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore
-from nineskeepersre.adapters.db.repos.cases import CaseRepo
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.clock import FrozenClock
-from nineskeepersre.adapters.fakes.faults import SimulatedCrash
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNow
-from nineskeepersre.adapters.llm.client import LLMClient, SlotSpec
-from nineskeepersre.adapters.llm.detectors import built_in_detectors
-from nineskeepersre.adapters.llm.prompts import PromptRegistry
-from nineskeepersre.adapters.llm.redact import Redactor
-from nineskeepersre.adapters.servicenow.errors import ServiceNowError
-from nineskeepersre.app.classify import Classifier
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.grouping import GroupingService
-from nineskeepersre.app.handlers import HANDLERS
-from nineskeepersre.app.outbox import DEFAULT_LEASE_S, OutboxExecutor, OutboxWriter
-from nineskeepersre.app.spend import SpendBreaker
-from nineskeepersre.app.triage import TriageService
-from nineskeepersre.domain.fingerprint import fingerprint
-from nineskeepersre.domain.grouping import STORM_CASES
-from nineskeepersre.domain.model.alert import AlertEvent
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.model.external import ExternalRef
-from nineskeepersre.domain.preclass import RuleSet
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.domain.slots import SlotName
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType, TicketSink
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.cases import CaseRepo
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.faults import SimulatedCrash
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.adapters.llm.client import LLMClient, SlotSpec
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.prompts import PromptRegistry
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.app.classify import Classifier
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.grouping import GroupingService
+from sentinelwarden.app.handlers import HANDLERS
+from sentinelwarden.app.outbox import DEFAULT_LEASE_S, OutboxExecutor, OutboxWriter
+from sentinelwarden.app.spend import SpendBreaker
+from sentinelwarden.app.triage import TriageService
+from sentinelwarden.domain.fingerprint import fingerprint
+from sentinelwarden.domain.grouping import STORM_CASES
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.external import ExternalRef
+from sentinelwarden.domain.preclass import RuleSet
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType, TicketSink
 from tests.conftest import _reset_schema
 from tests.unit.test_triage_service import _MODEL, _llm_json, _routing, _table
 

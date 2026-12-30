@@ -16,11 +16,11 @@ from collections.abc import Mapping
 
 import pytest
 
-from nineskeepersre.adapters.files.code_python import python_findings
-from nineskeepersre.adapters.files.graph_extract import structured_facts
-from nineskeepersre.bootstrap import load_plugins
-from nineskeepersre.domain.graph import EdgeFact, SystemGraph, build
-from nineskeepersre.domain.model.plugin import CodeRule, Extractor, NodeTemplate
+from sentinelwarden.adapters.files.code_python import python_findings
+from sentinelwarden.adapters.files.graph_extract import structured_facts
+from sentinelwarden.bootstrap import load_plugins
+from sentinelwarden.domain.graph import EdgeFact, SystemGraph, build
+from sentinelwarden.domain.model.plugin import CodeRule, Extractor, NodeTemplate
 
 pytestmark = pytest.mark.unit
 

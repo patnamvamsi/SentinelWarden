@@ -10,8 +10,8 @@ from pathlib import Path
 
 import pytest
 
-from nineskeepersre.adapters.files.taxonomy_loader import load_classification, load_hypotheses
-from nineskeepersre.domain.errors import ConfigError
+from sentinelwarden.adapters.files.taxonomy_loader import load_classification, load_hypotheses
+from sentinelwarden.domain.errors import ConfigError
 from tests.builders import a_classification_file, a_hypotheses_file
 from tests.yaml_io import write_yaml_file
 

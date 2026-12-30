@@ -15,9 +15,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.bootstrap import api_context_for, load_flows, trace_object
-from nineskeepersre.entrypoints.api.app import create_app
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.bootstrap import api_context_for, load_flows, trace_object
+from sentinelwarden.entrypoints.api.app import create_app
 from tests.integration.test_trace_db import _setup, _SlotProvider
 from tests.unit.api_support import ADA, BOB, MARKER, SECRET, TENANT, catalog, login
 from tests.unit.test_pii import RegexAnalyzer

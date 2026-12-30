@@ -12,10 +12,10 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, text
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.bootstrap import build_api_context, run_migrations
-from nineskeepersre.config.schema import AppConfig
-from nineskeepersre.entrypoints.api.app import create_app
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.bootstrap import build_api_context, run_migrations
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.entrypoints.api.app import create_app
 from tests.unit.api_support import ADA, csrf, login
 from tests.unit.test_triage_service import _shadow_config
 

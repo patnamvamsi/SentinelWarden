@@ -12,8 +12,8 @@ from dataclasses import replace
 
 import pytest
 
-from nineskeepersre.app.live_proof import LiveRca
-from nineskeepersre.bootstrap import (
+from sentinelwarden.app.live_proof import LiveRca
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     LabPipeline,
     OnboardingRun,
@@ -21,10 +21,10 @@ from nineskeepersre.bootstrap import (
     build_readiness,
     build_system_graph,
 )
-from nineskeepersre.config.loader import load_config_offline
-from nineskeepersre.domain.classification import calibrated_score
-from nineskeepersre.domain.model.readiness import ReadinessGates
-from nineskeepersre.evals.readiness import (
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.domain.classification import calibrated_score
+from sentinelwarden.domain.model.readiness import ReadinessGates
+from sentinelwarden.evals.readiness import (
     ReadinessReport,
     Replayed,
     ShadowCase,

@@ -11,15 +11,15 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.app.rca import Budget
-from nineskeepersre.app.readiness_store import ReadinessStore
-from nineskeepersre.domain.model.readiness import ReadinessGates
-from nineskeepersre.domain.model.triage import TriageResult
-from nineskeepersre.domain.readiness import NOT_READY_TAG, ReadinessPolicy
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.domain.slots import SlotName
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.rca import Budget
+from sentinelwarden.app.readiness_store import ReadinessStore
+from sentinelwarden.domain.model.readiness import ReadinessGates
+from sentinelwarden.domain.model.triage import TriageResult
+from sentinelwarden.domain.readiness import NOT_READY_TAG, ReadinessPolicy
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.slots import SlotName
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.test_classify import _LABEL, TRACE, _case, _classifier, _evt
 from tests.unit.test_rca import (
@@ -128,7 +128,7 @@ def test_the_readiness_page_shows_each_class_and_why(
 def test_the_readiness_page_shows_what_shadow_did(
     client: TestClient, oidc: FakeOIDC, db: Any, clock: Any
 ) -> None:
-    from nineskeepersre.evals.readiness import ShadowCase, apply_shadow  # noqa: PLC0415
+    from sentinelwarden.evals.readiness import ShadowCase, apply_shadow  # noqa: PLC0415
 
     login(client, oidc, ADA)
     numbers = _truth_map("system-a").classes[0].incidents
@@ -149,15 +149,15 @@ def test_the_readiness_page_shows_what_shadow_did(
 
 
 def _replay(predicted: str, preclass: str | None, *, ok: bool) -> Any:
-    from nineskeepersre.evals.lab import LabScore  # noqa: PLC0415
-    from nineskeepersre.evals.readiness import Replayed  # noqa: PLC0415
+    from sentinelwarden.evals.lab import LabScore  # noqa: PLC0415
+    from sentinelwarden.evals.readiness import Replayed  # noqa: PLC0415
 
     score = LabScore("s", "tune", ok, True, True, True, False, False, True, None, 1, 0, ())
     return Replayed("I", None, score, predicted=predicted, preclass=preclass)
 
 
 def test_calibration_is_fitted_from_the_replayed_history() -> None:
-    from nineskeepersre.evals.readiness import fit_calibration  # noqa: PLC0415
+    from sentinelwarden.evals.readiness import fit_calibration  # noqa: PLC0415
 
     table = fit_calibration(
         [
@@ -177,8 +177,8 @@ def test_calibration_is_fitted_from_the_replayed_history() -> None:
 
 
 def test_triage_uses_the_fitted_calibration_only_for_its_own_model(db: Any, clock: Any) -> None:
-    from nineskeepersre.bootstrap import _fitted_calibration  # noqa: PLC0415
-    from nineskeepersre.evals.readiness import fit_calibration  # noqa: PLC0415
+    from sentinelwarden.bootstrap import _fitted_calibration  # noqa: PLC0415
+    from sentinelwarden.evals.readiness import fit_calibration  # noqa: PLC0415
     from tests.unit.test_triage_service import _shadow_config  # noqa: PLC0415
 
     config = _shadow_config()

@@ -11,14 +11,14 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.system.ids import UlidIdGenerator
-from nineskeepersre.app.detector_eval import SOURCE
-from nineskeepersre.app.detector_review import DetectorReview, DetectorReviewStore
-from nineskeepersre.bootstrap import detector_evaluator_for
-from nineskeepersre.domain.errors import ToolError
-from nineskeepersre.domain.model.alert import AlertEvent
-from nineskeepersre.domain.signal_detectors import SignalDetector
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.system.ids import UlidIdGenerator
+from sentinelwarden.app.detector_eval import SOURCE
+from sentinelwarden.app.detector_review import DetectorReview, DetectorReviewStore
+from sentinelwarden.bootstrap import detector_evaluator_for
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.signal_detectors import SignalDetector
 from tests.unit.api_support import TENANT
 from tests.unit.test_triage_service import _shadow_config
 
@@ -80,10 +80,10 @@ def _setup(db: Any, clock: Any) -> tuple[Any, _Signals, DetectorReview]:
 
 def _queued(db: Any) -> list[AlertEvent]:
     """What the evaluator put into the webhook inbox, decrypted as the drainer would."""
-    from nineskeepersre.adapters.crypto.aead import Aead  # noqa: PLC0415
-    from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
-    from nineskeepersre.adapters.db.repos.webhooks import WebhookInbox  # noqa: PLC0415
-    from nineskeepersre.adapters.system.clock import SystemClock  # noqa: PLC0415
+    from sentinelwarden.adapters.crypto.aead import Aead  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.webhooks import WebhookInbox  # noqa: PLC0415
+    from sentinelwarden.adapters.system.clock import SystemClock  # noqa: PLC0415
 
     uow = SqlUnitOfWork(db)
     inbox = WebhookInbox(uow, Aead(master_key=_KEY, keys=SqlKeyStore(uow), clock=SystemClock()))

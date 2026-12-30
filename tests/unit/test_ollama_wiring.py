@@ -6,10 +6,10 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.bootstrap import _build_llm
-from nineskeepersre.config.schema import AppConfig
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.bootstrap import _build_llm
+from sentinelwarden.config.schema import AppConfig
 from tests.unit.test_triage_service import _shadow_config
 
 

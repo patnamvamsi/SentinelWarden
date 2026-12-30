@@ -11,7 +11,7 @@ import pytest
 from hypothesis import example, given
 from hypothesis import strategies as st
 
-from nineskeepersre.domain.normalize import normalize
+from sentinelwarden.domain.normalize import normalize
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,5 @@
 name: Bug report
-description: Something NinesKeeperSRE does wrong or fails to do
+description: Something SentinelWarden does wrong or fails to do
 labels: [bug]
 body:
   - type: markdown
@@ -22,7 +22,7 @@ body:
     id: version
     attributes:
       label: Version
-      description: Output of `nineskeepersre --version`, or the image tag.
+      description: Output of `sentinelwarden --version`, or the image tag.
     validations:
       required: true
   - type: dropdown
@@ -35,5 +35,5 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: nineskeepersre doctor output (redacted)
+      label: sentinelwarden doctor output (redacted)
       render: text

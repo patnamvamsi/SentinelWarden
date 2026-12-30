@@ -12,23 +12,23 @@ from typing import Any
 import httpx
 import pytest
 
-from nineskeepersre.adapters.control.docker_proxy import (
+from sentinelwarden.adapters.control.docker_proxy import (
     CAN,
     CANNOT,
     DockerProxyControl,
     DockerProxyVerifier,
 )
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.app.control_binding import CONTROL_REQUEST, ControlBinding
-from nineskeepersre.app.onboarding_audit import OnboardingAudit
-from nineskeepersre.domain.errors import ExternalServiceError
-from nineskeepersre.ports.credentials import StoredCredential
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.app.control_binding import CONTROL_REQUEST, ControlBinding
+from sentinelwarden.app.onboarding_audit import OnboardingAudit
+from sentinelwarden.domain.errors import ExternalServiceError
+from sentinelwarden.ports.credentials import StoredCredential
 
 pytestmark = pytest.mark.unit
 
 SECRET = "tok-" + "0123456789abcdef"
-CRED = f"http://nineskeepersre:{SECRET}@sa-control:2375"
+CRED = f"http://sentinelwarden:{SECRET}@sa-control:2375"
 LISTED = {"sa-control-canary", "proj-feed-1"}
 
 
@@ -42,7 +42,7 @@ def _proxy(*, allow_all: bool = False, token: str = SECRET) -> httpx.MockTranspo
 
     def handle(request: httpx.Request) -> httpx.Response:
         auth = request.headers.get("authorization", "")
-        if auth != httpx.BasicAuth("nineskeepersre", token)._auth_header:
+        if auth != httpx.BasicAuth("sentinelwarden", token)._auth_header:
             return httpx.Response(401)
         path = request.url.path
         if not allow_all and not any(m == request.method and r.match(path) for m, r in rules):

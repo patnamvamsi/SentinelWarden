@@ -14,11 +14,11 @@ from urllib.parse import parse_qs, urlparse
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.bootstrap import api_context_for
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.entrypoints.api.app import create_app
-from nineskeepersre.ports.identity import IdentityClaims
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.bootstrap import api_context_for
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.entrypoints.api.app import create_app
+from sentinelwarden.ports.identity import IdentityClaims
 
 TENANT = "acme"
 MARKER = "config:abc123def456"
@@ -136,7 +136,7 @@ def seed_proposal(  # noqa: PLR0913 — one knob per column the tests vary
     service: str = "payments",
 ) -> str:
     """A case (if new) plus one proposal with a real canonical payload hash."""
-    from nineskeepersre.domain.hashing import canonical_json, payload_hash  # noqa: PLC0415
+    from sentinelwarden.domain.hashing import canonical_json, payload_hash  # noqa: PLC0415
 
     body = payload if payload is not None else WORK_NOTE
     trace_id = f"tr_{proposal_id}"

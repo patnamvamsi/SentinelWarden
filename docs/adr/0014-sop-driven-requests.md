@@ -57,7 +57,7 @@ Auto mode is not a bypass of the gate. It is a **grant**, so INV-01 still holds:
 
 ### Part 2 as built (BL-054)
 
-- **Turning it on.** `nineskeepersre sop list` prints each SOP step's scope. `nineskeepersre sop auto <scope> --check <hypothesis>… --max-per-day N [--service S…]` writes a `requested` grant whose conditions are stored with it (`policy_grants.conditions_json`). It refuses a step that isn't in a current, fresh SOP. An admin approves the grant in `/ui/grants`, which shows the conditions. To change the conditions, revoke the grant and request a new one.
+- **Turning it on.** `sentinelwarden sop list` prints each SOP step's scope. `sentinelwarden sop auto <scope> --check <hypothesis>… --max-per-day N [--service S…]` writes a `requested` grant whose conditions are stored with it (`policy_grants.conditions_json`). It refuses a step that isn't in a current, fresh SOP. An admin approves the grant in `/ui/grants`, which shows the conditions. To change the conditions, revoke the grant and request a new one.
 - **Conditions.** `checks` (hypotheses whose tool checks ran and held in this RCA), `max_per_day` (1–50, counted over the last 24 hours on the scope), `services` (optional). Two rules apply whatever the conditions say:
   - the supported cause's claim passed `entail`;
   - the kind declares a revert.

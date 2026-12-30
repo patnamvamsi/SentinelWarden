@@ -1,7 +1,7 @@
 # The incident lab's config (WP-M05): `eval lab` records with it (--live) and CI
 # replays with it. The model id and slot budgets are part of each recording's
 # key, so change them only together with a fresh --live run.
-# nineskeepersre.yaml — full reference for config v1 (02 §1).
+# sentinelwarden.yaml — full reference for config v1 (02 §1).
 # Secrets are never inline: `*_env` keys name the environment variable that holds
 # the value; load_config(path, env) resolves them into masked SecretStr (02 §1).
 # mode: shadow | assisted | standard (CAP §4.7). v0.1 accepts shadow and assisted (ADR-0008); standard from v0.2.
@@ -11,14 +11,14 @@ tenant:
   display_name: Acme Corp
 mode: shadow
 database:
-  url_env: NINESKEEPERSRE_DB_URL        # sqlite:///data/sa.db | postgresql+psycopg://…
+  url_env: SENTINELWARDEN_DB_URL        # sqlite:///data/sa.db | postgresql+psycopg://…
 servicenow:
   instance_url: https://acme.service-now.com
   auth:
     kind: oauth_client_credentials    # or basic: {user_env, password_env}
     client_id_env: SN_CLIENT_ID
     client_secret_env: SN_CLIENT_SECRET
-  integration_user: svc_nineskeepersre
+  integration_user: svc_sentinelwarden
   tables: [incident]                 # v0.0: incident only (em_alert, sc_req_item from v0.1)
   poll_interval_s: 60
   overlap_s: 120
@@ -30,7 +30,7 @@ identity:
   oidc_issuer: https://login.microsoftonline.com/acme-tenant-id/v2.0
   client_id_env: OIDC_CLIENT_ID
   client_secret_env: OIDC_CLIENT_SECRET
-  redirect_url: https://nineskeepersre.acme.internal/auth/callback
+  redirect_url: https://sentinelwarden.acme.internal/auth/callback
   session_secret_env: SA_SESSION_SECRET  # the secret must be >= 32 bytes
 llm:
   provider: openai                   # LM Studio (OpenAI-compatible), BL-042
@@ -84,10 +84,10 @@ default: {id: generic, actions: [work_note], rca: none}
 proposals:
   ttl_hours: 24
 grants_request: []                   # v0.2: {action, system, target, requested_expiry_days}
-paging:                              # v0.1 (WP-112): attach-only; NinesKeeperSRE never creates a page
+paging:                              # v0.1 (WP-112): attach-only; SentinelWarden never creates a page
   pagerduty:                         # for catalog paging_integration: pagerduty:<service id>
     token_env: PAGERDUTY_TOKEN       # REST API key: read incidents, add notes
-    from_email: nineskeepersre@acme.example   # PagerDuty's required From header for notes
+    from_email: sentinelwarden@acme.example   # PagerDuty's required From header for notes
   # opsgenie: {api_key_env: OPSGENIE_API_KEY}   # for paging_integration: opsgenie:<team>
 # tools:                             # read-only evidence for RCA (WP-107, WP-M04); each optional
 #   logs_root: /var/log/apps

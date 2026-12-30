@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Image name (GHCR needs lowercase)
         id: name
-        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/nineskeepersre" >> "$GITHUB_OUTPUT"
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sentinelwarden" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
       - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
@@ -105,7 +105,7 @@ jobs:
         with:
           image: ${{ steps.name.outputs.image }}@${{ steps.push.outputs.digest }}
           format: spdx-json
-          output-file: nineskeepersre-${{ needs.verify.outputs.version }}.spdx.json
+          output-file: sentinelwarden-${{ needs.verify.outputs.version }}.spdx.json
           upload-artifact: true
           upload-release-assets: false
 
@@ -184,5 +184,5 @@ jobs:
           } > release-notes.md
           flags=()
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
-          gh release create "$GITHUB_REF_NAME" --verify-tag --title "NinesKeeperSRE $VERSION" \
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "SentinelWarden $VERSION" \
             --notes-file release-notes.md "${flags[@]}" ./*.spdx.json

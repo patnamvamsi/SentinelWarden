@@ -14,17 +14,17 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from nineskeepersre.adapters.servicenow.auth import BasicAuth
-from nineskeepersre.adapters.servicenow.errors import ServiceNowError
-from nineskeepersre.adapters.servicenow.http import ServiceNowHTTP, build_client
-from nineskeepersre.adapters.servicenow.probe import ServiceNowTableProbe
-from nineskeepersre.app.doctor import Bundle, CheckResult, Doctor, DoctorContext
-from nineskeepersre.app.doctor.checks.endpoints import AutomationActorsCheck, LLMCheck, OIDCCheck
-from nineskeepersre.app.doctor.checks.local import ConfigCheck, DbCheck, PagingCheck
-from nineskeepersre.app.doctor.connectors.servicenow import (
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.adapters.servicenow.auth import BasicAuth
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.adapters.servicenow.http import ServiceNowHTTP, build_client
+from sentinelwarden.adapters.servicenow.probe import ServiceNowTableProbe
+from sentinelwarden.app.doctor import Bundle, CheckResult, Doctor, DoctorContext
+from sentinelwarden.app.doctor.checks.endpoints import AutomationActorsCheck, LLMCheck, OIDCCheck
+from sentinelwarden.app.doctor.checks.local import ConfigCheck, DbCheck, PagingCheck
+from sentinelwarden.app.doctor.connectors.servicenow import (
     AuditRetentionCheck,
     AuthCheck,
     HistoryAccessCheck,
@@ -33,11 +33,11 @@ from nineskeepersre.app.doctor.connectors.servicenow import (
     RateLimitCheck,
     discover_automation_actors,
 )
-from nineskeepersre.config.schema import AppConfig
-from nineskeepersre.domain.errors import CalibrationMissing, ConfigError, LLMUnavailable
-from nineskeepersre.domain.model.calibration import CalibrationTable
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.model.triage import SafeDefaulted
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.domain.errors import CalibrationMissing, ConfigError, LLMUnavailable
+from sentinelwarden.domain.model.calibration import CalibrationTable
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.triage import SafeDefaulted
 from tests.unit.doctor_support import healthy_instance
 from tests.unit.test_triage_service import _evt, _shadow_config, _wire
 
@@ -90,7 +90,7 @@ def _service(name: str, paging: str | None = "pagerduty:x") -> ServiceEntry:
 
 
 def _bundle(catalog: Catalog | None = None) -> Bundle:
-    from nineskeepersre.adapters.files.taxonomy_loader import (  # noqa: PLC0415
+    from sentinelwarden.adapters.files.taxonomy_loader import (  # noqa: PLC0415
         load_classification,
         load_hypotheses,
     )
@@ -209,7 +209,7 @@ def test_doctor_db_pass(clock: Any) -> None:
 
 @pytest.mark.parametrize(
     ("schema", "needle"),
-    [(_Schema(current="0004"), "nineskeepersre migrate"), (_Schema(fk=False), "foreign_keys")],
+    [(_Schema(current="0004"), "sentinelwarden migrate"), (_Schema(fk=False), "foreign_keys")],
 )
 def test_doctor_db_fail(clock: Any, schema: _Schema, needle: str) -> None:
     res = DbCheck().run(_ctx(clock=clock, schema=schema))
@@ -472,7 +472,7 @@ def test_doctor_automation_actors_pass(clock: Any) -> None:
     sn.seed_audit(
         "incident",
         "inc-1",
-        user="svc_nineskeepersre",
+        user="svc_sentinelwarden",
         ts=clock.now(),
         fieldname="assigned_to",
         checkpoint=3,

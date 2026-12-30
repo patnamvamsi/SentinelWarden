@@ -34,16 +34,16 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNow
-from nineskeepersre.app.handlers import HANDLERS, JOURNAL_KINDS, marker
-from nineskeepersre.app.outbox import DEFAULT_LEASE_S, Authorization, OutboxExecutor
-from nineskeepersre.domain.hashing import payload_hash
-from nineskeepersre.domain.idempotency import approval_key
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.action import ActionSpec, TargetRef
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.app.handlers import HANDLERS, JOURNAL_KINDS, marker
+from sentinelwarden.app.outbox import DEFAULT_LEASE_S, Authorization, OutboxExecutor
+from sentinelwarden.domain.hashing import payload_hash
+from sentinelwarden.domain.idempotency import approval_key
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 
 TENANT = "acme"
 CASE_ID = "case_inv04_dod"

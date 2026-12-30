@@ -15,8 +15,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from nineskeepersre.domain.model.external import ExternalRef
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.domain.model.external import ExternalRef
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.builders import T0
 
 

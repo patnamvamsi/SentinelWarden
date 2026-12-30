@@ -18,7 +18,7 @@ The bar: **a newcomer who has never seen the supported application should be abl
 
 ## Product Purpose
 
-NinesKeeperSRE is a self-hosted application support analyst. It triages alerts and ServiceNow incidents, runs bounded read-only root-cause checks, drafts communications and proposes actions. Anything that changes state or reaches a customer goes through an approval the database enforces. It starts in shadow mode and only acts once promoted.
+SentinelWarden is a self-hosted application support analyst. It triages alerts and ServiceNow incidents, runs bounded read-only root-cause checks, drafts communications and proposes actions. Anything that changes state or reaches a customer goes through an approval the database enforces. It starts in shadow mode and only acts once promoted.
 
 Success for the UI: a person understands the supported system and the agent's reasoning quickly enough to decide, at 3 a.m., without discovering things by hand.
 
@@ -35,7 +35,7 @@ Success for the UI: a person understands the supported system and the agent's re
 
 ## Capabilities and Constraints
 
-- Server: FastAPI + Jinja templates under `src/nineskeepersre/entrypoints/api/`; static files served by the app at `/static/`.
+- Server: FastAPI + Jinja templates under `src/sentinelwarden/entrypoints/api/`; static files served by the app at `/static/`.
 - CSP is strict and stays: `script-src 'self'; style-src 'self'`; no inline script or style; forms post to self with a CSRF token.
 - Interactivity may go as far as needed within ADR-0025: pages stay server-rendered, with JavaScript as enhancement (no SPA framework, no client-side router). Every dependency is free and open source and vendored (served from `/static`, never a CDN). No paid frameworks, libraries or services.
 - Wanted (maintainer, 2026-11-28):
@@ -47,7 +47,7 @@ Success for the UI: a person understands the supported system and the agent's re
 
 ## Brand Commitments
 
-- Name: NinesKeeperSRE. No logo, palette or typeface is fixed.
+- Name: SentinelWarden. No logo, palette or typeface is fixed.
 - Light and dark themes both stay, following the OS setting.
 
 ## Evidence on Hand

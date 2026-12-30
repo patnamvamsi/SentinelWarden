@@ -14,20 +14,20 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from nineskeepersre.adapters.crypto.aead import Aead
-from nineskeepersre.adapters.db.repos.blobs import SqlKeyStore
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.db.repos.webhooks import WebhookInbox
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.app.webhooks import AlertResolutions, WebhookDrainer, WebhookSource
-from nineskeepersre.bootstrap import api_context_for
-from nineskeepersre.config.schema import Webhook
-from nineskeepersre.domain.alertmanager import map_alertmanager
-from nineskeepersre.domain.fingerprint import fingerprint
-from nineskeepersre.domain.model.alert import AlertEvent
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.domain.webhook import WebhookRejected
-from nineskeepersre.entrypoints.api.app import create_app
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.webhooks import WebhookInbox
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.webhooks import AlertResolutions, WebhookDrainer, WebhookSource
+from sentinelwarden.bootstrap import api_context_for
+from sentinelwarden.config.schema import Webhook
+from sentinelwarden.domain.alertmanager import map_alertmanager
+from sentinelwarden.domain.fingerprint import fingerprint
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.webhook import WebhookRejected
+from sentinelwarden.entrypoints.api.app import create_app
 from tests.unit.api_support import MARKER, SECRET, TENANT, catalog
 
 _TOKEN = b"alertmanager-bearer-token-0123456789abcdef"
@@ -53,7 +53,7 @@ def _delivery(*alerts: dict[str, Any], status: str = "firing") -> dict[str, Any]
         "version": "4",
         "groupKey": '{}:{alertname="ProgressStopped"}',
         "status": status,
-        "receiver": "nineskeepersre",
+        "receiver": "sentinelwarden",
         "groupLabels": {"alertname": "ProgressStopped"},
         "commonLabels": {"env": "prod"},
         "commonAnnotations": {},
@@ -301,7 +301,7 @@ def _alerts_only(**update: object) -> dict[str, Any]:
 
 def test_an_alerts_only_deployment_needs_no_ticket_connector() -> None:
     """ADR-0022: a system with no ticket source is triaged from its alerts."""
-    from nineskeepersre.config.schema import AppConfig  # noqa: PLC0415
+    from sentinelwarden.config.schema import AppConfig  # noqa: PLC0415
 
     assert AppConfig.model_validate(_alerts_only()).servicenow is None
     assert AppConfig.model_validate(_alerts_only(mode="assisted")).servicenow is None
@@ -314,17 +314,17 @@ def test_an_alerts_only_deployment_acts_only_through_runbook_steps(
 ) -> None:
     """ADR-0027: assisted with no ticket connector records triage as shadow does, and
     runs only approved runbook steps: no ticket sync, no comms cadence, no ticket write."""
-    from nineskeepersre.adapters.fakes.llm import FakeLLMProvider  # noqa: PLC0415
-    from nineskeepersre.bootstrap import (  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.llm import FakeLLMProvider  # noqa: PLC0415
+    from sentinelwarden.bootstrap import (  # noqa: PLC0415
         NoTicketSink,
         build_ticket_sink,
         build_worker,
         connector_manifest,
         require_connector_supports_mode,
     )
-    from nineskeepersre.config.schema import AppConfig  # noqa: PLC0415
-    from nineskeepersre.domain.errors import ConfigError, ExternalServiceError  # noqa: PLC0415
-    from nineskeepersre.ports.tickets import RecordType  # noqa: PLC0415
+    from sentinelwarden.config.schema import AppConfig  # noqa: PLC0415
+    from sentinelwarden.domain.errors import ConfigError, ExternalServiceError  # noqa: PLC0415
+    from sentinelwarden.ports.tickets import RecordType  # noqa: PLC0415
 
     catalog = tmp_path / "catalog.yaml"
     catalog.write_text("version: '1'\nservices:\n- name: feed\n  container: proj-feed-1\n")
@@ -352,11 +352,11 @@ def test_an_alerts_only_deployment_acts_only_through_runbook_steps(
 def test_the_doctor_of_an_alerts_only_deployment(tmp_path: Any) -> None:
     from sqlalchemy import create_engine  # noqa: PLC0415
 
-    from nineskeepersre.app.doctor.checks import default_checks  # noqa: PLC0415
-    from nineskeepersre.app.doctor.connectors import connector_doctor  # noqa: PLC0415
-    from nineskeepersre.bootstrap import build_doctor_context, ticket_connector  # noqa: PLC0415
-    from nineskeepersre.config.schema import AppConfig  # noqa: PLC0415
-    from nineskeepersre.domain.errors import ConfigError  # noqa: PLC0415
+    from sentinelwarden.app.doctor.checks import default_checks  # noqa: PLC0415
+    from sentinelwarden.app.doctor.connectors import connector_doctor  # noqa: PLC0415
+    from sentinelwarden.bootstrap import build_doctor_context, ticket_connector  # noqa: PLC0415
+    from sentinelwarden.config.schema import AppConfig  # noqa: PLC0415
+    from sentinelwarden.domain.errors import ConfigError  # noqa: PLC0415
 
     config = AppConfig.model_validate(_alerts_only())
     ctx = build_doctor_context(config, engine=create_engine(f"sqlite:///{tmp_path}/d.db"))

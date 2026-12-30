@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from nineskeepersre.domain.errors import (
+from sentinelwarden.domain.errors import (
     AuthorizationDenied,
     BudgetExhausted,
     ConcurrencyConflict,
@@ -13,25 +13,25 @@ from nineskeepersre.domain.errors import (
     LLMRateLimited,
     LLMTimeout,
     LLMUnavailable,
-    NinesKeeperSREError,
     NotFound,
+    SentinelWardenError,
     ToolError,
 )
 
 
 def test_error_taxonomy_hierarchies() -> None:
-    assert issubclass(ConfigError, NinesKeeperSREError)
-    assert issubclass(DomainValidationError, NinesKeeperSREError)
-    assert issubclass(AuthorizationDenied, NinesKeeperSREError)
-    assert issubclass(ConcurrencyConflict, NinesKeeperSREError)
-    assert issubclass(NotFound, NinesKeeperSREError)
-    assert issubclass(ExternalServiceError, NinesKeeperSREError)
-    assert issubclass(BudgetExhausted, NinesKeeperSREError)
+    assert issubclass(ConfigError, SentinelWardenError)
+    assert issubclass(DomainValidationError, SentinelWardenError)
+    assert issubclass(AuthorizationDenied, SentinelWardenError)
+    assert issubclass(ConcurrencyConflict, SentinelWardenError)
+    assert issubclass(NotFound, SentinelWardenError)
+    assert issubclass(ExternalServiceError, SentinelWardenError)
+    assert issubclass(BudgetExhausted, SentinelWardenError)
     for llm_error in (ConnectorError, LLMUnavailable, LLMTimeout, LLMRateLimited, ToolError):
         assert issubclass(llm_error, ExternalServiceError)
     # 01 §6: the base is never raised directly — only its subclasses appear
     # in the taxonomy above.
-    assert not issubclass(Exception, NinesKeeperSREError)
+    assert not issubclass(Exception, SentinelWardenError)
 
 
 def test_authorization_denied_code() -> None:

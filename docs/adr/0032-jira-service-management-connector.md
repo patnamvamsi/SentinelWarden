@@ -8,7 +8,7 @@
 
 ## Context
 
-ServiceNow is the only ticket connector. Jira Service Management (JSM) is the system mid-size engineering and IT teams use most often in its place. The connector contract (WP-M07) was written to be vendor-neutral: core code never names a vendor field, and the contract suites (`tests/contract`) pin behaviour, not ServiceNow detail. A second connector proves that, and it widens who can adopt NinesKeeperSRE.
+ServiceNow is the only ticket connector. Jira Service Management (JSM) is the system mid-size engineering and IT teams use most often in its place. The connector contract (WP-M07) was written to be vendor-neutral: core code never names a vendor field, and the contract suites (`tests/contract`) pin behaviour, not ServiceNow detail. A second connector proves that, and it widens who can adopt SentinelWarden.
 
 ## Decision
 
@@ -57,7 +57,7 @@ ServiceNow is the only ticket connector. Jira Service Management (JSM) is the sy
 
 ## Consequences
 
-- **Better:** teams on JSM can run NinesKeeperSRE in shadow and assisted modes, and the connector contract is proven against a second system.
+- **Better:** teams on JSM can run SentinelWarden in shadow and assisted modes, and the connector contract is proven against a second system.
 - **Worse:**
   - JQL's minute granularity means each poll re-reads up to a minute of changes, which the cursor and dedupe already absorb.
   - Status changes depend on the workflow's transitions.

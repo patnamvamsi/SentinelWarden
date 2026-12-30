@@ -12,14 +12,14 @@ from pathlib import Path
 
 import pytest
 
-from nineskeepersre.adapters.fakes.clock import FrozenClock
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.adapters.files.code_snapshot import WorkspaceCode
-from nineskeepersre.app.code_rca import CodePolicy, CodeTrail, DeepBudget
-from nineskeepersre.app.rca import Knowledge, RcaService
-from nineskeepersre.domain.code_fix import Refused, SuggestedFix, fix_diff, reorder
-from nineskeepersre.domain.slots import SlotName
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.files.code_snapshot import WorkspaceCode
+from sentinelwarden.app.code_rca import CodePolicy, CodeTrail, DeepBudget
+from sentinelwarden.app.rca import Knowledge, RcaService
+from sentinelwarden.domain.code_fix import Refused, SuggestedFix, fix_diff, reorder
+from sentinelwarden.domain.slots import SlotName
 from tests.unit.test_code_rca import (
     FEED,
     OPENED,

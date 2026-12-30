@@ -1,4 +1,4 @@
-# NinesKeeperSRE: Critical Review, Round 2
+# SentinelWarden: Critical Review, Round 2
 
 **Scope:** the revised `ARCHITECTURE.md` (now normative), `CAPABILITIES.md` and `ROADMAP.md`, reviewed against round 1 ([critique.md](critique-v1.md)). There is still no code, so this is still a design review.
 **Stance:** adversarial again. Round 1 asked "what will break?" This round asks "did the fixes actually fix it, and what did the fixes break?"
@@ -188,7 +188,7 @@ ROADMAP L146: *"material change (severity escalation, …) re-triages into a **n
 - Define how a case is **handed back** ("human_owned" currently has no exit).
 - Decide whether customer cadence updates continue in draft form under `human_owned`. Going fully quiet drops the comms debt on the human.
 
-Also, **how the sync events reach NinesKeeperSRE isn't specified**: polling the Table API, or a business rule plus outbound REST in the customer's instance. The second option is a customer-side code change, which usually needs change-board approval, so the *"stranger onboards in <15 min"* exit criterion is only realistic on a developer instance. Say that.
+Also, **how the sync events reach SentinelWarden isn't specified**: polling the Table API, or a business rule plus outbound REST in the customer's instance. The second option is a customer-side code change, which usually needs change-board approval, so the *"stranger onboards in <15 min"* exit criterion is only realistic on a developer instance. Say that.
 
 ### 3.7 C14 is "de-prioritized" but still the v1.0 headline
 ARCH L297 says C14 is *"explicitly not a v0.x headline"*, yet **v0.3 = v1.0**, and its exit demo is exactly C14 (ROADMAP L209). CAP §4.6 still contains the "marketing sentence" and the pipeline text *"EVAL GATE (full suite + **cases generated from source incidents**)"* (CAP L233), which is the train-on-test pattern the holdout rule forbids.
@@ -203,7 +203,7 @@ Two more problems with the guardrail:
 In shadow mode the agent **executes nothing** (CAP L244), so it can't change MTTA or MTTR. Any measured "delta" is noise. What shadow mode *can* measure is the **counterfactual**: *time from alert to agent proposal ready* vs *time from alert to the equivalent human action*, plus proposal correctness. Rename C22 accordingly. The real MTTA and MTTR delta is only measurable in assisted mode, ideally with a holdout of services left unassisted.
 
 ### 3.9 The allowlist and policy_grants are two sources of truth
-The YAML allowlist (CAP §2) has `max_risk`, `requires_idempotency`, `approved_by`, `expires: 90d` and `scope`. The `policy_grants` table has `scope`, `granted_by` and `valid_to_ts`. Nothing says which is authoritative or how one becomes the other. If YAML is the source, then whoever can edit `nineskeepersre.yaml` grants autonomy, and that is still unaudited (round-1 §6, "who changes nineskeepersre.yaml?"). `approved_by` is still a free-text string, and `90d` still has no anchor.
+The YAML allowlist (CAP §2) has `max_risk`, `requires_idempotency`, `approved_by`, `expires: 90d` and `scope`. The `policy_grants` table has `scope`, `granted_by` and `valid_to_ts`. Nothing says which is authoritative or how one becomes the other. If YAML is the source, then whoever can edit `sentinelwarden.yaml` grants autonomy, and that is still unaudited (round-1 §6, "who changes sentinelwarden.yaml?"). `approved_by` is still a free-text string, and `90d` still has no anchor.
 
 **Fix:** grants live only in the DB, are created through the authenticated admin UI by an RBAC-authorized user, and anchor `valid_to_ts` to the grant time. YAML can *request* a grant, and a human approves it in the UI.
 

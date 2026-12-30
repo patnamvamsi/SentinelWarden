@@ -17,7 +17,7 @@ How a version gets from `main` to a published image. [06 §6](../tech-spec/06-ve
 
 1. **Settings → Environments → New environment `release`:** add yourself as a required reviewer, and restrict deployments to tags matching `v*`.
 2. **Settings → Rules:** add a ruleset for `main`, with pull requests required, the `ci` checks required, and no force pushes. Add a tag ruleset for `v*` so that only maintainers create release tags.
-3. After the first release, make the package public: **Packages → nineskeepersre → Package settings → Change visibility**.
+3. After the first release, make the package public: **Packages → sentinelwarden → Package settings → Change visibility**.
 
 ## Cutting a release
 
@@ -28,20 +28,20 @@ How a version gets from `main` to a published image. [06 §6](../tech-spec/06-ve
 
    ```bash
    git checkout main && git pull
-   git tag -s vX.Y.Z -m "NinesKeeperSRE X.Y.Z"    # -s signs the tag
+   git tag -s vX.Y.Z -m "SentinelWarden X.Y.Z"    # -s signs the tag
    git push origin vX.Y.Z
    ```
 
 5. **Watch the `release` workflow.** When build and smoke pass, it waits for you. Approve the `release` environment to publish.
-6. **Release candidates go to staging first.** Deploy `ghcr.io/<owner>/nineskeepersre:X.Y.ZrcN` there and run the exit demo (ROADMAP §3). Record the result in the notes. Then open a PR that sets the version to `X.Y.Z` and takes "draft" out of the notes, with no other change, and tag its merge commit. The final image is built from that commit and goes through every check again.
+6. **Release candidates go to staging first.** Deploy `ghcr.io/<owner>/sentinelwarden:X.Y.ZrcN` there and run the exit demo (ROADMAP §3). Record the result in the notes. Then open a PR that sets the version to `X.Y.Z` and takes "draft" out of the notes, with no other change, and tag its merge commit. The final image is built from that commit and goes through every check again.
 
 ## Verifying a published image
 
 ```bash
-cosign verify ghcr.io/<owner>/nineskeepersre:X.Y.Z \
+cosign verify ghcr.io/<owner>/sentinelwarden:X.Y.Z \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity https://github.com/<owner>/NinesKeeperSRE/.github/workflows/release.yml@refs/tags/vX.Y.Z
-gh attestation verify oci://ghcr.io/<owner>/nineskeepersre:X.Y.Z --owner <owner>
+  --certificate-identity https://github.com/<owner>/SentinelWarden/.github/workflows/release.yml@refs/tags/vX.Y.Z
+gh attestation verify oci://ghcr.io/<owner>/sentinelwarden:X.Y.Z --owner <owner>
 ```
 
 ## When a release fails

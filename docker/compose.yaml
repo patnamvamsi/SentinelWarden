@@ -1,25 +1,25 @@
 # docker compose — 10-wp WP-000: app + postgres + fake-sn.
 #
 #   docker compose -f docker/compose.yaml up
-#     → app prints `0.0.0` (walking-skeleton DoD: `nineskeepersre --version`)
+#     → app prints `0.0.0` (walking-skeleton DoD: `sentinelwarden --version`)
 #     → postgres is healthy on 127.0.0.1:5432 (bound to loopback only)
 #     → fake-sn answers /health on 8081
 #
 # Secrets come from env (05 §1: no secrets in the image or compose file);
 # the values below are local-dev defaults, overridable via environment.
-name: nineskeepersre
+name: sentinelwarden
 
 services:
   app:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: nineskeepersre:local
+    image: sentinelwarden:local
     command: ["--version"]
     environment:
       # Env var names are the spec contract (02-interfaces §1:
-      # `url_env: NINESKEEPERSRE_DB_URL`); the loader lands with WP-002.
-      NINESKEEPERSRE_DB_URL: postgresql+psycopg://nineskeepersre:${POSTGRES_PASSWORD:-nineskeepersre}@postgres:5432/nineskeepersre
+      # `url_env: SENTINELWARDEN_DB_URL`); the loader lands with WP-002.
+      SENTINELWARDEN_DB_URL: postgresql+psycopg://sentinelwarden:${POSTGRES_PASSWORD:-sentinelwarden}@postgres:5432/sentinelwarden
     depends_on:
       postgres:
         condition: service_healthy
@@ -27,14 +27,14 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: nineskeepersre
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nineskeepersre}
-      POSTGRES_DB: nineskeepersre
+      POSTGRES_USER: sentinelwarden
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sentinelwarden}
+      POSTGRES_DB: sentinelwarden
     ports:
       # Loopback only: this is a local dev database, not a service.
       - "127.0.0.1:5432:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U nineskeepersre -d nineskeepersre"]
+      test: ["CMD-SHELL", "pg_isready -U sentinelwarden -d sentinelwarden"]
       interval: 2s
       timeout: 3s
       retries: 20

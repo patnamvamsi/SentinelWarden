@@ -16,16 +16,16 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 
-from nineskeepersre.adapters.control.records import (
+from sentinelwarden.adapters.control.records import (
     CAN,
     CANNOT,
     PostgresScopeVerifier,
     PsycopgRecordControl,
 )
-from nineskeepersre.app.handlers import RecordHandler
-from nineskeepersre.domain.access_verify import judge
-from nineskeepersre.domain.errors import DomainValidationError
-from nineskeepersre.domain.record_update import RecordChange, record_dry_run
+from sentinelwarden.app.handlers import RecordHandler
+from sentinelwarden.domain.access_verify import judge
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.record_update import RecordChange, record_dry_run
 
 pytestmark = pytest.mark.integration
 

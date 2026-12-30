@@ -9,13 +9,13 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from nineskeepersre.adapters.db.repos.events import SqlEventSink  # noqa: F401
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.app.graph_review import GraphReview
-from nineskeepersre.app.onboarding_audit import OnboardingAudit, history
-from nineskeepersre.bootstrap import _event_sink
-from nineskeepersre.domain.events import EventKind
+from sentinelwarden.adapters.db.repos.events import SqlEventSink  # noqa: F401
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.graph_review import GraphReview
+from sentinelwarden.app.onboarding_audit import OnboardingAudit, history
+from sentinelwarden.bootstrap import _event_sink
+from sentinelwarden.domain.events import EventKind
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.test_autopilot import _run
 
@@ -86,7 +86,7 @@ def test_an_access_decision_and_a_graph_decision_are_audited_by_who_made_them(  
 
 
 def test_audit_payloads_carry_no_floats() -> None:
-    from nineskeepersre.app.onboarding_audit import _no_floats  # noqa: PLC0415
+    from sentinelwarden.app.onboarding_audit import _no_floats  # noqa: PLC0415
 
     assert _no_floats({"share": 0.6312, "nested": {"x": 0.5}, "n": 3}) == {
         "share_bp": 6312,

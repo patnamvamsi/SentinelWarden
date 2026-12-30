@@ -14,18 +14,18 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.fakes.faults import FaultInjectingTool
-from nineskeepersre.adapters.llm.detectors import built_in_detectors
-from nineskeepersre.adapters.llm.redact import Redactor
-from nineskeepersre.adapters.tools.logs import LogsTool
-from nineskeepersre.app.tools import ToolRegistry
-from nineskeepersre.domain.errors import ConfigError, DomainValidationError, ToolError
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.model.catalog import ServiceEntry
-from nineskeepersre.domain.tiers import Tier, TrustClass
-from nineskeepersre.domain.tools import bind_args, schema_errors, schema_fields
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.ports.tools import ToolResult
+from sentinelwarden.adapters.fakes.faults import FaultInjectingTool
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.adapters.tools.logs import LogsTool
+from sentinelwarden.app.tools import ToolRegistry
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError, ToolError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.tiers import Tier, TrustClass
+from sentinelwarden.domain.tools import bind_args, schema_errors, schema_fields
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tools import ToolResult
 
 _REDACTOR = Redactor(detectors=built_in_detectors())
 SERVICE = ServiceEntry(

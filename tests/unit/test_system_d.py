@@ -28,12 +28,12 @@ import pytest
 import sqlalchemy as sa
 from typer.testing import CliRunner
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.tools.signal_history import HttpSignalHistory
-from nineskeepersre.app.graph_review import GraphReview
-from nineskeepersre.app.readiness_store import ReadinessStore
-from nineskeepersre.bootstrap import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.tools.signal_history import HttpSignalHistory
+from sentinelwarden.app.graph_review import GraphReview
+from sentinelwarden.app.readiness_store import ReadinessStore
+from sentinelwarden.bootstrap import (
     _catalog_view,
     _outcome_labels,
     _UnrecordedProvider,
@@ -44,11 +44,11 @@ from nineskeepersre.bootstrap import (
     onboarding_control_for,
     run_autopilot,
 )
-from nineskeepersre.config.loader import load_config
-from nineskeepersre.config.local_install import parse_env
-from nineskeepersre.domain.errors import LLMUnavailable
-from nineskeepersre.entrypoints.cli.main import app
-from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.config.loader import load_config
+from sentinelwarden.config.local_install import parse_env
+from sentinelwarden.domain.errors import LLMUnavailable
+from sentinelwarden.entrypoints.cli.main import app
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.system_d import PROXY, ROOT, SystemD
 
@@ -92,7 +92,7 @@ def _install(tmp_path: Path) -> tuple[Any, str]:
     result = CliRunner().invoke(app, ["init", "--dir", str(out), "--answers", str(answers)])
     assert result.exit_code == 0, result.output
     (out / "catalog.yaml").write_text(_WRITER)
-    config = load_config(out / "nineskeepersre.yaml", parse_env((out / ".env").read_text()))
+    config = load_config(out / "sentinelwarden.yaml", parse_env((out / ".env").read_text()))
     knowledge = {"sources": [{"kind": "git_markdown", "space": "ops", "path": str(_RUNBOOKS)}]}
     config = config.model_copy(
         update={
@@ -293,7 +293,7 @@ def test_system_d_self_onboards_end_to_end(  # noqa: PLR0912, PLR0915 — one st
     )
     with binding_uow:
         bound = binding.bind(
-            f"http://nineskeepersre:{system.proxy_token}@{PROXY}:2375", actor="ada"
+            f"http://sentinelwarden:{system.proxy_token}@{PROXY}:2375", actor="ada"
         )
         binding_uow.commit()
     assert bound.bound, bound

@@ -15,14 +15,14 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.repos.shadow import ShadowRepo
-from nineskeepersre.adapters.servicenow.export import read_export
-from nineskeepersre.app.shadow import ShadowRunner, import_history
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.model.shadow import HistoricalIncident
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.domain.shadow import agreement
+from sentinelwarden.adapters.db.repos.shadow import ShadowRepo
+from sentinelwarden.adapters.servicenow.export import read_export
+from sentinelwarden.app.shadow import ShadowRunner, import_history
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.shadow import HistoricalIncident
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.shadow import agreement
 from tests.unit.test_triage_service import _evt, _llm_json, _seed_grant, _wire
 
 
@@ -238,7 +238,7 @@ def test_import_duplicate_ticket_keeps_one_record(  # noqa: PLR0913, PLR0917
 def test_shadow_container_swaps_in_the_shadow_runner() -> None:
     # 10-wp WP-011/014: shadow mode builds the ShadowRunner, never a live TriageService
     # (which would submit proposals) and never a TicketSink.
-    from nineskeepersre.bootstrap import build_container  # noqa: PLC0415
+    from sentinelwarden.bootstrap import build_container  # noqa: PLC0415
     from tests.unit.test_triage_service import _shadow_config  # noqa: PLC0415
 
     container = build_container(_shadow_config())
@@ -250,11 +250,11 @@ def test_shadow_container_swaps_in_the_shadow_runner() -> None:
 def test_shadow_inbound_change_without_a_case_gets_its_own_trace(
     uow: Any, clock: Any, ids: Any, aead: Any
 ) -> None:
-    from nineskeepersre.adapters.db.repos.cases import CaseRepo  # noqa: PLC0415
-    from nineskeepersre.adapters.db.repos.events import SqlEventSink  # noqa: PLC0415
-    from nineskeepersre.app.shadow import ShadowInbound  # noqa: PLC0415
-    from nineskeepersre.domain.model.external import ExternalCaseRef  # noqa: PLC0415
-    from nineskeepersre.domain.model.ticket import ChangeRecord  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.cases import CaseRepo  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.events import SqlEventSink  # noqa: PLC0415
+    from sentinelwarden.app.shadow import ShadowInbound  # noqa: PLC0415
+    from sentinelwarden.domain.model.external import ExternalCaseRef  # noqa: PLC0415
+    from sentinelwarden.domain.model.ticket import ChangeRecord  # noqa: PLC0415
 
     captured: list[Any] = []
 

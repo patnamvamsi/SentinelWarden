@@ -13,8 +13,8 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.bootstrap import TraceLabPipeline, load_flow_file, load_trace_suites
-from nineskeepersre.evals.trace_lab import (
+from sentinelwarden.bootstrap import TraceLabPipeline, load_flow_file, load_trace_suites
+from sentinelwarden.evals.trace_lab import (
     TraceGates,
     TraceOutcome,
     TraceScenario,
@@ -22,7 +22,7 @@ from nineskeepersre.evals.trace_lab import (
     TraceTruth,
     run_trace_lab,
 )
-from nineskeepersre.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.test_triage_service import _shadow_config
 
 pytestmark = pytest.mark.unit

@@ -1,4 +1,4 @@
-"""``nineskeepersre worker`` / ``run`` (02 §4): wiring, ``--once`` and the drain."""
+"""``sentinelwarden worker`` / ``run`` (02 §4): wiring, ``--once`` and the drain."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.entrypoints.cli import worker as worker_cli
-from nineskeepersre.entrypoints.cli.main import app
-from nineskeepersre.entrypoints.worker.jobs import JobResult
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.entrypoints.cli import worker as worker_cli
+from sentinelwarden.entrypoints.cli.main import app
+from sentinelwarden.entrypoints.worker.jobs import JobResult
 
 
 class _Loop:

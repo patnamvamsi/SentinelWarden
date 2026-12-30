@@ -17,7 +17,7 @@ Everything else v0.3 planned that needs no partner is delivered: signed audit re
    - INV-01..06 green on both engines, the injection canary matrix green, and every SQL statement tenant-scoped (the static check);
    - **the exit demo**, on the proving ground in assisted mode:
      - a real incident goes from the alert to triage, RCA, an approved and verified runbook step, and the recorded outcome;
-     - its **signed audit report verifies offline** against the instance's published key (`nineskeepersre audit verify --public-key`);
+     - its **signed audit report verifies offline** against the instance's published key (`sentinelwarden audit verify --public-key`);
      - the same scenario runs on System D in CI;
    - installable by the Helm chart or Compose, with the master key in AWS KMS documented;
    - a second ticket adapter, **Jira Service Management** (WP-307), passing the ticket contract suites.

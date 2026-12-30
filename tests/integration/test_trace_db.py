@@ -1,4 +1,4 @@
-"""ADR-0021 on the database: `nineskeepersre trace` end to end with file logs.
+"""ADR-0021 on the database: `sentinelwarden trace` end to end with file logs.
 
 A reviewed flow over three services' logs. The trace reads each stage through
 the real ``logs.grep`` tool (the catalog bounds the paths, the id fills the
@@ -17,8 +17,8 @@ import yaml
 from sqlalchemy import Engine, text
 from typer.testing import CliRunner
 
-from nineskeepersre.bootstrap import load_flows, trace_object
-from nineskeepersre.domain.errors import ConfigError
+from sentinelwarden.bootstrap import load_flows, trace_object
+from sentinelwarden.domain.errors import ConfigError
 from tests.unit.test_pii import RegexAnalyzer
 from tests.unit.test_triage_service import _shadow_config
 
@@ -144,7 +144,7 @@ def test_record_flows_need_an_admin(tmp_path: Path, db: Engine, master_key: byte
 
 
 def test_flow_cli_validates(tmp_path: Path) -> None:
-    from nineskeepersre.entrypoints.cli.main import app  # noqa: PLC0415
+    from sentinelwarden.entrypoints.cli.main import app  # noqa: PLC0415
 
     config = _setup(tmp_path)
     good = Path(config.tracing.flows_dir) / "trade-settlement.yaml"
@@ -163,7 +163,7 @@ class _SlotProvider:
         self.requests: list[Any] = []
 
     def complete_json(self, request: Any) -> Any:
-        from nineskeepersre.ports.llm import ProviderResponse  # noqa: PLC0415
+        from sentinelwarden.ports.llm import ProviderResponse  # noqa: PLC0415
 
         self.requests.append(request)
         if "explain where one business object is" in request.system:

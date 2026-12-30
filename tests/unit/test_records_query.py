@@ -11,10 +11,10 @@ from uuid import UUID
 
 import pytest
 
-from nineskeepersre.adapters.tools.capabilities import CAPABILITIES
-from nineskeepersre.adapters.tools.records import RecordsQueryTool, prepare
-from nineskeepersre.domain.errors import ToolError
-from nineskeepersre.domain.tools import schema_errors
+from sentinelwarden.adapters.tools.capabilities import CAPABILITIES
+from sentinelwarden.adapters.tools.records import RecordsQueryTool, prepare
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.tools import schema_errors
 
 pytestmark = pytest.mark.unit
 
@@ -119,15 +119,15 @@ def test_records_query_is_a_capability_with_literal_sql() -> None:
 
 
 def test_dsn_read_from_its_env(tmp_path: Path) -> None:
-    from nineskeepersre.config.loader import load_config  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_config  # noqa: PLC0415
 
     repo = Path(__file__).resolve().parents[2]
-    raw = (repo / "nineskeepersre.example.yaml").read_text(encoding="utf-8")
+    raw = (repo / "sentinelwarden.example.yaml").read_text(encoding="utf-8")
     raw += "tools:\n  records:\n    databases:\n      orders: {dsn_env: PG_ORDERS_RECORDS}\n"
     path = tmp_path / "c.yaml"
     path.write_text(raw, encoding="utf-8")
     env = {
-        "NINESKEEPERSRE_DB_URL": "sqlite://",
+        "SENTINELWARDEN_DB_URL": "sqlite://",
         "SN_CLIENT_ID": "x",
         "SN_CLIENT_SECRET": "x",
         "OIDC_CLIENT_ID": "x",
@@ -144,11 +144,11 @@ def test_dsn_read_from_its_env(tmp_path: Path) -> None:
 
 
 def test_registered_only_when_configured() -> None:
-    from nineskeepersre.adapters.fakes.clock import FrozenClock  # noqa: PLC0415
-    from nineskeepersre.adapters.fakes.events import RecordingEventSink  # noqa: PLC0415
-    from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator  # noqa: PLC0415
-    from nineskeepersre.bootstrap import build_tool_registry  # noqa: PLC0415
-    from nineskeepersre.config.schema import Tools  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.clock import FrozenClock  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.events import RecordingEventSink  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator  # noqa: PLC0415
+    from sentinelwarden.bootstrap import build_tool_registry  # noqa: PLC0415
+    from sentinelwarden.config.schema import Tools  # noqa: PLC0415
     from tests.unit.test_triage_service import _shadow_config  # noqa: PLC0415
 
     base = _shadow_config()

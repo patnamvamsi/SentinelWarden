@@ -29,7 +29,7 @@ The reference systems were how the framework got built. From here they are its r
 
 ### 1. One command, one state machine
 
-`nineskeepersre onboard run --system system.yaml --workspace <dir>` runs every stage in order (`onboard` is the command group). A **step** is one of ingest, sense, install, graph, incidents, requests, evidence (ADR-0018), readiness or calibrate. Each step reads the workspace and writes its artifact plus a line in `onboarding.json`:
+`sentinelwarden onboard run --system system.yaml --workspace <dir>` runs every stage in order (`onboard` is the command group). A **step** is one of ingest, sense, install, graph, incidents, requests, evidence (ADR-0018), readiness or calibrate. Each step reads the workspace and writes its artifact plus a line in `onboarding.json`:
 
 ```json
 {"step": "install", "state": "blocked", "on": "user", "detail": "2 plugins need approval", "at": "..."}
@@ -48,7 +48,7 @@ The reference systems were how the framework got built. From here they are its r
   ```yaml
   plugins:
     catalogs:
-      - /srv/nineskeepersre/catalog                       # a directory laid out like plugins/
+      - /srv/sentinelwarden/catalog                       # a directory laid out like plugins/
       - {git: https://github.com/acme/sa-plugins.git, ref: <full commit id>, path: catalog}   # delivered after WP-A2
     auto_install: first-party                           # none | first-party
   ```
@@ -65,7 +65,7 @@ The reference systems were how the framework got built. From here they are its r
 
 ### 3. Sensing the unknown
 
-Beyond "a plugin matches", the sense step reports what **nothing** covers. Each finding carries its evidence, and a scaffold to start from (`nineskeepersre pack new`, `plugin new`, from the extend skill):
+Beyond "a plugin matches", the sense step reports what **nothing** covers. Each finding carries its evidence, and a scaffold to start from (`sentinelwarden pack new`, `plugin new`, from the extend skill):
 
 | Gap | Evidence |
 |---|---|
@@ -77,7 +77,7 @@ Beyond "a plugin matches", the sense step reports what **nothing** covers. Each 
 
 ### 4. One status: what's blocked, and on whom
 
-`nineskeepersre onboard status --workspace <dir>`, and the top of `/ui/onboarding`, show:
+`sentinelwarden onboard status --workspace <dir>`, and the top of `/ui/onboarding`, show:
 - each step's state;
 - one list of **what's needed from a person**, ranked by the incident weight it holds back:
   - approve these plugins;

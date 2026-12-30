@@ -13,19 +13,19 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.app.live_proof import LiveProof
-from nineskeepersre.domain.model.readiness import ReadinessGates
-from nineskeepersre.domain.outcomes import AlertOutcome
-from nineskeepersre.domain.recovery import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.live_proof import LiveProof
+from sentinelwarden.domain.model.readiness import ReadinessGates
+from sentinelwarden.domain.outcomes import AlertOutcome
+from sentinelwarden.domain.recovery import (
     NO_RECOVERY,
     Recovery,
     RecoveryStep,
     observed_starts,
     recovery_from,
 )
-from nineskeepersre.evals.readiness import (
+from sentinelwarden.evals.readiness import (
     alert_observations,
     assess_alert_outcomes,
     fit_calibration,

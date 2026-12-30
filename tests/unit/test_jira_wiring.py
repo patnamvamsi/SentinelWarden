@@ -16,12 +16,12 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from nineskeepersre.adapters.fakes.clock import FrozenClock
-from nineskeepersre.adapters.fakes.jira import FakeJiraHTTP
-from nineskeepersre.adapters.jira import JiraServiceManagement
-from nineskeepersre.app.doctor.connectors import connector_doctor
-from nineskeepersre.app.propose import build_action_specs
-from nineskeepersre.bootstrap import (
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.jira import FakeJiraHTTP
+from sentinelwarden.adapters.jira import JiraServiceManagement
+from sentinelwarden.app.doctor.connectors import connector_doctor
+from sentinelwarden.app.propose import build_action_specs
+from sentinelwarden.bootstrap import (
     _build_servicenow_source,
     _jira_connector,
     build_ticket_sink,
@@ -31,11 +31,11 @@ from nineskeepersre.bootstrap import (
     ticket_semantics,
     ticket_system,
 )
-from nineskeepersre.config.schema import AppConfig
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.routing import Route
-from nineskeepersre.domain.severity import Severity
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.routing import Route
+from sentinelwarden.domain.severity import Severity
 from tests.unit.test_classify import _case
 from tests.unit.test_triage_service import _shadow_config
 
@@ -123,8 +123,8 @@ def test_doctor_checks_the_jira_site() -> None:
 
 
 def test_the_installer_probe_reads_the_account_and_projects() -> None:
-    from nineskeepersre.bootstrap import probe_jira  # noqa: PLC0415
-    from nineskeepersre.domain.errors import ConfigError  # noqa: PLC0415
+    from sentinelwarden.bootstrap import probe_jira  # noqa: PLC0415
+    from sentinelwarden.domain.errors import ConfigError  # noqa: PLC0415
 
     fake = FakeJiraHTTP(project="SUP")
     account = probe_jira(
@@ -147,7 +147,7 @@ def test_the_installer_probe_reads_the_account_and_projects() -> None:
 
 def _history_site() -> FakeJiraHTTP:
     """Three incidents: two inside the window, one resolved with a comment, one too old."""
-    from nineskeepersre.ports.tickets import RecordType  # noqa: PLC0415
+    from sentinelwarden.ports.tickets import RecordType  # noqa: PLC0415
 
     fake = FakeJiraHTTP(project="SUP")
     now = datetime(2026, 12, 3, tzinfo=UTC)
@@ -188,7 +188,7 @@ def test_jira_history_is_exported_as_onboarding_stores_any_ticket_history() -> N
 def test_onboarding_ingests_the_jira_history(tmp_path: Path) -> None:
     import yaml  # noqa: PLC0415
 
-    from nineskeepersre.bootstrap import IngestTransports, _past_incidents, ingest_system  # noqa: PLC0415
+    from sentinelwarden.bootstrap import IngestTransports, _past_incidents, ingest_system  # noqa: PLC0415
 
     manifest = tmp_path / "system.yaml"
     manifest.write_text(

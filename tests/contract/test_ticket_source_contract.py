@@ -19,9 +19,9 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.servicenow.errors import ServiceNowError
-from nineskeepersre.adapters.servicenow.mapping import record_to_alert
-from nineskeepersre.ports.tickets import RecordType
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.adapters.servicenow.mapping import record_to_alert
+from sentinelwarden.ports.tickets import RecordType
 from tests.builders import T0
 
 

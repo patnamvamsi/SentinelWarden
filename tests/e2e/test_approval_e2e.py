@@ -13,10 +13,10 @@ import html
 import re
 from typing import Any
 
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.domain.model.triage import Triaged
-from nineskeepersre.domain.proposal_state import ProposalStatus
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.domain.model.triage import Triaged
+from sentinelwarden.domain.proposal_state import ProposalStatus
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.integration.test_wp011_dod import (
     SYS_ID,
     _catalog,

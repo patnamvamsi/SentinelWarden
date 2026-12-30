@@ -1,5 +1,5 @@
 ---
-name: NinesKeeperSRE
+name: SentinelWarden
 description: Self-hosted support analyst admin UI where every decision is an exhibit, tagged, sealed and traceable.
 colors:
   ground: "#eef1f4"
@@ -133,7 +133,7 @@ components:
     padding: "8px 10px"
 ---
 
-# Design System: NinesKeeperSRE
+# Design System: SentinelWarden
 
 ## Overview
 

@@ -10,9 +10,9 @@ from typing import Any
 import httpx
 import pytest
 
-from nineskeepersre.adapters.tools.changes import RecentChangesTool
-from nineskeepersre.adapters.tools.kubernetes import PodStatusTool
-from nineskeepersre.adapters.tools.postgres import (
+from sentinelwarden.adapters.tools.changes import RecentChangesTool
+from sentinelwarden.adapters.tools.kubernetes import PodStatusTool
+from sentinelwarden.adapters.tools.postgres import (
     ACTIVITY_SQL,
     ALL_SQL,
     LOCKS_SQL,
@@ -30,9 +30,9 @@ from nineskeepersre.adapters.tools.postgres import (
     PgStorageTool,
     PsycopgReader,
 )
-from nineskeepersre.adapters.tools.prometheus import PrometheusQueryTool
-from nineskeepersre.domain.errors import ToolError
-from nineskeepersre.domain.tools import schema_errors
+from sentinelwarden.adapters.tools.prometheus import PrometheusQueryTool
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.tools import schema_errors
 
 NOW = datetime(2026, 1, 1, 12, 0, tzinfo=UTC)
 
@@ -337,10 +337,10 @@ def test_changes_recent_needs_a_source() -> None:
 def test_registry_registers_each_configured_pack_tool() -> None:
     from pathlib import Path  # noqa: PLC0415
 
-    from nineskeepersre.adapters.fakes.events import RecordingEventSink  # noqa: PLC0415
-    from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator  # noqa: PLC0415
-    from nineskeepersre.bootstrap import build_tool_registry  # noqa: PLC0415
-    from nineskeepersre.config.schema import Tools  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.events import RecordingEventSink  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator  # noqa: PLC0415
+    from sentinelwarden.bootstrap import build_tool_registry  # noqa: PLC0415
+    from sentinelwarden.config.schema import Tools  # noqa: PLC0415
     from tests.unit.test_triage_service import _shadow_config  # noqa: PLC0415
 
     tools = Tools.model_validate(
@@ -380,16 +380,16 @@ def test_registry_registers_each_configured_pack_tool() -> None:
 def test_postgres_dsn_resolved_from_its_env(tmp_path: Any) -> None:
     from pathlib import Path  # noqa: PLC0415
 
-    from nineskeepersre.config.loader import load_config  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_config  # noqa: PLC0415
 
     repo = Path(__file__).resolve().parents[2]
-    raw = (repo / "nineskeepersre.example.yaml").read_text(encoding="utf-8")
+    raw = (repo / "sentinelwarden.example.yaml").read_text(encoding="utf-8")
     raw += "tools:\n  postgres:\n    databases:\n      orders: {dsn_env: PG_ORDERS_RO}\n"
     raw += "  oracle:\n    databases:\n      paydb: {dsn_env: PAYDB_RO}\n"
     path = tmp_path / "c.yaml"
     path.write_text(raw, encoding="utf-8")
     env = {
-        "NINESKEEPERSRE_DB_URL": "sqlite://",
+        "SENTINELWARDEN_DB_URL": "sqlite://",
         "SN_CLIENT_ID": "x",
         "SN_CLIENT_SECRET": "x",
         "OIDC_CLIENT_ID": "x",

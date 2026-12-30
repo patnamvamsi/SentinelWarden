@@ -17,17 +17,17 @@ import httpx
 import pytest
 from pydantic import ValidationError
 
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.adapters.tools.capabilities import CAPABILITIES
-from nineskeepersre.adapters.tools.mcp import McpBoundTool, McpHttpClient
-from nineskeepersre.app.tools import ToolRegistry
-from nineskeepersre.bootstrap import KNOWN_TOOL_SCHEMAS, build_tool_registry
-from nineskeepersre.config.schema import McpServer, Tools
-from nineskeepersre.domain.errors import ConfigError, ToolError
-from nineskeepersre.domain.model.catalog import ServiceEntry
-from nineskeepersre.domain.tiers import Tier, TrustClass
-from nineskeepersre.domain.trace import TraceContext
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.tools.capabilities import CAPABILITIES
+from sentinelwarden.adapters.tools.mcp import McpBoundTool, McpHttpClient
+from sentinelwarden.app.tools import ToolRegistry
+from sentinelwarden.bootstrap import KNOWN_TOOL_SCHEMAS, build_tool_registry
+from sentinelwarden.config.schema import McpServer, Tools
+from sentinelwarden.domain.errors import ConfigError, ToolError
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.tiers import Tier, TrustClass
+from sentinelwarden.domain.trace import TraceContext
 from tests.unit.test_triage_service import _shadow_config
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -353,7 +353,7 @@ def test_unbound_capability_skips_hypothesis() -> None:
         _config({}), events=RecordingEventSink(), ids=SequentialIdGenerator(), clock=_Clock()
     )
     assert "metrics.query" not in registry.names
-    from nineskeepersre.bootstrap import build_rca_knowledge  # noqa: PLC0415
+    from sentinelwarden.bootstrap import build_rca_knowledge  # noqa: PLC0415
     from tests.unit.test_lab import _config as lab_config  # noqa: PLC0415
 
     knowledge = build_rca_knowledge(lab_config(), registry.names)
@@ -363,9 +363,9 @@ def test_unbound_capability_skips_hypothesis() -> None:
 
 
 def test_mcp_token_resolved_from_its_env(tmp_path: Path) -> None:
-    from nineskeepersre.config.loader import load_config, load_config_offline  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_config, load_config_offline  # noqa: PLC0415
 
-    raw = (_REPO / "nineskeepersre.example.yaml").read_text(encoding="utf-8")
+    raw = (_REPO / "sentinelwarden.example.yaml").read_text(encoding="utf-8")
     raw += (
         "tools:\n  mcp_servers:\n    grafana:\n      url: http://mcp:8000/mcp\n"
         "      token_env: MCP_GRAFANA_TOKEN\n      tools: [query_prometheus]\n"
@@ -373,7 +373,7 @@ def test_mcp_token_resolved_from_its_env(tmp_path: Path) -> None:
     path = tmp_path / "c.yaml"
     path.write_text(raw, encoding="utf-8")
     env = {
-        "NINESKEEPERSRE_DB_URL": "sqlite://",
+        "SENTINELWARDEN_DB_URL": "sqlite://",
         "SN_CLIENT_ID": "x",
         "SN_CLIENT_SECRET": "x",
         "OIDC_CLIENT_ID": "x",
@@ -395,8 +395,8 @@ def test_mcp_token_resolved_from_its_env(tmp_path: Path) -> None:
 def test_mcp_doctor_check_reports_each_server() -> None:
     from dataclasses import replace  # noqa: PLC0415
 
-    from nineskeepersre.app.doctor.checks.endpoints import McpCheck  # noqa: PLC0415
-    from nineskeepersre.bootstrap import _mcp_probes  # noqa: PLC0415
+    from sentinelwarden.app.doctor.checks.endpoints import McpCheck  # noqa: PLC0415
+    from sentinelwarden.bootstrap import _mcp_probes  # noqa: PLC0415
     from tests.unit.test_doctor import _ctx  # noqa: PLC0415
 
     config = _config(_BOUND_CONFIG)

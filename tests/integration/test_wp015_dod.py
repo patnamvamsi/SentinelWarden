@@ -1,6 +1,6 @@
 """WP-015 DoD: ``doctor`` against FakeServiceNow plus the example config is all green in < 10 s.
 
-``nineskeepersre.example.yaml`` is loaded through the real loader, with its
+``sentinelwarden.example.yaml`` is loaded through the real loader, with its
 ``*_env`` secrets from a test environment. Only two paths are swapped:
 the example catalog (``catalog/services.yaml`` is customer-owned and not in
 the repo) and a smoke calibration artifact (``evals/artifacts/`` is written
@@ -18,20 +18,20 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from nineskeepersre.app.doctor import Doctor, default_checks
-from nineskeepersre.bootstrap import build_doctor_context
-from nineskeepersre.config.loader import load_config
-from nineskeepersre.config.schema import AppConfig
-from nineskeepersre.domain.model.calibration import CalibrationTable
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.app.doctor import Doctor, default_checks
+from sentinelwarden.bootstrap import build_doctor_context
+from sentinelwarden.config.loader import load_config
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.domain.model.calibration import CalibrationTable
 from tests.unit.doctor_support import healthy_instance
 
 _REPO = Path(__file__).resolve().parents[2]
 _MODEL = "claude-sonnet-4-5-20250929"
 _ENV = {
-    "NINESKEEPERSRE_DB_URL": "sqlite://",
+    "SENTINELWARDEN_DB_URL": "sqlite://",
     "SN_CLIENT_ID": "sn-client",
     "SN_CLIENT_SECRET": "sn-secret-fake",
     "OIDC_CLIENT_ID": "oidc-client",
@@ -58,14 +58,14 @@ def example_config(tmp_path: Path) -> AppConfig:
         ).model_dump_json(),
         encoding="utf-8",
     )
-    text_ = (_REPO / "nineskeepersre.example.yaml").read_text(encoding="utf-8")
+    text_ = (_REPO / "sentinelwarden.example.yaml").read_text(encoding="utf-8")
     text_ = text_.replace(
         "catalog: catalog/services.yaml", "catalog: catalog/services.example.yaml"
     )
     text_ = text_.replace(
         "path: evals/artifacts/calibration.json", f"path: {calibration.as_posix()}"
     )
-    path = tmp_path / "nineskeepersre.yaml"
+    path = tmp_path / "sentinelwarden.yaml"
     path.write_text(text_, encoding="utf-8")
     return load_config(path, _ENV)
 

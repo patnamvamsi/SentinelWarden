@@ -24,30 +24,30 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 from sqlalchemy import text
 
-from nineskeepersre.adapters.cel import check as cel_check
-from nineskeepersre.adapters.cel.check import CelCheckCompiler
-from nineskeepersre.adapters.fakes.clock import FrozenClock
-from nineskeepersre.adapters.fakes.events import RecordingEventSink
-from nineskeepersre.adapters.fakes.ids import SequentialIdGenerator
-from nineskeepersre.adapters.fakes.oidc import FakeOIDC
-from nineskeepersre.adapters.files.runbook_loader import load_probes, load_runbooks
-from nineskeepersre.adapters.tools.airflow import SCHEMA as AIRFLOW_SCHEMA
-from nineskeepersre.adapters.tools.gha import SCHEMA as GHA_SCHEMA
-from nineskeepersre.adapters.tools.logs import SCHEMA as LOGS_SCHEMA
-from nineskeepersre.app.rca import Budget, Knowledge, RcaCase, RcaService
-from nineskeepersre.domain.errors import CheckUnevaluated, ConfigError, ToolError
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.model.catalog import ServiceEntry
-from nineskeepersre.domain.rca_reduce import (
+from sentinelwarden.adapters.cel import check as cel_check
+from sentinelwarden.adapters.cel.check import CelCheckCompiler
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.files.runbook_loader import load_probes, load_runbooks
+from sentinelwarden.adapters.tools.airflow import SCHEMA as AIRFLOW_SCHEMA
+from sentinelwarden.adapters.tools.gha import SCHEMA as GHA_SCHEMA
+from sentinelwarden.adapters.tools.logs import SCHEMA as LOGS_SCHEMA
+from sentinelwarden.app.rca import Budget, Knowledge, RcaCase, RcaService
+from sentinelwarden.domain.errors import CheckUnevaluated, ConfigError, ToolError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.rca_reduce import (
     Claim,
     StepResult,
     apply_verdict,
     order_by_prior,
     reduce,
 )
-from nineskeepersre.domain.slots import SlotName
-from nineskeepersre.domain.trace import TraceContext
-from nineskeepersre.ports.tools import ToolResult
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tools import ToolResult
 from tests.unit.api_support import ADA, catalog, login, make_client, seed_proposal
 
 ROOT = Path(__file__).resolve().parents[2]

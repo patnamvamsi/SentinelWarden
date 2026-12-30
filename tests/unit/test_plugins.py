@@ -10,23 +10,23 @@ import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from nineskeepersre.adapters.files.plugin_loader import load_registry, write_index
-from nineskeepersre.bootstrap import (
+from sentinelwarden.adapters.files.plugin_loader import load_registry, write_index
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     PLUGINS_DIR,
     load_plugins,
     snapshot_from_sources,
 )
-from nineskeepersre.domain.errors import ConfigError
-from nineskeepersre.domain.model.plugin import PluginManifest
-from nineskeepersre.domain.plugins import (
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.model.plugin import PluginManifest
+from sentinelwarden.domain.plugins import (
     DocPage,
     IncidentText,
     SourceSnapshot,
     detect,
     detected_ids,
 )
-from nineskeepersre.entrypoints.cli.main import app
+from sentinelwarden.entrypoints.cli.main import app
 
 pytestmark = pytest.mark.unit
 
@@ -111,7 +111,7 @@ def test_every_shipped_plugin_loads_pinned_and_the_index_is_current(tmp_path: Pa
     shutil.copytree(PLUGINS_DIR, copy)
     write_index(copy)
     assert (copy / "index.yaml").read_text() == (PLUGINS_DIR / "index.yaml").read_text(), (
-        "plugins/index.yaml is stale: review the change, then `nineskeepersre plugin index`"
+        "plugins/index.yaml is stale: review the change, then `sentinelwarden plugin index`"
     )
 
 

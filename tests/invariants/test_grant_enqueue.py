@@ -13,12 +13,12 @@ from typing import Any
 
 import pytest
 
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.outbox import OutboxWriter
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.proposal import Proposal
-from nineskeepersre.domain.proposal_state import ProposalStatus
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.outbox import OutboxWriter
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.proposal import Proposal
+from sentinelwarden.domain.proposal_state import ProposalStatus
 from tests.invariants.test_inv01_gate import (
     CASE_ID,
     _catalog,

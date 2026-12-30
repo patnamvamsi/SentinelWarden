@@ -37,37 +37,37 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from nineskeepersre.adapters.db.repos.cases import CaseRepo
-from nineskeepersre.adapters.db.repos.events import SqlEventSink
-from nineskeepersre.adapters.db.repos.outbox import OutboxRepo
-from nineskeepersre.adapters.db.uow import SqlUnitOfWork
-from nineskeepersre.adapters.llm.client import LLMClient, SlotSpec
-from nineskeepersre.adapters.llm.detectors import built_in_detectors
-from nineskeepersre.adapters.llm.prompts import PromptRegistry
-from nineskeepersre.adapters.llm.redact import Redactor
-from nineskeepersre.app.classify import Classifier
-from nineskeepersre.app.gate import GateService
-from nineskeepersre.app.handlers import HANDLERS
-from nineskeepersre.app.outbox import OutboxExecutor, OutboxWriter
-from nineskeepersre.app.replay import ReplayService
-from nineskeepersre.app.triage import TriageService
-from nineskeepersre.domain.events import EventKind
-from nineskeepersre.domain.kinds import ActionKind
-from nineskeepersre.domain.model.alert import AlertEvent
-from nineskeepersre.domain.model.calibration import (
+from sentinelwarden.adapters.db.repos.cases import CaseRepo
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.llm.client import LLMClient, SlotSpec
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.prompts import PromptRegistry
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.app.classify import Classifier
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.handlers import HANDLERS
+from sentinelwarden.app.outbox import OutboxExecutor, OutboxWriter
+from sentinelwarden.app.replay import ReplayService
+from sentinelwarden.app.triage import TriageService
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from nineskeepersre.domain.model.catalog import Catalog, ServiceEntry
-from nineskeepersre.domain.model.triage import Triaged
-from nineskeepersre.domain.preclass import RuleSet
-from nineskeepersre.domain.proposal_state import ProposalStatus
-from nineskeepersre.domain.routing import Route, RoutingRule, RoutingTable
-from nineskeepersre.domain.severity import Severity
-from nineskeepersre.domain.slots import SlotName
-from nineskeepersre.ports.llm import LLMProvider
-from nineskeepersre.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.triage import Triaged
+from sentinelwarden.domain.preclass import RuleSet
+from sentinelwarden.domain.proposal_state import ProposalStatus
+from sentinelwarden.domain.routing import Route, RoutingRule, RoutingTable
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.ports.llm import LLMProvider
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.builders import an_alert
 
 pytestmark = pytest.mark.integration

@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from nineskeepersre.adapters.fakes.llm import FakeLLMProvider
-from nineskeepersre.adapters.files.eval_loader import load_yaml_records
-from nineskeepersre.adapters.files.taxonomy_loader import load_hypotheses
-from nineskeepersre.adapters.servicenow.history_export import past_incidents
-from nineskeepersre.app.incident_map import IncidentsAnswer, ReadingAnswer, map_incidents
-from nineskeepersre.bootstrap import (
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.files.eval_loader import load_yaml_records
+from sentinelwarden.adapters.files.taxonomy_loader import load_hypotheses
+from sentinelwarden.adapters.servicenow.history_export import past_incidents
+from sentinelwarden.app.incident_map import IncidentsAnswer, ReadingAnswer, map_incidents
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     build_incident_map,
     detect_plugins,
@@ -22,8 +22,8 @@ from nineskeepersre.bootstrap import (
     load_plugins,
     onboard_incidents,
 )
-from nineskeepersre.config.loader import load_config_offline
-from nineskeepersre.domain.incident_map import (
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.domain.incident_map import (
     BUILT_IN_CAUSES,
     PastIncident,
     Reading,

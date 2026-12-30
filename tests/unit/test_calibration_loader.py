@@ -11,9 +11,9 @@ from pathlib import Path
 
 import pytest
 
-from nineskeepersre.adapters.files.calibration_loader import load_calibration
-from nineskeepersre.domain.errors import CalibrationMissing, ConfigError
-from nineskeepersre.domain.model.calibration import CalibrationTable
+from sentinelwarden.adapters.files.calibration_loader import load_calibration
+from sentinelwarden.domain.errors import CalibrationMissing, ConfigError
+from sentinelwarden.domain.model.calibration import CalibrationTable
 
 _MODEL = "claude-sonnet-4-5-20250929"
 
