@@ -13,8 +13,8 @@ You need **Docker**, plus either a model API key or a model running locally. Eve
 | Disk | about 3 GB for the images | | |
 
 ```bash
-git clone https://github.com/patnamvamsi/SupportAgent.git
-cd SupportAgent
+git clone https://github.com/patnamvamsi/SentinelWarden.git
+cd SentinelWarden
 ./install.sh
 ```
 

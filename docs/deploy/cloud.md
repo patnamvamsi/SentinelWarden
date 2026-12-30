@@ -9,7 +9,7 @@
 ```bash
 cosign verify ghcr.io/patnamvamsi/sentinelwarden:<version> \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
-  --certificate-identity https://github.com/patnamvamsi/SupportAgent/.github/workflows/release.yml@refs/tags/v<version>
+  --certificate-identity https://github.com/patnamvamsi/SentinelWarden/.github/workflows/release.yml@refs/tags/v<version>
 ```
 
 The image runs as uid 10001 and listens on port 8000. It carries everything the product ships: taxonomy, packs, plugins, prompts, runbooks, eval cases and the calibration artifact. You supply your config, your catalog and your secrets.

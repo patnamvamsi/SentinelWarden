@@ -13,7 +13,7 @@ Everything else is the instance's job, and it runs in the instance: reading the 
 On a machine with Docker:
 
 ```
-git clone https://github.com/patnamvamsi/SupportAgent && cd SupportAgent
+git clone https://github.com/patnamvamsi/SentinelWarden && cd SentinelWarden
 ./install.sh
 ```
 
