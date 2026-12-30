@@ -38,6 +38,7 @@ The spec in [../spec/ARCHITECTURE.md](../spec/ARCHITECTURE.md) is frozen for the
 | [0032](0032-jira-service-management-connector.md) | Jira Service Management as the second ticket connector | accepted |
 | [0033](0033-internal-comms-cadence.md) | Internal comms cadence through the T1 grant path (BL-033) | accepted |
 | [0034](0034-propose-on-evidence-act-on-proof.md) | Propose a reviewed SOP's steps on a tool-supported cause; act unattended only on proof; no-answer incidents not measured | accepted |
+| [0035](0035-post-incident-reviews.md) | Post-incident reviews, drafted from the case record | proposed |
 
 ## Naming
 
