@@ -6,7 +6,7 @@ components, the moment it is asked about, the log stores that are down, the
 personal data seeded into its lines, and the truth (the verdict, the stage, the
 late stages).
 
-`supportagent eval trace` traces every scenario with the real tracer and
+`sentinelwarden eval trace` traces every scenario with the real tracer and
 explainer and gates on:
 
 | Gate | Rule |
@@ -24,4 +24,4 @@ labelled its questions.
 - `system-c/`: System C's shipment flow (four services, 25 scenarios).
   Regenerate the scenarios with `python evals/trace/generate_scenarios.py`.
 - `recordings/`: the model's answers, replayed in CI. Re-record with
-  `supportagent eval trace --config evals/lab/lab.yaml --live`.
+  `sentinelwarden eval trace --config evals/lab/lab.yaml --live`.

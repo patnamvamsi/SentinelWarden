@@ -1,4 +1,4 @@
-# SupportAgent — Critical Review
+# SentinelWarden — Critical Review
 
 **Scope reviewed:** `ROADMAP.md`, `CAPABILITIES.md`, `ARCHITECTURE.md` (the repository has no code yet; this is a design review).
 **Reviewer stance:** deliberately adversarial. The design has real strengths, and they are listed briefly first so the rest can be read as "what will break" without losing sight of what is worth keeping.
@@ -45,7 +45,7 @@ These show the three documents have already drifted from each other. Each one wi
 | 2.6 | ROADMAP Phase 6 (v0.1, week 10): *"multi-tenant config; Helm chart"* | CAPABILITIES §5 v0.3: *"multi-tenant"*; ARCH §12: *"K8s (single container; Helm later)"* | Multi-tenancy is a data-model decision (every table needs `tenant_id`). It can't be "config in week 10" and "a feature in week 22". |
 | 2.7 | ROADMAP §5 risks: *"evals run against pinned fixtures in CI (real LLM only in nightly runs)"* | ROADMAP Phase 3 and demo step 6: *"land a bad prompt change → CI fails with per-case diff"* | **A prompt change does not change fixture output.** With fixture-mode CI the headline demo can't happen. See §4.1. |
 | 2.8 | ROADMAP diagram: inbound adapters for ServiceNow, Zendesk, Slack, PagerDuty | Phases: Zendesk lands in v1.0; Slack and PagerDuty are never scheduled | The diagram sells adapters the plan never builds. |
-| 2.9 | ROADMAP §2.2: approval surfaces are web, then ticket-comment command, then Slack | CAPABILITIES §6.4: SSO is an *open item* | The ticket-comment approval command (`/supportagent approve <id>`) ships in v0.1 without an identity model (see §5.4). |
+| 2.9 | ROADMAP §2.2: approval surfaces are web, then ticket-comment command, then Slack | CAPABILITIES §6.4: SSO is an *open item* | The ticket-comment approval command (`/sentinelwarden approve <id>`) ships in v0.1 without an identity model (see §5.4). |
 
 **Recommendation:** make ARCHITECTURE.md the single source of truth for schemas, event kinds and guarantees. The other two docs should *link* to it instead of restating it. Right now the five pillars appear three times and the Google 68% statistic appears four times, which is how this drift happened.
 
@@ -135,7 +135,7 @@ Missing eval dimensions: citation faithfulness (§3.3), **comms quality** as jud
 ### 5.1 The agent must not be in the paging path
 The `db-pool` route proposes `escalate`, and `escalate` is gated. If no approver is looking (3 a.m., which is exactly when P1s happen), **the P1 never escalates**, and the proposal expires after 24h (*"silence is never consent"*). That would make incident response worse, not better.
 
-**Improve:** state a product rule that SupportAgent is never the only paging path. Existing PagerDuty/Opsgenie routing stays authoritative, and the agent *enriches* pages, never gates them. If escalation stays an action, make it a T1 policy action for P1/P2 with an approval TTL of minutes, not 24h, and a fallback to the human queue.
+**Improve:** state a product rule that SentinelWarden is never the only paging path. Existing PagerDuty/Opsgenie routing stays authoritative, and the agent *enriches* pages, never gates them. If escalation stays an action, make it a T1 policy action for P1/P2 with an approval TTL of minutes, not 24h, and a fallback to the human queue.
 
 ### 5.2 Approval fatigue is built into the design
 Every customer update is T2, can never be allowlisted, and has `min_interval: 4h`. For one P1 lasting 12 hours, that's 3+ gated emails, plus comments, escalations and re-runs. Multiply by concurrent cases. The listed mitigation ("weekly approval audit report") doesn't reduce the load.
@@ -151,7 +151,7 @@ In a real outage you get *hundreds of distinct* alerts, not duplicates. With cor
 **Improve:** move basic time-and-resource grouping (no LLM) into v0.1. Add a per-tenant **LLM spend circuit breaker** and a storm mode: above X alerts per minute, stop per-alert triage, open one parent case, and summarize.
 
 ### 5.4 The ticket-comment approval command is a privilege-escalation hole
-`/supportagent approve <id>` in a ServiceNow comment: *who* posted it? In many ServiceNow setups, end users and customers can comment on their own incidents through the portal. Unless the adapter verifies that the commenter is a mapped, authorized approver *and* that the comment came from the internal work-notes channel, a customer can approve actions on their own ticket.
+`/sentinelwarden approve <id>` in a ServiceNow comment: *who* posted it? In many ServiceNow setups, end users and customers can comment on their own incidents through the portal. Unless the adapter verifies that the commenter is a mapped, authorized approver *and* that the comment came from the internal work-notes channel, a customer can approve actions on their own ticket.
 
 **Improve:** require identity mapping (ServiceNow `sys_user` → OIDC identity → approver role), accept approvals only from work notes, and require approval of the exact `payload_hash` (`approve <id> <hash-prefix>`).
 
@@ -182,7 +182,7 @@ Inbound covers *new* incidents only. Nothing says what happens when a human comm
 | **Inbound webhook authentication** | Not mentioned. Anyone who can reach `/webhook` can inject alerts, and therefore cases, LLM spend and proposals. | HMAC signatures per adapter, mTLS option, replay protection (timestamp + nonce). |
 | **Data retention vs append-only store** | The `events` and `alerts.payload` tables keep raw prompts and PII forever. GDPR erasure and customer contracts usually require deletion. | A retention policy per table, payload encryption with per-tenant keys (crypto-shredding), and a redacted-at-rest prompt store. |
 | **Secrets management** | "env secrets" only: no rotation, no vault, and the MCP `command:` config spawns local processes. | Support Vault/AWS SM/K8s secrets. Treat `command:` MCP entries as privileged config that needs signed or approved config changes. |
-| **Who changes `supportagent.yaml`?** | Routing, tiers and allowlists live in config, so whoever can edit the file controls the cage. "Reviewed like code" assumes a Git workflow the customer may not have. | Config versioning in the DB, a signed config bundle, and a config-change audit event. Load-time validation that a tool's class and tier agree (a `read` class at tier `T2`, or `state-changing` at `T0`, should fail). |
+| **Who changes `sentinelwarden.yaml`?** | Routing, tiers and allowlists live in config, so whoever can edit the file controls the cage. "Reviewed like code" assumes a Git workflow the customer may not have. | Config versioning in the DB, a signed config bundle, and a config-change audit event. Load-time validation that a tool's class and tier agree (a `read` class at tier `T2`, or `state-changing` at `T0`, should fail). |
 | **Cross-tenant leakage** | Case memory, graph and FTS indexes have no `tenant_id`. Under multi-tenancy, "we've seen this before" could cite another customer's case. | `tenant_id` on every table and index from day one, even if v0.1 runs single-tenant. |
 | **Exfiltration via comms** | RCA reads internal logs, and comms drafts are generated from the RCA, so internal hostnames, stack traces and data can leak into customer emails. The `speculation` filter doesn't cover this. | An outbound DLP pass on customer-audience comms. Customer templates allow-list fields; they don't block-list them. |
 | **cron "re-invoke via runner"** | cron has no API. "Re-invoke" needs an agent with shell execution on production hosts, which is a remote-code-execution capability that the doc covers in one line. | Scope it out of v0.2, or require the customer to expose a constrained runner (one fixed command per job ID) behind its own auth. |

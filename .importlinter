@@ -1,6 +1,6 @@
 [importlinter]
 root_packages =
-    supportagent
+    sentinelwarden
 include_external_packages = True
 
 # Six contracts from 01-architecture-and-contracts §2 (frozen), plus
@@ -20,7 +20,7 @@ name = domain-pure
 type = forbidden
 # 01 §2: domain imports only stdlib, pydantic, typing_extensions and itself.
 source_modules =
-    supportagent.domain
+    sentinelwarden.domain
 forbidden_modules =
     fastapi
     uvicorn
@@ -54,14 +54,14 @@ type = forbidden
 allow_indirect_imports = True
 # 01 §2: ports imports only domain and typing — not even pydantic.
 source_modules =
-    supportagent.ports
+    sentinelwarden.ports
 forbidden_modules =
-    supportagent.adapters
-    supportagent.app
-    supportagent.config
-    supportagent.evals
-    supportagent.entrypoints
-    supportagent.bootstrap
+    sentinelwarden.adapters
+    sentinelwarden.app
+    sentinelwarden.config
+    sentinelwarden.evals
+    sentinelwarden.entrypoints
+    sentinelwarden.bootstrap
     fastapi
     uvicorn
     jinja2
@@ -91,35 +91,35 @@ forbidden_modules =
 name = app-no-adapters
 type = forbidden
 source_modules =
-    supportagent.app
+    sentinelwarden.app
 forbidden_modules =
-    supportagent.adapters
-    supportagent.entrypoints
-    supportagent.bootstrap
+    sentinelwarden.adapters
+    sentinelwarden.entrypoints
+    sentinelwarden.bootstrap
 
 [importlinter:contract:adapters-independent]
 name = adapters-independent
 type = independence
 modules =
-    supportagent.adapters.db
-    supportagent.adapters.crypto
-    supportagent.adapters.system
-    supportagent.adapters.files
-    supportagent.adapters.knowledge
-    supportagent.adapters.llm
-    supportagent.adapters.servicenow
-    supportagent.adapters.identity
-    supportagent.adapters.resilience
-    supportagent.adapters.tools
-    supportagent.adapters.cel
-    supportagent.adapters.paging
-    supportagent.adapters.webhook
-    supportagent.adapters.fakes
-    supportagent.adapters.install
-    supportagent.adapters.gitsource
-    supportagent.adapters.pii
-    supportagent.adapters.kms
-    supportagent.adapters.jira
+    sentinelwarden.adapters.db
+    sentinelwarden.adapters.crypto
+    sentinelwarden.adapters.system
+    sentinelwarden.adapters.files
+    sentinelwarden.adapters.knowledge
+    sentinelwarden.adapters.llm
+    sentinelwarden.adapters.servicenow
+    sentinelwarden.adapters.identity
+    sentinelwarden.adapters.resilience
+    sentinelwarden.adapters.tools
+    sentinelwarden.adapters.cel
+    sentinelwarden.adapters.paging
+    sentinelwarden.adapters.webhook
+    sentinelwarden.adapters.fakes
+    sentinelwarden.adapters.install
+    sentinelwarden.adapters.gitsource
+    sentinelwarden.adapters.pii
+    sentinelwarden.adapters.kms
+    sentinelwarden.adapters.jira
 
 [importlinter:contract:adapters-no-app]
 name = adapters-no-app
@@ -127,23 +127,23 @@ type = forbidden
 # 01 §2 diagram: adapters point only at ports — never back at app,
 # entrypoints or bootstrap (shared code goes to domain or ports).
 source_modules =
-    supportagent.adapters
+    sentinelwarden.adapters
 forbidden_modules =
-    supportagent.app
-    supportagent.entrypoints
-    supportagent.bootstrap
+    sentinelwarden.app
+    sentinelwarden.entrypoints
+    sentinelwarden.bootstrap
 
 [importlinter:contract:only-bootstrap-wires]
 name = only-bootstrap-wires
 type = forbidden
 source_modules =
-    supportagent.domain
-    supportagent.ports
-    supportagent.app
-    supportagent.config
-    supportagent.evals
+    sentinelwarden.domain
+    sentinelwarden.ports
+    sentinelwarden.app
+    sentinelwarden.config
+    sentinelwarden.evals
 forbidden_modules =
-    supportagent.adapters
+    sentinelwarden.adapters
 
 [importlinter:contract:entrypoints-thin]
 name = entrypoints-thin
@@ -153,7 +153,7 @@ type = forbidden
 # intended shape. The rule is that entrypoints never run SQL/HTTP themselves.
 allow_indirect_imports = True
 source_modules =
-    supportagent.entrypoints
+    sentinelwarden.entrypoints
 forbidden_modules =
     sqlalchemy
     httpx
@@ -169,15 +169,15 @@ type = forbidden
 # Other adapters are already covered by adapters-independent.
 allow_indirect_imports = true
 source_modules =
-    supportagent.domain
-    supportagent.ports
-    supportagent.app
-    supportagent.config
-    supportagent.evals
-    supportagent.entrypoints
-    supportagent.bootstrap
+    sentinelwarden.domain
+    sentinelwarden.ports
+    sentinelwarden.app
+    sentinelwarden.config
+    sentinelwarden.evals
+    sentinelwarden.entrypoints
+    sentinelwarden.bootstrap
 forbidden_modules =
-    supportagent.adapters.llm.providers
+    sentinelwarden.adapters.llm.providers
 
 [importlinter:contract:core-no-servicenow]
 name = core-no-servicenow
@@ -189,15 +189,15 @@ type = forbidden
 # import there either). Indirect paths through bootstrap are the wiring.
 allow_indirect_imports = True
 source_modules =
-    supportagent.domain
-    supportagent.ports
-    supportagent.app
-    supportagent.config
-    supportagent.evals
-    supportagent.entrypoints
+    sentinelwarden.domain
+    sentinelwarden.ports
+    sentinelwarden.app
+    sentinelwarden.config
+    sentinelwarden.evals
+    sentinelwarden.entrypoints
 forbidden_modules =
-    supportagent.adapters.servicenow
-    supportagent.adapters.fakes.servicenow
+    sentinelwarden.adapters.servicenow
+    sentinelwarden.adapters.fakes.servicenow
 
 [importlinter:contract:git-history-private]
 name = git-history-private
@@ -207,14 +207,14 @@ type = forbidden
 # dulwich is the intended path.
 allow_indirect_imports = True
 source_modules =
-    supportagent.app
-    supportagent.config
-    supportagent.evals
-    supportagent.entrypoints
-    supportagent.bootstrap
-    supportagent.adapters.files
-    supportagent.adapters.db
-    supportagent.adapters.tools
+    sentinelwarden.app
+    sentinelwarden.config
+    sentinelwarden.evals
+    sentinelwarden.entrypoints
+    sentinelwarden.bootstrap
+    sentinelwarden.adapters.files
+    sentinelwarden.adapters.db
+    sentinelwarden.adapters.tools
 forbidden_modules =
     dulwich
 
@@ -224,16 +224,16 @@ type = forbidden
 # ADR-0030: a cloud KMS SDK is imported in adapters/kms only; bootstrap wires it.
 allow_indirect_imports = True
 source_modules =
-    supportagent.app
-    supportagent.config
-    supportagent.evals
-    supportagent.entrypoints
-    supportagent.bootstrap
-    supportagent.adapters.files
-    supportagent.adapters.db
-    supportagent.adapters.tools
-    supportagent.adapters.crypto
-    supportagent.adapters.llm
+    sentinelwarden.app
+    sentinelwarden.config
+    sentinelwarden.evals
+    sentinelwarden.entrypoints
+    sentinelwarden.bootstrap
+    sentinelwarden.adapters.files
+    sentinelwarden.adapters.db
+    sentinelwarden.adapters.tools
+    sentinelwarden.adapters.crypto
+    sentinelwarden.adapters.llm
 forbidden_modules =
     boto3
     botocore

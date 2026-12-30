@@ -12,21 +12,21 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from supportagent.app.classify import Classifier
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.calibration import (
+from sentinelwarden.app.classify import Classifier
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from supportagent.domain.model.case import Case
-from supportagent.domain.model.triage import TriageResult
-from supportagent.domain.preclass import PreclassRule, RuleSet
-from supportagent.domain.routing import Route, RoutingRule, RoutingTable
-from supportagent.domain.severity import Severity, SeverityOrigin
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from sentinelwarden.domain.model.case import Case
+from sentinelwarden.domain.model.triage import TriageResult
+from sentinelwarden.domain.preclass import PreclassRule, RuleSet
+from sentinelwarden.domain.routing import Route, RoutingRule, RoutingTable
+from sentinelwarden.domain.severity import Severity, SeverityOrigin
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
 from tests.builders import an_alert
 
 _MODEL = "claude-sonnet-4-5-20250929"

@@ -9,7 +9,7 @@ Frozen test IDs (10-wp WP-004, L83):
 - ``test_replay_unknown_trace_exit_code_4``
 - ``test_trace_child_span_parent_link``
 
-plus the WP-004 DoD anchor: ``supportagent replay`` works on a seeded trace
+plus the WP-004 DoD anchor: ``sentinelwarden replay`` works on a seeded trace
 (02 §4), at the CLI level (table and ``--json``).
 """
 
@@ -23,19 +23,19 @@ import pytest
 import sqlalchemy as sa
 from typer.testing import CliRunner
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.engine import make_engine
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.system.clock import SystemClock
-from supportagent.app.replay import ReplayService, summarize
-from supportagent.bootstrap import run_migrations
-from supportagent.domain.errors import DomainValidationError, NotFound
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.event import Event
-from supportagent.domain.trace import TraceContext
-from supportagent.entrypoints.cli.main import app
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.engine import make_engine
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.system.clock import SystemClock
+from sentinelwarden.app.replay import ReplayService, summarize
+from sentinelwarden.bootstrap import run_migrations
+from sentinelwarden.domain.errors import DomainValidationError, NotFound
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.event import Event
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.entrypoints.cli.main import app
 from tests.builders import SECRET_ENV, T0, a_config_file
 from tests.yaml_io import write_yaml_file
 
@@ -125,14 +125,14 @@ def test_replay_orders_by_time_and_span(db: Any, uow: Any, aead: Any) -> None:
 
 
 def test_replay_unknown_trace_exit_code_4(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    """02 §4: ``supportagent replay <unknown>`` exits 4 (not found)."""
+    """02 §4: ``sentinelwarden replay <unknown>`` exits 4 (not found)."""
     db_file = tmp_path / "cli.db"
     url = f"sqlite:///{db_file}"
     run_migrations(url)  # empty, migrated log — nothing to replay
-    config_path = write_yaml_file(tmp_path, "supportagent.yaml", a_config_file())
+    config_path = write_yaml_file(tmp_path, "sentinelwarden.yaml", a_config_file())
 
     env = dict(SECRET_ENV)
-    env["SUPPORTAGENT_DB_URL"] = url
+    env["SENTINELWARDEN_DB_URL"] = url
     env["SA_MASTER_KEY_ENV"] = _MASTER_KEY_HEX
     for name, value in env.items():
         monkeypatch.setenv(name, value)
@@ -143,7 +143,7 @@ def test_replay_unknown_trace_exit_code_4(tmp_path: Any, monkeypatch: pytest.Mon
 
 
 def test_replay_cli_seeded_trace(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:
-    """WP-004 DoD: ``supportagent replay`` works on a seeded trace (02 §4)."""
+    """WP-004 DoD: ``sentinelwarden replay`` works on a seeded trace (02 §4)."""
     db_file = tmp_path / "cli.db"
     url = f"sqlite:///{db_file}"
     run_migrations(url)
@@ -158,9 +158,9 @@ def test_replay_cli_seeded_trace(tmp_path: Any, monkeypatch: pytest.MonkeyPatch)
         uow.commit()
     engine.dispose()
 
-    config_path = write_yaml_file(tmp_path, "supportagent.yaml", a_config_file())
+    config_path = write_yaml_file(tmp_path, "sentinelwarden.yaml", a_config_file())
     env = dict(SECRET_ENV)
-    env["SUPPORTAGENT_DB_URL"] = url
+    env["SENTINELWARDEN_DB_URL"] = url
     env["SA_MASTER_KEY_ENV"] = _MASTER_KEY_HEX
     for name, value in env.items():
         monkeypatch.setenv(name, value)

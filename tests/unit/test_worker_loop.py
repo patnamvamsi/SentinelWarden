@@ -1,11 +1,11 @@
-"""The worker loop (02 §4 ``supportagent worker``, 02 §7)."""
+"""The worker loop (02 §4 ``sentinelwarden worker``, 02 §7)."""
 
 from __future__ import annotations
 
 import pytest
 
-from supportagent.entrypoints.worker.jobs import JobResult
-from supportagent.entrypoints.worker.loop import ScheduledJob, Worker
+from sentinelwarden.entrypoints.worker.jobs import JobResult
+from sentinelwarden.entrypoints.worker.loop import ScheduledJob, Worker
 
 
 class _Clock:

@@ -29,24 +29,24 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.handlers import HANDLERS, marker
-from supportagent.app.outbox import (
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.handlers import HANDLERS, marker
+from sentinelwarden.app.outbox import (
     DEFAULT_LEASE_S,
     MAX_ATTEMPTS,
     Authorization,
     OutboxExecutor,
     backoff_s,
 )
-from supportagent.domain.errors import ExternalServiceError
-from supportagent.domain.events import EventKind
-from supportagent.domain.hashing import payload_hash
-from supportagent.domain.idempotency import approval_key
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.domain.errors import ExternalServiceError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.hashing import payload_hash
+from sentinelwarden.domain.idempotency import approval_key
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 
 TENANT = "acme"
 CASE_ID = "case_inv04"

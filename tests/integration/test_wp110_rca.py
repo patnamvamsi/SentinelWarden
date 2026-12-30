@@ -12,19 +12,19 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.app.rca import BufferedEvents, RcaJob, RcaService
-from supportagent.bootstrap import build_worker
-from supportagent.config.schema import AppConfig
-from supportagent.domain.model.catalog import Catalog
-from supportagent.domain.model.runbook import RcaBudget
-from supportagent.domain.slots import SlotName
-from supportagent.entrypoints.worker.jobs import RCA_RUN_LEASE
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.app.rca import BufferedEvents, RcaJob, RcaService
+from sentinelwarden.bootstrap import build_worker
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.domain.model.catalog import Catalog
+from sentinelwarden.domain.model.runbook import RcaBudget
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.entrypoints.worker.jobs import RCA_RUN_LEASE
 from tests.integration.test_shadow_worker import _config
 from tests.unit.test_rca import (
     FAILED_RUN,

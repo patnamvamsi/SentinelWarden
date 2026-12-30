@@ -124,12 +124,12 @@ A support analyst who spots a gap shouldn't need to learn the framework or act a
    | "We always check Z the same way" | a known procedure | a runbook (later: distilled from the team's docs) |
    | "It should *do* W" (restart, re-run, update) | missing action | **not an extension:** a core change for engineering (a new action kind, tier and gate path) |
 
-2. **Scaffold** with deterministic generators (`supportagent pack new`, `tool new`, `scenario new`). The harness fills the templates; it doesn't invent structure.
+2. **Scaffold** with deterministic generators (`sentinelwarden pack new`, `tool new`, `scenario new`). The harness fills the templates; it doesn't invent structure.
 3. **Turn the analyst's incidents into lab scenarios** with ground truth. The extension must solve them, and must not regress the pack's existing scenarios.
 4. **Validate and evaluate:** load-time validation (`pack validate`), then the lab for the pack (`eval lab --pack <id>`), with a per-case diff.
 5. **Open a pull request** carrying the eval report. Adopting it is a **T3 change** (CAP §2): eval-gated, human-reviewed, versioned, with one-command rollback.
 
-The harness learns the conventions from a **project skill** in the repo (`.claude/skills/extend-supportagent/`), which encodes the pack, tool and scenario contracts, the trust rules and the gap-to-extension table. The CLI generators and validators make the result correct by construction rather than by the harness's memory.
+The harness learns the conventions from a **project skill** in the repo (`.claude/skills/extend-sentinelwarden/`), which encodes the pack, tool and scenario contracts, the trust rules and the gap-to-extension table. The CLI generators and validators make the result correct by construction rather than by the harness's memory.
 
 **Guardrails:** an extension adds knowledge or read-only evidence only. Anything that needs a new write action, a new authorization path or a redaction exception is refused and routed to engineering as a core change.
 

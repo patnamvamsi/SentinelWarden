@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from supportagent.domain.flow_candidates import Ticket, candidates, data_order, draft_flow
-from supportagent.domain.graph import Edge, Node, SystemGraph
-from supportagent.domain.model.flow import Flow
+from sentinelwarden.domain.flow_candidates import Ticket, candidates, data_order, draft_flow
+from sentinelwarden.domain.graph import Edge, Node, SystemGraph
+from sentinelwarden.domain.model.flow import Flow
 
 pytestmark = pytest.mark.unit
 

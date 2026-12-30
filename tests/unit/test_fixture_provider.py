@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from supportagent.adapters.llm.providers import make_llm_provider
-from supportagent.adapters.llm.providers.fixture import FixtureAnswer, FixtureLLMProvider
-from supportagent.domain.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
-from supportagent.ports.llm import ProviderRequest
+from sentinelwarden.adapters.llm.providers import make_llm_provider
+from sentinelwarden.adapters.llm.providers.fixture import FixtureAnswer, FixtureLLMProvider
+from sentinelwarden.domain.errors import LLMRateLimited, LLMTimeout, LLMUnavailable
+from sentinelwarden.ports.llm import ProviderRequest
 
 
 def _request(user: str) -> ProviderRequest:

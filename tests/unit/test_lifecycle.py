@@ -16,21 +16,21 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.servicenow.semantics import ServiceNowSemantics
-from supportagent.app.gate import GateService
-from supportagent.app.lifecycle import LifecycleService
-from supportagent.app.setup import SetupService
-from supportagent.bootstrap import require_automation_decided
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.lifecycle import CaseEvent, CaseStatus
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.proposal import Skipped
-from supportagent.domain.model.ticket import ChangeRecord
-from supportagent.domain.takeover import is_human_actor, lifecycle_signals
-from supportagent.domain.trace import TraceContext
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.servicenow.semantics import ServiceNowSemantics
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.lifecycle import LifecycleService
+from sentinelwarden.app.setup import SetupService
+from sentinelwarden.bootstrap import require_automation_decided
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.lifecycle import CaseEvent, CaseStatus
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.proposal import Skipped
+from sentinelwarden.domain.model.ticket import ChangeRecord
+from sentinelwarden.domain.takeover import is_human_actor, lifecycle_signals
+from sentinelwarden.domain.trace import TraceContext
 from tests.unit.api_support import (
     ADA,
     BOB,
@@ -47,7 +47,7 @@ from tests.unit.api_support import (
 from tests.unit.test_triage_service import _shadow_config
 
 _T0 = datetime(2026, 10, 20, 9, 0, tzinfo=UTC)
-_SVC = "svc_supportagent"
+_SVC = "svc_sentinelwarden"
 
 
 def _audit(user: str, field: str, new: str, minute: int = 0, checkpoint: int = 2) -> ChangeRecord:

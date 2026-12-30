@@ -27,49 +27,49 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.repos.cases import CaseRepo
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNow
-from supportagent.adapters.llm.client import LLMClient, SlotSpec
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.faults import FaultInjectingLLMProvider
-from supportagent.adapters.llm.prompts import PromptRegistry
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.adapters.servicenow.errors import ServiceNowError
-from supportagent.app.classify import Classifier
-from supportagent.app.gate import GateService
-from supportagent.app.handlers import HANDLERS
-from supportagent.app.outbox import Authorization, OutboxExecutor
-from supportagent.app.replay import ReplayService
-from supportagent.app.triage import TriageService
-from supportagent.bootstrap import build_container
-from supportagent.config.schema import AppConfig
-from supportagent.domain.events import EventKind
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.calibration import (
+from sentinelwarden.adapters.db.repos.cases import CaseRepo
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.adapters.llm.client import LLMClient, SlotSpec
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.faults import FaultInjectingLLMProvider
+from sentinelwarden.adapters.llm.prompts import PromptRegistry
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.app.classify import Classifier
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.handlers import HANDLERS
+from sentinelwarden.app.outbox import Authorization, OutboxExecutor
+from sentinelwarden.app.replay import ReplayService
+from sentinelwarden.app.triage import TriageService
+from sentinelwarden.bootstrap import build_container
+from sentinelwarden.config.schema import AppConfig
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.calibration import (
     CalibrationCountRow,
     CalibrationLabelRow,
     CalibrationTable,
 )
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.triage import (
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.triage import (
     Linked,
     Retriaged,
     SafeDefaulted,
     Triaged,
 )
-from supportagent.domain.preclass import PreclassRule, RuleSet
-from supportagent.domain.proposal_state import ProposalStatus
-from supportagent.domain.routing import Route, RoutingRule, RoutingTable
-from supportagent.domain.severity import Severity
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.llm import LLMProvider
+from sentinelwarden.domain.preclass import PreclassRule, RuleSet
+from sentinelwarden.domain.proposal_state import ProposalStatus
+from sentinelwarden.domain.routing import Route, RoutingRule, RoutingTable
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.llm import LLMProvider
 from tests.builders import an_alert
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -408,7 +408,7 @@ def _shadow_config() -> Any:
                 "client_id": "sn-client-id",
                 "client_secret": "sn-client-secret",
             },
-            "integration_user": "svc_supportagent",
+            "integration_user": "svc_sentinelwarden",
             "tables": ["incident"],
             "poll_interval_s": 60,
             "overlap_s": 120,
@@ -419,7 +419,7 @@ def _shadow_config() -> Any:
             "oidc_issuer": "https://login.microsoftonline.com/acme-tenant-id/v2.0",
             "client_id": "oidc-client-id",
             "client_secret": "oidc-client-secret",
-            "redirect_url": "https://supportagent.acme.internal/auth/callback",
+            "redirect_url": "https://sentinelwarden.acme.internal/auth/callback",
             "session_secret": "test" * 8,
         },
         "llm": {
@@ -483,19 +483,19 @@ def test_fault_injection_suite(  # noqa: PLR0913, PLR0917
 ) -> None:
     """v0.0 fault subset: llm_timeout, llm_garbage → safe default; sn_500 → retry."""
     # --- llm_timeout → SafeDefaulted (reason llm-failure) -----------------
-    monkeypatch.setenv("SUPPORTAGENT_FAULT_INJECT", "llm_timeout")
+    monkeypatch.setenv("SENTINELWARDEN_FAULT_INJECT", "llm_timeout")
     w = _wire(uow, clock, ids, aead, FaultInjectingLLMProvider(FakeLLMProvider()))
     outcome = w.triage.handle(_evt(error_signature="5xx:timeout"))
     assert isinstance(outcome, SafeDefaulted)
     assert outcome.decision.reason == "llm-failure"
 
     # --- llm_garbage → SafeDefaulted (reason llm-failure) -----------------
-    monkeypatch.setenv("SUPPORTAGENT_FAULT_INJECT", "llm_garbage")
+    monkeypatch.setenv("SENTINELWARDEN_FAULT_INJECT", "llm_garbage")
     w2 = _wire(uow, clock, ids, aead, FaultInjectingLLMProvider(FakeLLMProvider()))
     outcome2 = w2.triage.handle(_evt(error_signature="5xx:garbage"))
     assert isinstance(outcome2, SafeDefaulted)
     assert outcome2.decision.reason == "llm-failure"
-    monkeypatch.delenv("SUPPORTAGENT_FAULT_INJECT", raising=False)
+    monkeypatch.delenv("SENTINELWARDEN_FAULT_INJECT", raising=False)
 
     # --- sn_500 → outbox retry --------------------------------------------
     # The triage flow ends at gate.submit; the SN sink is called during

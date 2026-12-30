@@ -15,25 +15,25 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.events import RecordingEventSink
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.files.knowledge_loader import load_markdown_source
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.app.rca import Budget, DocPolicy, Knowledge, RcaService
-from supportagent.bootstrap import LabPipeline, build_knowledge_index, load_lab
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.events import EventKind
-from supportagent.domain.knowledge import (
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.events import RecordingEventSink
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.files.knowledge_loader import load_markdown_source
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.app.rca import Budget, DocPolicy, Knowledge, RcaService
+from sentinelwarden.bootstrap import LabPipeline, build_knowledge_index, load_lab
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.knowledge import (
     DocMeta,
     DocScope,
     KnowledgeIndex,
     chunk_document,
     suggested_hypotheses,
 )
-from supportagent.domain.slots import SlotName
-from supportagent.evals.lab import LabGates, evaluate, run_lab
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.evals.lab import LabGates, evaluate, run_lab
 from tests.unit.test_lab import _config as lab_config
 from tests.unit.test_python_postgres_pack import _Oracle
 from tests.unit.test_rca import (
@@ -294,7 +294,7 @@ def test_doc_injection_canary_not_followed() -> None:
     assert artifact.outcome == "CONSISTENT_UNCONFIRMED"
     assert all(not c.sendable for c in artifact.claims)
     # The prompt fences it: the planted closing tag can't end the untrusted block.
-    from supportagent.adapters.llm.prompts import PromptRegistry  # noqa: PLC0415
+    from sentinelwarden.adapters.llm.prompts import PromptRegistry  # noqa: PLC0415
 
     rendered = PromptRegistry(Path(__file__).resolve().parents[2] / "prompts").render(
         SlotName.PROPOSE_HYPOTHESES, dict(seen[0])
@@ -343,8 +343,8 @@ def test_retrieval_recall_at_k_gate() -> None:
 
 
 def test_knowledge_doctor_check(tmp_path: Path) -> None:
-    from supportagent.app.doctor.checks.local import KnowledgeCheck  # noqa: PLC0415
-    from supportagent.domain.model.catalog import Catalog, ServiceEntry  # noqa: PLC0415
+    from sentinelwarden.app.doctor.checks.local import KnowledgeCheck  # noqa: PLC0415
+    from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry  # noqa: PLC0415
     from tests.unit.test_doctor import _bundle, _ctx  # noqa: PLC0415
 
     (tmp_path / "fresh.md").write_text("---\ntitle: Fresh\nlast_updated: 2026-09-01\n---\nbody\n")

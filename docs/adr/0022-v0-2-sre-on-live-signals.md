@@ -16,9 +16,9 @@ Meanwhile a real system is available: the maintainer's trading platform (Vritti)
 3. **A stale watermark threatened a replay.** Restarting a consumer whose cursor lagged would have replayed two days of bars into the order system.
 4. **The host suspended itself**, which stopped all collection, 19 times in three weeks.
 
-SupportAgent caught none of these, because each one raised no ticket and SupportAgent only hears about incidents through tickets. Yet every one followed the product's loop exactly: notice a symptom, gather evidence from logs, metrics and records, find the cause, and apply a known fix that needs a human's approval.
+SentinelWarden caught none of these, because each one raised no ticket and SentinelWarden only hears about incidents through tickets. Yet every one followed the product's loop exactly: notice a symptom, gather evidence from logs, metrics and records, find the cause, and apply a known fix that needs a human's approval.
 
-Two things follow. First, v0.2 should make SupportAgent an SRE that works from live signals as well as tickets. Second, a real system shouldn't wait for a partner, provided the work on it doesn't turn the core into that system's tool. The project already has that rule: onboard any system generically; system-specific material is only ever a regression fixture.
+Two things follow. First, v0.2 should make SentinelWarden an SRE that works from live signals as well as tickets. Second, a real system shouldn't wait for a partner, provided the work on it doesn't turn the core into that system's tool. The project already has that rule: onboard any system generically; system-specific material is only ever a regression fixture.
 
 ## Decision
 
@@ -54,7 +54,7 @@ A detector is data: it is reviewed like a flow (ADR-0021), and a person enables 
 
 ### 4. The signals: a generic exporter stack, opt-in
 
-`docker/observability` gains an opt-in exporters file for any Compose system. It includes cAdvisor, node-exporter, postgres-exporter (with a read-only monitoring role), kafka-exporter, redis-exporter, blackbox-exporter and Alertmanager routed to SupportAgent. Targets come from settings, not code. The plugins for those technologies declare which metrics serve which capability, so onboarding can discover what a deployment measures.
+`docker/observability` gains an opt-in exporters file for any Compose system. It includes cAdvisor, node-exporter, postgres-exporter (with a read-only monitoring role), kafka-exporter, redis-exporter, blackbox-exporter and Alertmanager routed to SentinelWarden. Targets come from settings, not code. The plugins for those technologies declare which metrics serve which capability, so onboarding can discover what a deployment measures.
 
 ### 5. Code-aware RCA
 
@@ -81,9 +81,9 @@ Write access uses its own credential, bound only once its probes show it can do 
 
 ### 7. Exit = v0.2 demo, on the proving ground
 
-1. A SupportAgent with a fresh install runs `onboard run` against Vritti's host. It discovers the Compose stack, its stores, feeds and dependencies, and the exporters. It proposes detectors; the maintainer reviews and enables them.
+1. A SentinelWarden with a fresh install runs `onboard run` against Vritti's host. It discovers the Compose stack, its stores, feeds and dependencies, and the exporters. It proposes detectors; the maintainer reviews and enables them.
 2. Reproducing failure 2 (a feed that goes silent while its process stays up) raises an alert within the detector's window. Triage classifies it, and RCA cites the stalled store, the log silence and the code path that has no reconnect.
-3. SupportAgent proposes the recovery runbook with its dry run. A person approves it, the agent carries it out step by step (the proving ground stays in paper mode), and SupportAgent verifies that progress resumes.
+3. SentinelWarden proposes the recovery runbook with its dry run. A person approves it, the agent carries it out step by step (the proving ground stays in paper mode), and SentinelWarden verifies that progress resumes.
 4. The outcome calibrates the label (ADR-0020). The same scenario passes on System D in CI, and `test_core_names_no_target_system` passes.
 
 ### 8. What happens to the old v0.2 work packages

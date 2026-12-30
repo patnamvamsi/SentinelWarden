@@ -1,6 +1,6 @@
 """WP-208 (ARCH §8.1): a point-in-time restore of the SQLite system of record, tested.
 
-Litestream replicates a SupportAgent database (migrated to head) to a file
+Litestream replicates a SentinelWarden database (migrated to head) to a file
 replica while rows are written; then a corruption is injected. Restoring to a
 moment before it gives back the good rows and none of the damage, and the
 restored file passes SQLite's integrity check at the schema head. The restore
@@ -28,7 +28,7 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.bootstrap import run_migrations
+from sentinelwarden.bootstrap import run_migrations
 
 pytestmark = pytest.mark.pitr
 

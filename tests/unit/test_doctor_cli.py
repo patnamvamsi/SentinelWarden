@@ -1,4 +1,4 @@
-"""``supportagent doctor`` (02 §4): output, ``--json``, exit codes and ``--setup``."""
+"""``sentinelwarden doctor`` (02 §4): output, ``--json``, exit codes and ``--setup``."""
 
 from __future__ import annotations
 
@@ -9,10 +9,10 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.app.doctor import CheckResult, DoctorReport
-from supportagent.domain.errors import ConfigError
-from supportagent.entrypoints.cli import doctor as doctor_cli
-from supportagent.entrypoints.cli.main import app
+from sentinelwarden.app.doctor import CheckResult, DoctorReport
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.entrypoints.cli import doctor as doctor_cli
+from sentinelwarden.entrypoints.cli.main import app
 
 
 def _report(*statuses: tuple[str, str]) -> DoctorReport:

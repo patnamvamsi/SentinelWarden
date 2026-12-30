@@ -14,18 +14,18 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.fakes.faults import FaultInjectingTool
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.adapters.tools.logs import LogsTool
-from supportagent.app.tools import ToolRegistry
-from supportagent.domain.errors import ConfigError, DomainValidationError, ToolError
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.tools import bind_args, schema_errors, schema_fields
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from sentinelwarden.adapters.fakes.faults import FaultInjectingTool
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.adapters.tools.logs import LogsTool
+from sentinelwarden.app.tools import ToolRegistry
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError, ToolError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.tiers import Tier, TrustClass
+from sentinelwarden.domain.tools import bind_args, schema_errors, schema_fields
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tools import ToolResult
 
 _REDACTOR = Redactor(detectors=built_in_detectors())
 SERVICE = ServiceEntry(

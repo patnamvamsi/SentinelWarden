@@ -15,7 +15,7 @@ The graph itself was shallow. It read 14 setup files (Compose files, Dockerfiles
 
 ### 1. The setup contract
 
-**Setting up SupportAgent for a system means three things, and only these:**
+**Setting up SentinelWarden for a system means three things, and only these:**
 1. **Get it:** clone from GitHub and run `./install.sh`, or run the published image.
 2. **Configure it:** the LLM; who signs in; and the system's sources. Sources are its repositories (GitHub with a read-only token, or a local checkout mounted read-only), its signals (Prometheus and Loki URLs, read-only), and optionally its tickets and documents.
 3. **Review what it proposes:** in the UI.

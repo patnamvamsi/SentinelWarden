@@ -13,13 +13,13 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.files.comms_loader import load_comms_catalog
-from supportagent.adapters.servicenow.semantics import ServiceNowSemantics
-from supportagent.app.comms import human_record_state
-from supportagent.domain.comms import AllowedField, PlanSpec, interval_slot, render
-from supportagent.domain.errors import ConfigError, DomainValidationError
-from supportagent.domain.hashing import payload_hash
-from supportagent.domain.model.ticket import ChangeRecord
+from sentinelwarden.adapters.files.comms_loader import load_comms_catalog
+from sentinelwarden.adapters.servicenow.semantics import ServiceNowSemantics
+from sentinelwarden.app.comms import human_record_state
+from sentinelwarden.domain.comms import AllowedField, PlanSpec, interval_slot, render
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError
+from sentinelwarden.domain.hashing import payload_hash
+from sentinelwarden.domain.model.ticket import ChangeRecord
 
 _REPO = Path(__file__).resolve().parents[2]
 

@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from supportagent.app.outbox import ExecResult
-from supportagent.app.sync import SyncReport
-from supportagent.entrypoints.worker.jobs import (
+from sentinelwarden.app.outbox import ExecResult
+from sentinelwarden.app.sync import SyncReport
+from sentinelwarden.entrypoints.worker.jobs import (
     ONBOARD_VERIFY_LEASE,
     OUTBOX_EXECUTE_LEASE,
     SYNC_POLL_LEASE_TTL_S,
@@ -28,7 +28,7 @@ from supportagent.entrypoints.worker.jobs import (
     sync_poll,
     sync_poll_lease,
 )
-from supportagent.ports.tickets import RecordType
+from sentinelwarden.ports.tickets import RecordType
 
 
 class _FakeLease:
@@ -221,7 +221,7 @@ def test_onboard_verify_counts_and_warns_about_each_unbound_credential(
     """ADR-0019 §6: a credential that can write now is unbound; the scheduler can alert on it."""
     lease = _FakeLease()
     outcomes = [("req-a", True, ""), ("req-b", False, "it can insert: INSERT ANY TABLE")]
-    with caplog.at_level(logging.WARNING, logger="supportagent.worker"):
+    with caplog.at_level(logging.WARNING, logger="sentinelwarden.worker"):
         res = onboard_verify(verify=lambda: outcomes, lease=lease, owner="w1")
     assert res == JobResult(name=ONBOARD_VERIFY_LEASE, ran=True, rows=1)
     assert [r.getMessage() for r in caplog.records] == [

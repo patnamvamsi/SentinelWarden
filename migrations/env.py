@@ -2,11 +2,11 @@
 
 Online migrations run against the connection supplied by
 ``bootstrap.run_migrations`` (the URL comes from the config file + the
-``SUPPORTAGENT_DB_URL`` environment variable — never from a checked-in file).
+``SENTINELWARDEN_DB_URL`` environment variable — never from a checked-in file).
 Offline mode renders the script to stdout for review (``--sql``).
 
 ``target_metadata`` is the single DDL source in
-``supportagent.adapters.db.tables`` (03 §4: one definition, two dialects).
+``sentinelwarden.adapters.db.tables`` (03 §4: one definition, two dialects).
 """
 
 from __future__ import annotations
@@ -16,7 +16,10 @@ from logging.config import fileConfig
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
-from supportagent.adapters.db.tables import metadata
+from sentinelwarden.adapters.db.released_names import alias_released_imports
+from sentinelwarden.adapters.db.tables import metadata
+
+alias_released_imports()
 
 config = context.config
 
@@ -51,7 +54,7 @@ def run_migrations_online() -> None:
         )
     else:  # pragma: no cover - defensive; bootstrap always supplies a URL
         raise RuntimeError(
-            "migrations: no sqlalchemy.url supplied — run via supportagent migrate"
+            "migrations: no sqlalchemy.url supplied — run via sentinelwarden migrate"
         )
     with engine.connect() as connection:
         context.configure(

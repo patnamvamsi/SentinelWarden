@@ -1,4 +1,4 @@
-# 0001. Python package layout: hexagonal `src/supportagent/`
+# 0001. Python package layout: hexagonal `src/sentinelwarden/`
 
 - **Status:** accepted
 - **Date:** 2026-10-17
@@ -11,7 +11,7 @@ ARCH §18 sketches top-level folders named `core/`, `kb/`, `api/` and `cli/`. Th
 
 ## Decision
 
-All code lives in one package, `src/supportagent/`, split into `domain`, `ports`, `app`, `adapters`, `config`, `evals`, `entrypoints` and `bootstrap` (tech-spec 01 §1). Import-linter contracts enforce the layers (tech-spec 01 §2). ARCH §18 components map as follows: `core/pipeline.py` → `app/triage.py`; `core/gate.py` → `app/gate.py` plus `adapters/db` triggers; `core/llm.py` → `adapters/llm/client.py`; `core/redact.py` → `adapters/llm/redact.py`; `core/dedup.py` → `domain/fingerprint.py` plus `CaseRepository.upsert_by_fingerprint`; `kb/*` → `app/memory.py`, `app/rca.py`, `domain/rca_reduce.py`; `api/` → `entrypoints/api`; `cli/` → `entrypoints/cli`. The data directories (`taxonomy/`, `catalog/`, `runbooks/`, `prompts/`, `evals/cases`) stay at the repository root.
+All code lives in one package, `src/sentinelwarden/`, split into `domain`, `ports`, `app`, `adapters`, `config`, `evals`, `entrypoints` and `bootstrap` (tech-spec 01 §1). Import-linter contracts enforce the layers (tech-spec 01 §2). ARCH §18 components map as follows: `core/pipeline.py` → `app/triage.py`; `core/gate.py` → `app/gate.py` plus `adapters/db` triggers; `core/llm.py` → `adapters/llm/client.py`; `core/redact.py` → `adapters/llm/redact.py`; `core/dedup.py` → `domain/fingerprint.py` plus `CaseRepository.upsert_by_fingerprint`; `kb/*` → `app/memory.py`, `app/rca.py`, `domain/rca_reduce.py`; `api/` → `entrypoints/api`; `cli/` → `entrypoints/cli`. The data directories (`taxonomy/`, `catalog/`, `runbooks/`, `prompts/`, `evals/cases`) stay at the repository root.
 
 ## Consequences
 

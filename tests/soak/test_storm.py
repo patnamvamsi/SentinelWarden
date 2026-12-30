@@ -30,38 +30,38 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.cases import CaseRepo
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.faults import SimulatedCrash
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNow
-from supportagent.adapters.llm.client import LLMClient, SlotSpec
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.prompts import PromptRegistry
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.adapters.servicenow.errors import ServiceNowError
-from supportagent.app.classify import Classifier
-from supportagent.app.gate import GateService
-from supportagent.app.grouping import GroupingService
-from supportagent.app.handlers import HANDLERS
-from supportagent.app.outbox import DEFAULT_LEASE_S, OutboxExecutor, OutboxWriter
-from supportagent.app.spend import SpendBreaker
-from supportagent.app.triage import TriageService
-from supportagent.domain.fingerprint import fingerprint
-from supportagent.domain.grouping import STORM_CASES
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.external import ExternalRef
-from supportagent.domain.preclass import RuleSet
-from supportagent.domain.severity import Severity
-from supportagent.domain.slots import SlotName
-from supportagent.ports.tickets import NoteVisibility, RecordType, TicketSink
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.cases import CaseRepo
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.faults import SimulatedCrash
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.adapters.llm.client import LLMClient, SlotSpec
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.prompts import PromptRegistry
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.app.classify import Classifier
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.grouping import GroupingService
+from sentinelwarden.app.handlers import HANDLERS
+from sentinelwarden.app.outbox import DEFAULT_LEASE_S, OutboxExecutor, OutboxWriter
+from sentinelwarden.app.spend import SpendBreaker
+from sentinelwarden.app.triage import TriageService
+from sentinelwarden.domain.fingerprint import fingerprint
+from sentinelwarden.domain.grouping import STORM_CASES
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.external import ExternalRef
+from sentinelwarden.domain.preclass import RuleSet
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType, TicketSink
 from tests.conftest import _reset_schema
 from tests.unit.test_triage_service import _MODEL, _llm_json, _routing, _table
 

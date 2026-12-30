@@ -24,14 +24,14 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.fakes.jira import FakeJiraHTTP
-from supportagent.adapters.fakes.servicenow import (
+from sentinelwarden.adapters.fakes.jira import FakeJiraHTTP
+from sentinelwarden.adapters.fakes.servicenow import (
     FakeServiceNow,
     FakeServiceNowHTTP,
     SyncASGITransport,
 )
-from supportagent.adapters.jira import JiraAuth, JiraHTTP, JiraServiceManagement
-from supportagent.adapters.servicenow import BasicAuth, ServiceNow, ServiceNowHTTP
+from sentinelwarden.adapters.jira import JiraAuth, JiraHTTP, JiraServiceManagement
+from sentinelwarden.adapters.servicenow import BasicAuth, ServiceNow, ServiceNowHTTP
 
 
 def _real_stack() -> Any:
@@ -41,7 +41,7 @@ def _real_stack() -> Any:
     client = httpx.Client(transport=SyncASGITransport(fake_http.app), base_url="http://sn")
     sn_http = ServiceNowHTTP(
         http=client,
-        auth=BasicAuth(user="svc_supportagent", password="secret"),  # noqa: S106
+        auth=BasicAuth(user="svc_sentinelwarden", password="secret"),  # noqa: S106
         sleep=sleeps.append,  # record, never wait
         jitter=None,
     )

@@ -13,18 +13,18 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.lifecycle import TRANSITIONS as LIFECYCLE
-from supportagent.domain.lifecycle import CaseEvent, CaseStatus
-from supportagent.domain.lifecycle import next_status as lifecycle_next
-from supportagent.domain.proposal_state import (
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.lifecycle import TRANSITIONS as LIFECYCLE
+from sentinelwarden.domain.lifecycle import CaseEvent, CaseStatus
+from sentinelwarden.domain.lifecycle import next_status as lifecycle_next
+from sentinelwarden.domain.proposal_state import (
     TRANSITIONS as PROPOSALS,
 )
-from supportagent.domain.proposal_state import (
+from sentinelwarden.domain.proposal_state import (
     ProposalEvent,
     ProposalStatus,
 )
-from supportagent.domain.proposal_state import next_status as proposal_next
+from sentinelwarden.domain.proposal_state import next_status as proposal_next
 
 PROPOSAL_EVENT = st.sampled_from(list(ProposalEvent))
 CASE_EVENT = st.sampled_from(list(CaseEvent))

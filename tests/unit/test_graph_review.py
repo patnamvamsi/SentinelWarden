@@ -10,14 +10,14 @@ import pytest
 import yaml
 from fastapi.testclient import TestClient
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.app.graph import build_graph
-from supportagent.app.graph_review import FactView, GraphReview, fact_id
-from supportagent.bootstrap import ONBOARDING_DIR, discovery_rules, load_plugins
-from supportagent.domain.graph import EdgeFact
-from supportagent.entrypoints.api.graph_svg import render
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.files.graph_extract import structured_facts
+from sentinelwarden.app.graph import build_graph
+from sentinelwarden.app.graph_review import FactView, GraphReview, fact_id
+from sentinelwarden.bootstrap import ONBOARDING_DIR, discovery_rules, load_plugins
+from sentinelwarden.domain.graph import EdgeFact
+from sentinelwarden.entrypoints.api.graph_svg import render
 from tests.unit.api_support import ADA, BOB, TENANT, login, logout, make_client, seed_users
 
 pytestmark = pytest.mark.unit

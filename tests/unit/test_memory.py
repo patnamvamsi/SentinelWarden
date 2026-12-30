@@ -13,18 +13,18 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.app.gate import GateService
-from supportagent.app.memory import CaseMemory
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.memory import MemoryDoc, bm25_scores, rank
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.triage import Triaged
-from supportagent.domain.trace import TraceContext
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.memory import CaseMemory
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.memory import MemoryDoc, bm25_scores, rank
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.triage import Triaged
+from sentinelwarden.domain.trace import TraceContext
 from tests.builders import an_alert
 from tests.unit.api_support import catalog
 from tests.unit.test_triage_service import _evt, _llm_json, _wire

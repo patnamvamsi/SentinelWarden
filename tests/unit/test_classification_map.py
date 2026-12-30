@@ -7,12 +7,12 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from supportagent.adapters.files.catalog_loader import load_catalog
-from supportagent.adapters.files.taxonomy_loader import load_classification, load_hypotheses
-from supportagent.config.loader import load_config
-from supportagent.config.schema import ServiceNow
-from supportagent.config.validation import validate_bundle
-from supportagent.domain.classification import map_source_classification
+from sentinelwarden.adapters.files.catalog_loader import load_catalog
+from sentinelwarden.adapters.files.taxonomy_loader import load_classification, load_hypotheses
+from sentinelwarden.config.loader import load_config
+from sentinelwarden.config.schema import ServiceNow
+from sentinelwarden.config.validation import validate_bundle
+from sentinelwarden.domain.classification import map_source_classification
 from tests.builders import SECRET_ENV
 
 REPO = Path(__file__).resolve().parents[2]
@@ -62,12 +62,12 @@ def test_map_keys_normalized_and_checked() -> None:
 
 
 def test_map_labels_must_exist_in_the_taxonomy(tmp_path: Path) -> None:
-    text = (REPO / "supportagent.example.yaml").read_text(encoding="utf-8")
+    text = (REPO / "sentinelwarden.example.yaml").read_text(encoding="utf-8")
     text = text.replace(
         "classification_map: {}",
         'classification_map: {"DB/Pool": database/saturation, "Disk": hardware/gremlins}',
     )
-    path = tmp_path / "supportagent.yaml"
+    path = tmp_path / "sentinelwarden.yaml"
     path.write_text(text, encoding="utf-8")
     cfg = load_config(path, SECRET_ENV)
     issues = validate_bundle(

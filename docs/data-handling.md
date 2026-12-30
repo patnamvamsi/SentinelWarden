@@ -1,6 +1,6 @@
 # Data handling
 
-SupportAgent is self-hosted. It runs where you deploy it, reads your systems with the read-only access you grant, and sends nothing to its authors: there is no telemetry and no phone-home. This page says what it reads, what it keeps and what leaves your deployment.
+SentinelWarden is self-hosted. It runs where you deploy it, reads your systems with the read-only access you grant, and sends nothing to its authors: there is no telemetry and no phone-home. This page says what it reads, what it keeps and what leaves your deployment.
 
 ## What leaves your deployment
 

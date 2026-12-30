@@ -15,14 +15,14 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.tools.airflow import AirflowTool
-from supportagent.adapters.tools.cron import CronStatusTool
-from supportagent.adapters.tools.gha import GitHubActionsTool
-from supportagent.adapters.tools.logs import LogsTool
-from supportagent.adapters.tools.oncall import OnCallTool
-from supportagent.domain.errors import ToolError
-from supportagent.domain.tools import schema_errors
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.tools.airflow import AirflowTool
+from sentinelwarden.adapters.tools.cron import CronStatusTool
+from sentinelwarden.adapters.tools.gha import GitHubActionsTool
+from sentinelwarden.adapters.tools.logs import LogsTool
+from sentinelwarden.adapters.tools.oncall import OnCallTool
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.tools import schema_errors
 
 T = datetime(2026, 10, 21, 9, 0, tzinfo=UTC)
 

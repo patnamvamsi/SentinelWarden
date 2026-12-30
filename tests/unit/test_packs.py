@@ -10,25 +10,25 @@ from typing import Any, TypedDict, TypeVar
 
 import pytest
 
-from supportagent.adapters.cel.check import CelCheckCompiler
-from supportagent.adapters.files.pack_loader import load_pack_set
-from supportagent.adapters.files.runbook_loader import load_runbooks
-from supportagent.app.classify import Classifier
-from supportagent.app.doctor.base import DoctorContext
-from supportagent.app.doctor.checks.local import PacksCheck
-from supportagent.app.rca import Knowledge, RcaCase
-from supportagent.bootstrap import KNOWN_TOOL_SCHEMAS, _load_bundle, _pack_set
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.model.base import DomainModel
-from supportagent.domain.model.calibration import CalibrationTable
-from supportagent.domain.model.case import Case
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.packs import FRAGMENT_BUDGET_CHARS, PackScope, labels_text
-from supportagent.domain.routing import Route, RoutingTable
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from sentinelwarden.adapters.cel.check import CelCheckCompiler
+from sentinelwarden.adapters.files.pack_loader import load_pack_set
+from sentinelwarden.adapters.files.runbook_loader import load_runbooks
+from sentinelwarden.app.classify import Classifier
+from sentinelwarden.app.doctor.base import DoctorContext
+from sentinelwarden.app.doctor.checks.local import PacksCheck
+from sentinelwarden.app.rca import Knowledge, RcaCase
+from sentinelwarden.bootstrap import KNOWN_TOOL_SCHEMAS, _load_bundle, _pack_set
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.model.base import DomainModel
+from sentinelwarden.domain.model.calibration import CalibrationTable
+from sentinelwarden.domain.model.case import Case
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.packs import FRAGMENT_BUDGET_CHARS, PackScope, labels_text
+from sentinelwarden.domain.routing import Route, RoutingTable
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
 from tests.builders import an_alert
 from tests.unit.test_triage_service import _shadow_config
 

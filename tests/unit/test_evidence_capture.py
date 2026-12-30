@@ -16,13 +16,13 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.files.eval_loader import load_yaml_document
-from supportagent.adapters.tools.changes import RecentChangesTool
-from supportagent.adapters.tools.gha import GitHubActionsTool
-from supportagent.adapters.tools.loki import LokiSearchTool
-from supportagent.adapters.tools.prometheus import PrometheusQueryTool
-from supportagent.app.tools import ToolRegistry
-from supportagent.bootstrap import (
+from sentinelwarden.adapters.files.eval_loader import load_yaml_document
+from sentinelwarden.adapters.tools.changes import RecentChangesTool
+from sentinelwarden.adapters.tools.gha import GitHubActionsTool
+from sentinelwarden.adapters.tools.loki import LokiSearchTool
+from sentinelwarden.adapters.tools.prometheus import PrometheusQueryTool
+from sentinelwarden.app.tools import ToolRegistry
+from sentinelwarden.bootstrap import (
     KNOWN_TOOL_SCHEMAS,
     ONBOARDING_DIR,
     LabPipeline,
@@ -34,14 +34,14 @@ from supportagent.bootstrap import (
     load_evidence,
     onboard_evidence,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.errors import HistoryUnavailable, ToolError
-from supportagent.domain.evidence import PlannedRead, capture, capture_plan
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.model.runbook import Probe, Runbook
-from supportagent.domain.tiers import Tier, TrustClass
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tools import ToolResult
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.domain.errors import HistoryUnavailable, ToolError
+from sentinelwarden.domain.evidence import PlannedRead, capture, capture_plan
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.model.runbook import Probe, Runbook
+from sentinelwarden.domain.tiers import Tier, TrustClass
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tools import ToolResult
 from tests.unit.test_readiness import _Classifier, _truth_map
 
 pytestmark = pytest.mark.unit

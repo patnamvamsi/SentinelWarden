@@ -11,7 +11,7 @@ Items that need the maintainer's decision or resources. The work packages carry 
 
 ### The name (2026-11-20)
 
-- Keep SupportAgent, or rename before outside users depend on it. (Acting on a system was decided on 2026-11-21: on approval, ADR-0022 §6.)
+- Keep SentinelWarden, or rename before outside users depend on it. (Acting on a system was decided on 2026-11-21: on approval, ADR-0022 §6.)
 
 ### Confluence token and ServiceNow dev password (carried from going public)
 
@@ -19,7 +19,7 @@ Items that need the maintainer's decision or resources. The work packages carry 
 
 ### A real system to onboard (2026-11-01)
 
-- **What's needed:** a system to point `supportagent onboard run` at: its ServiceNow scope (business service, assignment groups), Confluence spaces and repositories, plus read-only credentials as onboarding asks for them. The partner data (BL-037) would do.
+- **What's needed:** a system to point `sentinelwarden onboard run` at: its ServiceNow scope (business service, assignment groups), Confluence spaces and repositories, plus read-only credentials as onboarding asks for them. The partner data (BL-037) would do.
 - **Done meanwhile:** the loop works end to end on three synthetic reference systems (ADR-0015/16/17). [next-steps.md](next-steps.md) lists what must land first for a real system to reach *ready*: live evidence capture (1.1) and credential binding (1.2).
 - **Unblocks:** next-steps 1.4, the first real onboarding.
 
@@ -40,7 +40,7 @@ Items that need the maintainer's decision or resources. The work packages carry 
 ## Resolved (2026-11-21)
 
 - **Acting on a system (ADR-0022 §6):** the agent carries out recovery steps once they are approved, or under an approved conditioned SOP grant (WP-218).
-- **Monitoring handed over:** the proving ground's monitoring stack now lives in that project and starts with it; SupportAgent keeps the generic stack in `docker/observability`.
+- **Monitoring handed over:** the proving ground's monitoring stack now lives in that project and starts with it; SentinelWarden keeps the generic stack in `docker/observability`.
 
 ## Resolved (2026-11-20)
 

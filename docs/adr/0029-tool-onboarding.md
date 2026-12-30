@@ -3,7 +3,7 @@
 - **Status:** accepted (2026-12-02, under the v0.3 plan the maintainer approved; tech-spec 1.3.0)
 - **Date:** 2026-12-02
 - **Code PR:** WP-302
-- **Spec sections changed:** CAPABILITIES §4.4 (onboarding a new tool), tech-spec 02 §1 (`tools.bindings.<capability>.evals`), §3 (`/ui/tools`), §4 (`supportagent tool eval`), 03 (`tool_reviews`, migration 0030); 13-wp WP-302
+- **Spec sections changed:** CAPABILITIES §4.4 (onboarding a new tool), tech-spec 02 §1 (`tools.bindings.<capability>.evals`), §3 (`/ui/tools`), §4 (`sentinelwarden tool eval`), 03 (`tool_reviews`, migration 0030); 13-wp WP-302
 - **Builds on:** ADR-0012 (the MCP client: declared tools only, read-only registrations), ADR-0019 (a credential is bound only once its probes prove its scope), ADR-0017 (onboarding's audit trail)
 
 ## Context
@@ -18,7 +18,7 @@ A capability bound to an MCP server's tool (`tools.bindings`) replaces the first
    - `works`: the call succeeds and the result matches the capability's declared schema (and names the keys it must have);
    - `fails`: the call is refused or errors as a `ToolError` (an unknown target, a bad argument), never a crash or a result.
 
-   `supportagent tool eval <capability>` runs them against the live server, through the same registry RCA uses (schema check and audit event included), and records the report with the binding's hash. Evals pass only when all of them pass.
+   `sentinelwarden tool eval <capability>` runs them against the live server, through the same registry RCA uses (schema check and audit event included), and records the report with the binding's hash. Evals pass only when all of them pass.
 4. **Trust review.** An admin records on `/ui/tools` what the tool can reach and why that's acceptable, as a note. This is a judgement no test makes.
 5. **Approval.** An admin approves a binding only once its evals passed and its review is recorded, both for the current hash. The approver may be the reviewer: approval is the gate, review is the record. Revoking takes it out of the registry at the next build.
 6. **Audit.** Each eval, review, approval and revocation is an `onboarding` event (ADR-0017's trail) with the binding's hash and who did it. WP-304's report doesn't cover it: it belongs to the deployment, not a case.

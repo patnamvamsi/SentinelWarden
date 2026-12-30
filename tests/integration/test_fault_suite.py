@@ -1,6 +1,6 @@
 """WP-106 ``test_fault_injection_suite``: the full fault matrix (ARCH §2 INV-04/05, §19).
 
-Every injectable fault (``SUPPORTAGENT_FAULT_INJECT``) is driven through the
+Every injectable fault (``SENTINELWARDEN_FAULT_INJECT``) is driven through the
 real pipeline piece it hits:
 
 - **LLM faults** (``llm_timeout``, ``llm_garbage``, ``llm_429``,
@@ -23,20 +23,20 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.fakes.faults import FaultInjectingTicketSink, SimulatedCrash
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNow
-from supportagent.adapters.llm.faults import FaultInjectingLLMProvider
-from supportagent.app.handlers import HANDLERS
-from supportagent.app.outbox import DEFAULT_LEASE_S, Authorization, OutboxExecutor
-from supportagent.domain.faults import LLM_FAULTS, SINK_FAULTS, Fault
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.model.triage import SafeDefaulted
-from supportagent.domain.trace import TraceContext
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.fakes.faults import FaultInjectingTicketSink, SimulatedCrash
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.adapters.llm.faults import FaultInjectingLLMProvider
+from sentinelwarden.app.handlers import HANDLERS
+from sentinelwarden.app.outbox import DEFAULT_LEASE_S, Authorization, OutboxExecutor
+from sentinelwarden.domain.faults import LLM_FAULTS, SINK_FAULTS, Fault
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.model.triage import SafeDefaulted
+from sentinelwarden.domain.trace import TraceContext
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.unit.test_triage_service import _SCOPE, _evt, _llm_json, _seed_grant, _wire
 
 

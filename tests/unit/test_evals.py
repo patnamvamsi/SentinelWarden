@@ -14,13 +14,13 @@ from typing import Any
 import pytest
 from typer.testing import CliRunner
 
-from supportagent.bootstrap import EvalPipeline, eval_config, load_eval_suite
-from supportagent.domain.model.triage import TriageDecision
-from supportagent.entrypoints.cli.main import app
-from supportagent.evals.calibration import build_calibration
-from supportagent.evals.cases import EvalCase
-from supportagent.evals.harness import Manifest, run_suite, select
-from supportagent.evals.scoring import CaseRun, score
+from sentinelwarden.bootstrap import EvalPipeline, eval_config, load_eval_suite
+from sentinelwarden.domain.model.triage import TriageDecision
+from sentinelwarden.entrypoints.cli.main import app
+from sentinelwarden.evals.calibration import build_calibration
+from sentinelwarden.evals.cases import EvalCase
+from sentinelwarden.evals.harness import Manifest, run_suite, select
+from sentinelwarden.evals.scoring import CaseRun, score
 
 _REPO = Path(__file__).resolve().parents[2]
 _MANIFEST = _REPO / "evals" / "manifest.yaml"

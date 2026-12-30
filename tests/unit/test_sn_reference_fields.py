@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from supportagent.adapters.servicenow.mapping import row_to_record
+from sentinelwarden.adapters.servicenow.mapping import row_to_record
 
 
 def test_mapping_unwraps_a_reference_object() -> None:

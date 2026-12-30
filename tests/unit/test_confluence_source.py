@@ -16,15 +16,15 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.knowledge.confluence import load_confluence_space, site_root
-from supportagent.adapters.knowledge.storage_html import storage_to_markdown
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
-from supportagent.bootstrap import build_knowledge_index
-from supportagent.config.loader import load_config, load_config_offline
-from supportagent.config.schema import ConfluenceSource
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.knowledge import DocScope
+from sentinelwarden.adapters.knowledge.confluence import load_confluence_space, site_root
+from sentinelwarden.adapters.knowledge.storage_html import storage_to_markdown
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
+from sentinelwarden.bootstrap import build_knowledge_index
+from sentinelwarden.config.loader import load_config, load_config_offline
+from sentinelwarden.config.schema import ConfluenceSource
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.knowledge import DocScope
 from tests.unit.test_lab import _config as lab_config
 
 _REDACTOR = Redactor(detectors=built_in_detectors())
@@ -236,7 +236,7 @@ def test_unreachable_wiki_degrades_at_runtime_and_fails_doctor(
 ) -> None:
     config = _with_sources(_source())
     down = httpx.MockTransport(FakeConfluence(status=503))
-    with caplog.at_level(logging.WARNING, logger="supportagent.bootstrap"):
+    with caplog.at_level(logging.WARNING, logger="sentinelwarden.bootstrap"):
         index = build_knowledge_index(config, transport=down)
     assert index is not None and index.chunks == []
     assert "ops-wiki" in caplog.text and _TOKEN not in caplog.text
@@ -244,7 +244,7 @@ def test_unreachable_wiki_degrades_at_runtime_and_fails_doctor(
         build_knowledge_index(config, transport=down, strict=True)
 
 
-_YAML = Path("supportagent.example.yaml")
+_YAML = Path("sentinelwarden.example.yaml")
 
 
 def test_loader_resolves_the_source_secrets(tmp_path: Path) -> None:
@@ -258,7 +258,7 @@ def test_loader_resolves_the_source_secrets(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     env = {
-        "SUPPORTAGENT_DB_URL": "sqlite:///x.db",
+        "SENTINELWARDEN_DB_URL": "sqlite:///x.db",
         "SN_CLIENT_ID": "x",
         "SN_CLIENT_SECRET": "x",
         "OIDC_CLIENT_ID": "x",

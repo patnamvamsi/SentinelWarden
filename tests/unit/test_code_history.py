@@ -20,15 +20,15 @@ from dulwich.repo import Repo
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.code_snapshot import CODE_MAP, WorkspaceCode
-from supportagent.adapters.files.workspace import Workspace, read_checkouts
-from supportagent.adapters.gitsource.history import GitHistory
-from supportagent.adapters.gitsource.reader import read_local
-from supportagent.app.code_rca import CodePolicy, CodeTrail, DeepBudget
-from supportagent.domain.code_history import NoHistory, Revision, changes_to, shared_changes
-from supportagent.domain.onboarding import IngestedFiles
-from supportagent.domain.slots import SlotName
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.files.code_snapshot import CODE_MAP, WorkspaceCode
+from sentinelwarden.adapters.files.workspace import Workspace, read_checkouts
+from sentinelwarden.adapters.gitsource.history import GitHistory
+from sentinelwarden.adapters.gitsource.reader import read_local
+from sentinelwarden.app.code_rca import CodePolicy, CodeTrail, DeepBudget
+from sentinelwarden.domain.code_history import NoHistory, Revision, changes_to, shared_changes
+from sentinelwarden.domain.onboarding import IngestedFiles
+from sentinelwarden.domain.slots import SlotName
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.test_code_rca import (
     FEED,

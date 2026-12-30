@@ -15,14 +15,14 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.servicenow.auth import BasicAuth
-from supportagent.adapters.servicenow.errors import ServiceNowError
-from supportagent.adapters.servicenow.http import ServiceNowHTTP, build_client
-from supportagent.app.outbox import DEFAULT_LEASE_S, OutboxExecutor
-from supportagent.bootstrap import build_ticket_sink, outbox_claim_budget_s, outbox_claim_lease_s
-from supportagent.domain.errors import ConfigError
-from supportagent.ports.tickets import NoteVisibility, RecordType
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.servicenow.auth import BasicAuth
+from sentinelwarden.adapters.servicenow.errors import ServiceNowError
+from sentinelwarden.adapters.servicenow.http import ServiceNowHTTP, build_client
+from sentinelwarden.app.outbox import DEFAULT_LEASE_S, OutboxExecutor
+from sentinelwarden.bootstrap import build_ticket_sink, outbox_claim_budget_s, outbox_claim_lease_s
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.ports.tickets import NoteVisibility, RecordType
 from tests.integration.test_shadow_worker import _config
 
 _AUTH = BasicAuth(user="svc", password="pw-fake")  # noqa: S106 — fake

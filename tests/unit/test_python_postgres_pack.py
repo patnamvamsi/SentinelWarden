@@ -12,10 +12,10 @@ import json
 from pathlib import Path
 from typing import Any
 
-from supportagent.adapters.files.pack_loader import load_pack_set
-from supportagent.bootstrap import LabPipeline, build_rca_knowledge, load_lab
-from supportagent.evals.lab import LabScenario, run_lab, select_split
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.adapters.files.pack_loader import load_pack_set
+from sentinelwarden.bootstrap import LabPipeline, build_rca_knowledge, load_lab
+from sentinelwarden.evals.lab import LabScenario, run_lab, select_split
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.test_lab import _config
 
 _REPO = Path(__file__).resolve().parents[2]
@@ -63,7 +63,7 @@ def test_pack_python_postgres_validates() -> None:
 
 
 def _all_tools() -> frozenset[str]:
-    from supportagent.bootstrap import KNOWN_TOOL_SCHEMAS  # noqa: PLC0415
+    from sentinelwarden.bootstrap import KNOWN_TOOL_SCHEMAS  # noqa: PLC0415
 
     return frozenset(KNOWN_TOOL_SCHEMAS)
 

@@ -1,4 +1,4 @@
-"""WP-000: the CLI ``--version`` DoD (10-wp: ``supportagent --version`` prints the version).
+"""WP-000: the CLI ``--version`` DoD (10-wp: ``sentinelwarden --version`` prints the version).
 
 The name keeps its WP-000 test ID; the version is ``pyproject.toml``'s, not a literal.
 """
@@ -10,7 +10,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from supportagent.entrypoints.cli.main import app
+from sentinelwarden.entrypoints.cli.main import app
 
 
 def _pyproject_version() -> str:
@@ -20,7 +20,7 @@ def _pyproject_version() -> str:
 
 
 def test_cli_version_prints_0_0_0() -> None:
-    """``supportagent --version`` exits 0 and prints exactly the pyproject version."""
+    """``sentinelwarden --version`` exits 0 and prints exactly the pyproject version."""
     result = CliRunner().invoke(app, ["--version"])
     assert result.exit_code == 0
     assert result.output.strip() == _pyproject_version()

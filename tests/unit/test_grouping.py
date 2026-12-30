@@ -16,21 +16,21 @@ import pytest
 from pydantic import ValidationError
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.grouping import GroupingService
-from supportagent.app.spend import SpendBreaker
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.events import EventKind
-from supportagent.domain.grouping import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.grouping import GroupingService
+from sentinelwarden.app.spend import SpendBreaker
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.grouping import (
     IDLE_CLOSE_S,
     GroupMember,
     OpenGroup,
     assign_group,
     should_close,
 )
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.event import Event
-from supportagent.domain.model.triage import SafeDefaulted, Triaged
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.event import Event
+from sentinelwarden.domain.model.triage import SafeDefaulted, Triaged
 from tests.unit.test_triage_service import _evt, _llm_json, _shadow_config, _wire
 
 T = 1_790_000_000

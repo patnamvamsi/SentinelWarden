@@ -41,11 +41,11 @@ _SUBPACKAGES: tuple[str, ...] = (
 
 
 def test_package_importable() -> None:
-    """``import supportagent`` works with pyproject's version; every 01 §1 package imports."""
-    supportagent = importlib.import_module("supportagent")
-    assert supportagent.__version__ == _pyproject_version()
+    """``import sentinelwarden`` works with pyproject's version; every 01 §1 package imports."""
+    sentinelwarden = importlib.import_module("sentinelwarden")
+    assert sentinelwarden.__version__ == _pyproject_version()
     for name in _SUBPACKAGES:
-        importlib.import_module(f"supportagent.{name}")
+        importlib.import_module(f"sentinelwarden.{name}")
 
 
 def _pyproject_version() -> str:

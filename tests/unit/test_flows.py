@@ -13,9 +13,9 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from supportagent.domain.fieldpath import values_at
-from supportagent.domain.flow_trace import StageObservation, judge
-from supportagent.domain.model.flow import Flow
+from sentinelwarden.domain.fieldpath import values_at
+from sentinelwarden.domain.flow_trace import StageObservation, judge
+from sentinelwarden.domain.model.flow import Flow
 
 pytestmark = pytest.mark.unit
 
