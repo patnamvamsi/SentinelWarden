@@ -14,11 +14,11 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from supportagent.adapters.files import git_catalog
-from supportagent.adapters.files.plugin_loader import load_registry, write_index
-from supportagent.bootstrap import PLUGINS_DIR, catalog_dirs, fetch_catalogs, load_catalogs
-from supportagent.config.schema import GitCatalog, PluginsConfig
-from supportagent.domain.errors import ConfigError
+from sentinelwarden.adapters.files import git_catalog
+from sentinelwarden.adapters.files.plugin_loader import load_registry, write_index
+from sentinelwarden.bootstrap import PLUGINS_DIR, catalog_dirs, fetch_catalogs, load_catalogs
+from sentinelwarden.config.schema import GitCatalog, PluginsConfig
+from sentinelwarden.domain.errors import ConfigError
 from tests.unit.test_triage_service import _shadow_config
 
 pytestmark = pytest.mark.unit

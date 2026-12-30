@@ -63,7 +63,8 @@ else
   url="sqlite:///$work/sa.db"
 fi
 
-export SUPPORTAGENT_DB_URL=$url SN_CLIENT_ID=x SN_CLIENT_SECRET=x OIDC_CLIENT_ID=x \
+# Releases before 1.0.0 were called supportagent (ADR-0036).
+export SENTINELWARDEN_DB_URL=$url SUPPORTAGENT_DB_URL=$url SN_CLIENT_ID=x SN_CLIENT_SECRET=x OIDC_CLIENT_ID=x \
   OIDC_CLIENT_SECRET=x PAGERDUTY_TOKEN=x
 SA_SESSION_SECRET=$(printf 's%.0s' $(seq 40))
 SA_MASTER_KEY_ENV=$(printf '0%.0s' $(seq 64))
@@ -72,11 +73,13 @@ export SA_SESSION_SECRET SA_MASTER_KEY_ENV
 # A tree's example config, runnable here: the example catalog, and a model
 # nobody listens on.
 config() {
+  local example="$1/sentinelwarden.example.yaml"
+  [ -f "$example" ] || example="$1/supportagent.example.yaml"
   sed -e 's#catalog: catalog/services.yaml#catalog: catalog/services.example.yaml#' \
     -e 's#^  provider: anthropic.*#  provider: ollama#' \
     -e 's#^  base_url: null.*#  base_url: http://127.0.0.1:9#' \
     -e 's#^  api_key_env: ANTHROPIC_API_KEY.*#  api_key_env: null#' \
-    "$1/supportagent.example.yaml" >"$2"
+    "$example" >"$2"
 }
 
 count() {
@@ -95,11 +98,13 @@ PY
 
 git worktree add --quiet --detach "$work/from" "$from"
 config "$work/from" "$work/from.yaml"
+cli=sentinelwarden
+[ -d "$work/from/src/$cli" ] || cli=supportagent
 (
   cd "$work/from"
   uv sync --frozen --quiet
-  uv run --frozen supportagent migrate --config "$work/from.yaml" >/dev/null 2>&1
-  uv run --frozen supportagent shadow import tests/data/shadow/incidents.jsonl \
+  uv run --frozen "$cli" migrate --config "$work/from.yaml" >/dev/null 2>&1
+  uv run --frozen "$cli" shadow import tests/data/shadow/incidents.jsonl \
     --config "$work/from.yaml" | tail -1
 )
 read -r cases events shadow <<<"$(count)"
@@ -110,7 +115,7 @@ if [ "$cases" -eq 0 ] || [ "$shadow" -eq 0 ]; then
 fi
 
 config "$here" "$work/head.yaml"
-uv run --project "$here" --frozen supportagent migrate --config "$work/head.yaml" >/dev/null
+uv run --project "$here" --frozen sentinelwarden migrate --config "$work/head.yaml" >/dev/null
 revision=$(uv run --project "$here" --frozen python - "$url" <<'PY'
 import sys
 import sqlalchemy as sa
@@ -133,7 +138,7 @@ if [ "$cases2" -lt "$cases" ] || [ "$events2" -lt "$events" ] || [ "$shadow2" -l
 fi
 echo "ok    nothing lost: $cases2 cases, $events2 events, $shadow2 shadow records"
 
-uv run --project "$here" --frozen supportagent stats --mode shadow --window all \
+uv run --project "$here" --frozen sentinelwarden stats --mode shadow --window all \
   --config "$work/head.yaml" >"$work/stats.txt"
 if ! grep -q "$shadow" "$work/stats.txt"; then
   echo "::error::stats after the upgrade doesn't show the $shadow imported records"

@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 
-from supportagent.app.rca import entail_variables
-from supportagent.bootstrap import load_entail_suite
-from supportagent.config.loader import load_config_offline
-from supportagent.evals.entail import EntailCase, EntailGates, Verdict, majority, run_entail
+from sentinelwarden.app.rca import entail_variables
+from sentinelwarden.bootstrap import load_entail_suite
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.evals.entail import EntailCase, EntailGates, Verdict, majority, run_entail
 
 _REPO = Path(__file__).resolve().parents[2]
 
@@ -59,7 +59,7 @@ def test_no_answer_counts_as_unknown() -> None:
 
 
 def test_suite_is_curated_across_verdicts_and_sent_as_rca_sends_it() -> None:
-    config = load_config_offline(_REPO / "supportagent.example.yaml")
+    config = load_config_offline(_REPO / "sentinelwarden.example.yaml")
     cases, gates = load_entail_suite(config)
     counts = {
         v: sum(c.expected == v for c in cases) for v in ("supports", "contradicts", "unknown")

@@ -18,31 +18,31 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.cel.check import CelCheck
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.approvals import ApprovalService
-from supportagent.app.gate import GateService
-from supportagent.app.outbox import OutboxWriter
-from supportagent.app.queries import AdminQueries, auto_timeline
-from supportagent.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
-from supportagent.app.setup import SetupService
-from supportagent.domain.auto import AutoConditions
-from supportagent.domain.errors import (
+from sentinelwarden.adapters.cel.check import CelCheck
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.approvals import ApprovalService
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.outbox import OutboxWriter
+from sentinelwarden.app.queries import AdminQueries, auto_timeline
+from sentinelwarden.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
+from sentinelwarden.app.setup import SetupService
+from sentinelwarden.domain.auto import AutoConditions
+from sentinelwarden.domain.errors import (
     CheckUnevaluated,
     ConcurrencyConflict,
     DomainValidationError,
 )
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.catalog import Catalog
-from supportagent.domain.model.runbook import RcaBudget
-from supportagent.domain.rbac import RoleGrant
-from supportagent.domain.readiness import ReadinessPolicy
-from supportagent.domain.roles import Role
-from supportagent.domain.slots import SlotName
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.catalog import Catalog
+from sentinelwarden.domain.model.runbook import RcaBudget
+from sentinelwarden.domain.rbac import RoleGrant
+from sentinelwarden.domain.readiness import ReadinessPolicy
+from sentinelwarden.domain.roles import Role
+from sentinelwarden.domain.slots import SlotName
 from tests.integration.test_sop_requests_db import _SOP, _docs
 from tests.integration.test_wp110_rca import _ROUTED
 from tests.unit.test_rca import (

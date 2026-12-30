@@ -13,10 +13,10 @@ from typing import Any
 import pytest
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.stats import StatsService, parse_window, percentile
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.stats import wilson_lower_bound
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.stats import StatsService, parse_window, percentile
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.stats import wilson_lower_bound
 
 T0 = 1_790_000_000  # alert time base (epoch seconds)
 

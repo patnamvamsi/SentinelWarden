@@ -13,10 +13,10 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.bootstrap import discovery_rules, load_plugins
-from supportagent.domain.graph import EdgeFact, NodeFact, build
-from supportagent.domain.model.plugin import Discovery, DiscoveryRule
+from sentinelwarden.adapters.files.graph_extract import structured_facts
+from sentinelwarden.bootstrap import discovery_rules, load_plugins
+from sentinelwarden.domain.graph import EdgeFact, NodeFact, build
+from sentinelwarden.domain.model.plugin import Discovery, DiscoveryRule
 
 pytestmark = pytest.mark.unit
 
@@ -128,7 +128,7 @@ def test_a_rule_that_can_not_work_is_refused_when_the_manifest_loads(
 def test_the_core_names_no_live_capability() -> None:
     """The mappings live in plugins now: the extractor has no per-capability branch."""
     source = (
-        Path(__file__).resolve().parents[2] / "src/supportagent/adapters/files/graph_extract.py"
+        Path(__file__).resolve().parents[2] / "src/sentinelwarden/adapters/files/graph_extract.py"
     ).read_text(encoding="utf-8")
     for capability in (
         "k8s.workloads",

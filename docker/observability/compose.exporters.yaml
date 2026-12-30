@@ -1,5 +1,5 @@
 # Opt-in exporters for a Compose-run system (WP-212, ADR-0022 §4): the
-# signals SupportAgent's onboarding discovers and its detectors read. Each
+# signals SentinelWarden's onboarding discovers and its detectors read. Each
 # exporter has a profile, so a deployment runs only what its stack has:
 #
 #   COMPOSE_PROFILES=containers,host,postgres,kafka,redis,http,alerts \
@@ -101,19 +101,19 @@ services:
     volumes:
       - ${ALERTMANAGER_CONFIG:-./alertmanager/alertmanager.yml}:/etc/alertmanager/alertmanager.yml:ro
       - alertmanager-data:/alertmanager
-    # SupportAgent's bearer token, for the receiver's credentials_file (README).
-    secrets: [supportagent_token]
+    # SentinelWarden's bearer token, for the receiver's credentials_file (README).
+    secrets: [sentinelwarden_token]
     restart: unless-stopped
 
 networks:
   target:
-    name: ${EXPORTERS_TARGET_NETWORK:-supportagent-observability_default}
+    name: ${EXPORTERS_TARGET_NETWORK:-sentinelwarden-observability_default}
     external: true
 
 secrets:
   pg_exporter_password:
     file: ${PG_EXPORTER_PASSWORD_FILE:-./exporters/no-password}
-  supportagent_token:
+  sentinelwarden_token:
     file: ${ALERTMANAGER_TOKEN_FILE:-./alertmanager/no-token}
 
 volumes:

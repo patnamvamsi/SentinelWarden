@@ -16,9 +16,9 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.files.eval_loader import load_yaml_document
-from supportagent.adapters.files.plugin_loader import load_registry, write_index
-from supportagent.bootstrap import (
+from sentinelwarden.adapters.files.eval_loader import load_yaml_document
+from sentinelwarden.adapters.files.plugin_loader import load_registry, write_index
+from sentinelwarden.bootstrap import (
     _REPO_ROOT,
     ONBOARDING_DIR,
     PLUGINS_DIR,
@@ -26,8 +26,8 @@ from supportagent.bootstrap import (
     install_from_catalog,
     onboard_run,
 )
-from supportagent.domain.errors import ConfigError, LLMUnavailable
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.domain.errors import ConfigError, LLMUnavailable
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.api_support import TENANT
 from tests.unit.test_autopilot import _transports
 from tests.unit.test_ingest import _ENV, _manifest
@@ -87,7 +87,7 @@ def world(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[dict[str,
         )
     write_index(root)
     write_index(catalog)
-    monkeypatch.setenv("SUPPORTAGENT_PLUGINS_DIR", str(root))
+    monkeypatch.setenv("SENTINELWARDEN_PLUGINS_DIR", str(root))
     _catalog_of.cache_clear()
     yield {"root": root, "catalog": catalog, "packs": packs, "tmp": tmp_path}
     _catalog_of.cache_clear()
@@ -143,7 +143,7 @@ def test_without_auto_install_each_detected_plugin_waits_for_approval(
     sense = next(s for s in status.steps if s.step == "sense")
     assert (sense.state, sense.on) == ("blocked", "user")
     asked = {n.how for n in status.needs if n.kind == "plugin"}
-    assert {f"supportagent plugin install {p}" for p in _MOVED} <= asked
+    assert {f"sentinelwarden plugin install {p}" for p in _MOVED} <= asked
     assert not any((world["root"] / p).exists() for p in _MOVED)
     result = install_from_catalog(
         _config(world, "none"), "mongodb", provider=_LabOnly(world["catalog"])
@@ -151,8 +151,8 @@ def test_without_auto_install_each_detected_plugin_waits_for_approval(
     assert result.status == "evaluated"
     again = _run(world, "none", db, clock)
     asked = {n.how for n in again.needs if n.kind == "plugin"}
-    assert "supportagent plugin install mongodb" not in asked
-    assert "supportagent plugin install nodejs" in asked
+    assert "sentinelwarden plugin install mongodb" not in asked
+    assert "sentinelwarden plugin install nodejs" in asked
 
 
 def test_an_installed_plugin_is_pinned_whole(world: dict[str, Path]) -> None:

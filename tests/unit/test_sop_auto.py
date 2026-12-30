@@ -7,20 +7,20 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.app.propose import rca_page_spec, retraction_spec
-from supportagent.bootstrap import list_sop_steps, request_sop_auto
-from supportagent.domain.auto import (
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.app.propose import rca_page_spec, retraction_spec
+from sentinelwarden.bootstrap import list_sop_steps, request_sop_auto
+from sentinelwarden.domain.auto import (
     REVERTS,
     AutoConditions,
     AutoEvidence,
     auto_refusals,
     reason,
 )
-from supportagent.domain.errors import ConfigError, DomainValidationError
-from supportagent.domain.kinds import CUSTOMER_FACING_KINDS, ActionKind
-from supportagent.domain.model.action import ActionSpec, TargetRef
-from supportagent.domain.sop import SOP_KINDS
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError
+from sentinelwarden.domain.kinds import CUSTOMER_FACING_KINDS, ActionKind
+from sentinelwarden.domain.model.action import ActionSpec, TargetRef
+from sentinelwarden.domain.sop import SOP_KINDS
 
 pytestmark = pytest.mark.unit
 
@@ -95,7 +95,7 @@ def test_a_window_bounds_when_auto_mode_acts() -> None:
     """BL-054: days and hours in a zone; overnight spans belong to the day they start."""
     from datetime import UTC, datetime  # noqa: PLC0415
 
-    from supportagent.domain.auto import AutoWindow  # noqa: PLC0415
+    from sentinelwarden.domain.auto import AutoWindow  # noqa: PLC0415
 
     office = AutoWindow.parse("Mon-Fri 09:00-17:00 Europe/London")
     assert office.text() == "mon,tue,wed,thu,fri 09:00-17:00 Europe/London"
@@ -153,7 +153,7 @@ def test_a_retraction_is_a_fixed_note_of_the_same_kind_on_the_same_record() -> N
         "template_id": "retraction_v1",
         "retracts": "prop_9",
         "text": (
-            "Retraction: the SupportAgent note from SOP wiki:sop.md step roll-back "
+            "Retraction: the SentinelWarden note from SOP wiki:sop.md step roll-back "
             "(proposal prop_9) was posted in auto mode and is withdrawn; disregard it. "
             "Retracted by user_ada."
         ),
@@ -184,7 +184,7 @@ def test_the_page_note_counts_auto_steps_separately() -> None:
         sop_auto=2,
     )
     assert str(spec.payload["text"]).endswith(
-        "1 SOP step(s) await approval in SupportAgent. "
+        "1 SOP step(s) await approval in SentinelWarden. "
         "2 SOP step(s) ran in auto mode; each can be retracted."
     )
 

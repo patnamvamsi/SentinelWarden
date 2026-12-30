@@ -8,18 +8,18 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.retention import SqlRetention
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.app.retention import RetentionService
-from supportagent.bootstrap import build_worker
-from supportagent.domain.events import EventKind
-from supportagent.domain.model.event import Event
-from supportagent.entrypoints.worker.jobs import (
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.retention import SqlRetention
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.app.retention import RetentionService
+from sentinelwarden.bootstrap import build_worker
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.model.event import Event
+from sentinelwarden.entrypoints.worker.jobs import (
     ONBOARD_VERIFY_LEASE,
     PROPOSALS_EXPIRE_LEASE,
     RETENTION_SWEEP_LEASE,

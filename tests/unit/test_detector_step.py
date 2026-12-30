@@ -14,15 +14,15 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.bootstrap import (
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.bootstrap import (
     _UnrecordedProvider,
     detector_review_for,
     onboarding_control_for,
     run_autopilot,
 )
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.signal_detectors import STEP_S, Signals
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.signal_detectors import STEP_S, Signals
 from tests.unit.api_support import ADA, BOB, login, make_client
 from tests.unit.test_in_instance_onboarding import _config, _manifest, _source
 

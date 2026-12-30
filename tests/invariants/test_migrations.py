@@ -21,13 +21,13 @@ from sqlalchemy import inspect as sa_inspect
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from supportagent.adapters.db.engine import make_engine
-from supportagent.adapters.db.tables import metadata
-from supportagent.bootstrap import run_migrations
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.events import EventKind
-from supportagent.domain.lifecycle import CaseStatus
-from supportagent.domain.severity import Severity
+from sentinelwarden.adapters.db.engine import make_engine
+from sentinelwarden.adapters.db.tables import metadata
+from sentinelwarden.bootstrap import run_migrations
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.events import EventKind
+from sentinelwarden.domain.lifecycle import CaseStatus
+from sentinelwarden.domain.severity import Severity
 
 # 10-wp / 03 §4: the exact table set at head (0001 .. 0007, plus the
 # alembic bookkeeping table).

@@ -14,13 +14,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.app import system_view
-from supportagent.app.graph import GraphBuild
-from supportagent.app.graph_review import GraphReview
-from supportagent.domain.graph import build
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.files.graph_extract import structured_facts
+from sentinelwarden.app import system_view
+from sentinelwarden.app.graph import GraphBuild
+from sentinelwarden.app.graph_review import GraphReview
+from sentinelwarden.domain.graph import build
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.test_code_layer import _declared, _system
 
@@ -110,7 +110,7 @@ def test_defined_not_running_marked(
     ranked = [c.id for c in system_view.overview(facts, ["feed", "broker"]).components]
     assert ranked.index("service:trader") > ranked.index("service:broker"), "running first"
 
-    from supportagent.app.detector_review import DetectorReview, DetectorReviewStore  # noqa: PLC0415
+    from sentinelwarden.app.detector_review import DetectorReview, DetectorReviewStore  # noqa: PLC0415
 
     DetectorReview(
         DetectorReviewStore(uow=SqlUnitOfWork(db), clock=clock, tenant_id=TENANT), clock

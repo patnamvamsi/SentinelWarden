@@ -14,20 +14,20 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.events import SqlEventSink
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.gate import GateService
-from supportagent.app.outbox import OutboxWriter
-from supportagent.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.knowledge import DocMeta, KnowledgeIndex, chunk_document
-from supportagent.domain.model.catalog import Catalog
-from supportagent.domain.model.runbook import RcaBudget
-from supportagent.domain.slots import SlotName
-from supportagent.domain.sop import Sop, SopStep
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.events import SqlEventSink
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.outbox import OutboxWriter
+from sentinelwarden.app.rca import BufferedEvents, DocPolicy, Knowledge, RcaJob, RcaService
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.knowledge import DocMeta, KnowledgeIndex, chunk_document
+from sentinelwarden.domain.model.catalog import Catalog
+from sentinelwarden.domain.model.runbook import RcaBudget
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.sop import Sop, SopStep
 from tests.integration.test_bl034_assisted import _seed_grant
 from tests.integration.test_wp110_rca import _ROUTED
 from tests.unit.test_rca import (
@@ -182,7 +182,7 @@ def test_rca_result_attached_to_the_open_page_from_allowlisted_fields(
     payload = json.loads(payload_json)
     assert payload["template_id"] == "enrich_page_rca_v1"
     assert payload["integration"] == "pagerduty:payroll" and payload["source_ref"] == "sys-2"
-    assert payload["text"].startswith("SupportAgent RCA for case case_2: SUPPORTED.")
+    assert payload["text"].startswith("SentinelWarden RCA for case case_2: SUPPORTED.")
     assert "Cause recent_change_push, confirmed by gha.recent_runs." in payload["text"]
     assert "1 SOP step(s) await approval" in payload["text"]
     assert [tuple(r) for r in sends] == [("enrich_page", "grnt_page")]

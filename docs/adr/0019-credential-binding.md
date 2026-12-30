@@ -17,7 +17,7 @@ Approving a request recorded intent only. Nothing took the credential, nothing r
 
 ### 1. Binding is a separate step from approving
 
-A person approves a request in `/ui/onboarding/requests`, then binds its credential from a terminal: `supportagent onboard bind <id>`. The credential is read from a hidden prompt or from `--stdin`. It is never typed into a web page, echoed back, or logged.
+A person approves a request in `/ui/onboarding/requests`, then binds its credential from a terminal: `sentinelwarden onboard bind <id>`. The credential is read from a hidden prompt or from `--stdin`. It is never typed into a web page, echoed back, or logged.
 
 Binding:
 1. looks up the plugin's contract as it is installed now, not as the plan quoted it;
@@ -63,7 +63,7 @@ The tool registry adds the vault's credentials to their backend:
 
 ### 6. Keeping it true
 
-Privileges change after binding: a DBA grants a role, an admin adds a tag. `supportagent onboard verify` runs every bound credential's probes again. If one can now write, its credential is taken out of the vault and its request reopens with why. It exits non-zero when any credential was unbound, so a scheduler can alert on it. The worker runs it as `onboard.verify` every `onboarding.verify_interval_h` (default 24 hours).
+Privileges change after binding: a DBA grants a role, an admin adds a tag. `sentinelwarden onboard verify` runs every bound credential's probes again. If one can now write, its credential is taken out of the vault and its request reopens with why. It exits non-zero when any credential was unbound, so a scheduler can alert on it. The worker runs it as `onboard.verify` every `onboarding.verify_interval_h` (default 24 hours).
 
 ## Consequences
 

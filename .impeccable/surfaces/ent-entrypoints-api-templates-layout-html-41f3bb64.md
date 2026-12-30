@@ -1,8 +1,8 @@
 ---
 version: 1
 slug: "ent-entrypoints-api-templates-layout-html-41f3bb64"
-primary_target: "src/supportagent/entrypoints/api/templates/layout.html"
-related_targets: ["src/supportagent/entrypoints/api/templates/system.html","src/supportagent/entrypoints/api/templates/case.html","src/supportagent/entrypoints/api/templates/trace.html"]
+primary_target: "src/sentinelwarden/entrypoints/api/templates/layout.html"
+related_targets: ["src/sentinelwarden/entrypoints/api/templates/system.html","src/sentinelwarden/entrypoints/api/templates/case.html","src/sentinelwarden/entrypoints/api/templates/trace.html"]
 ---
 
 ## Scope

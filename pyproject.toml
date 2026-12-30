@@ -1,7 +1,7 @@
 [project]
-name = "supportagent"
+name = "sentinelwarden"
 version = "1.0.0"
-description = "SupportAgent — an application support analyst. The docs/ tree is the product; this is the v0.0 walking skeleton."
+description = "SentinelWarden — an application support analyst. The docs/ tree is the product; this is the v0.0 walking skeleton."
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
@@ -10,7 +10,7 @@ license-files = ["LICENSE", "NOTICE"]
 # both pin 3.12, so a 3.13 interpreter is a deliberate change, not a
 # silent upgrade.
 requires-python = ">=3.12,<3.13"
-authors = [{ name = "SupportAgent team" }]
+authors = [{ name = "SentinelWarden team" }]
 # Runtime dependency allowlist per 05 §1 — adding anything else requires an ADR.
 dependencies = [
     "fastapi>=0.115",
@@ -62,14 +62,14 @@ dev = [
 ]
 
 [project.scripts]
-supportagent = "supportagent.entrypoints.cli.main:app"
+sentinelwarden = "sentinelwarden.entrypoints.cli.main:app"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/supportagent"]
+packages = ["src/sentinelwarden"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -95,8 +95,8 @@ markers = [
     # ServiceNow re-recording selection (04 §3, `make record-sn`). Declared
     # now because `--strict-markers` makes an undeclared marker an error.
     "sn: ServiceNow re-recording against a developer instance (04 §3)",
-    "e2e: supportagent run in Docker + FakeServiceNow + FakeOIDC (04 §1)",
-    "faults: SUPPORTAGENT_FAULT_INJECT scenarios (INV-05)",
+    "e2e: sentinelwarden run in Docker + FakeServiceNow + FakeOIDC (04 §1)",
+    "faults: SENTINELWARDEN_FAULT_INJECT scenarios (INV-05)",
     "soak: 1,000-alert storm (ARCH §19)",
     "pitr: Litestream point-in-time restore of the SQLite store (WP-208, ARCH §8.1)",
     "eval_smoke: 25-50 case wiring + invariants suite (04 §1)",
@@ -105,14 +105,14 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["src/supportagent"]
+source = ["src/sentinelwarden"]
 
 [tool.mutmut]
 # The nightly mutation job (04 §6) targets the domain kernel, whose
 # unit/property tests must kill the mutants. mutmut 3.8.0's `run` CLI has
 # no `--paths-to-mutate` flag, so the target comes from this section.
 # `source_paths` is the 3.8.0 key (`paths_to_mutate` is deprecated).
-source_paths = ["src/supportagent/domain"]
+source_paths = ["src/sentinelwarden/domain"]
 
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]

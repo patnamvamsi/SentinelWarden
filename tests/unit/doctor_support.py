@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP
 
-INTEGRATION_USER = "svc_supportagent"
+INTEGRATION_USER = "svc_sentinelwarden"
 WHEN = datetime(2026, 10, 19, 9, 0, tzinfo=UTC)
 
 

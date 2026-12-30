@@ -13,18 +13,18 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.files.pack_loader import load_pack_set
-from supportagent.app.rca import RcaCase
-from supportagent.bootstrap import (
+from sentinelwarden.adapters.files.pack_loader import load_pack_set
+from sentinelwarden.app.rca import RcaCase
+from sentinelwarden.bootstrap import (
     KNOWN_TOOL_SCHEMAS,
     LabPipeline,
     build_rca_knowledge,
     load_lab,
     load_plugins,
 )
-from supportagent.domain.model.catalog import ServiceEntry
-from supportagent.domain.packs import PackSet
-from supportagent.evals.lab import LabScenario, run_lab
+from sentinelwarden.domain.model.catalog import ServiceEntry
+from sentinelwarden.domain.packs import PackSet
+from sentinelwarden.evals.lab import LabScenario, run_lab
 from tests.unit.test_lab import _config
 from tests.unit.test_python_postgres_pack import _Oracle
 
@@ -127,7 +127,7 @@ def test_stack_runbooks_merge_database_first() -> None:
 
 
 def test_merged_step_ids_stay_unique() -> None:
-    from supportagent.app.rca import _merged  # noqa: PLC0415
+    from sentinelwarden.app.rca import _merged  # noqa: PLC0415
 
     kb = build_rca_knowledge(_config(), registered=KNOWN_TOOL_SCHEMAS)
     by_id = {r.id: (r, c) for r, c in kb.runbooks}

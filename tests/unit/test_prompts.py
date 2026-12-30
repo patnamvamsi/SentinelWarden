@@ -19,9 +19,9 @@ from pathlib import Path
 import jinja2.exceptions
 import pytest
 
-from supportagent.adapters.llm.prompts import PromptRegistry
-from supportagent.domain.errors import ConfigError
-from supportagent.domain.slots import SLOT_VARIABLES, SlotName
+from sentinelwarden.adapters.llm.prompts import PromptRegistry
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.domain.slots import SLOT_VARIABLES, SlotName
 
 
 def test_prompt_untrusted_closing_tag_escaped(prompt_registry: PromptRegistry) -> None:

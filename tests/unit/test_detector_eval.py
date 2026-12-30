@@ -11,14 +11,14 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.system.ids import UlidIdGenerator
-from supportagent.app.detector_eval import SOURCE
-from supportagent.app.detector_review import DetectorReview, DetectorReviewStore
-from supportagent.bootstrap import detector_evaluator_for
-from supportagent.domain.errors import ToolError
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.signal_detectors import SignalDetector
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.system.ids import UlidIdGenerator
+from sentinelwarden.app.detector_eval import SOURCE
+from sentinelwarden.app.detector_review import DetectorReview, DetectorReviewStore
+from sentinelwarden.bootstrap import detector_evaluator_for
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.signal_detectors import SignalDetector
 from tests.unit.api_support import TENANT
 from tests.unit.test_triage_service import _shadow_config
 
@@ -80,10 +80,10 @@ def _setup(db: Any, clock: Any) -> tuple[Any, _Signals, DetectorReview]:
 
 def _queued(db: Any) -> list[AlertEvent]:
     """What the evaluator put into the webhook inbox, decrypted as the drainer would."""
-    from supportagent.adapters.crypto.aead import Aead  # noqa: PLC0415
-    from supportagent.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
-    from supportagent.adapters.db.repos.webhooks import WebhookInbox  # noqa: PLC0415
-    from supportagent.adapters.system.clock import SystemClock  # noqa: PLC0415
+    from sentinelwarden.adapters.crypto.aead import Aead  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.webhooks import WebhookInbox  # noqa: PLC0415
+    from sentinelwarden.adapters.system.clock import SystemClock  # noqa: PLC0415
 
     uow = SqlUnitOfWork(db)
     inbox = WebhookInbox(uow, Aead(master_key=_KEY, keys=SqlKeyStore(uow), clock=SystemClock()))

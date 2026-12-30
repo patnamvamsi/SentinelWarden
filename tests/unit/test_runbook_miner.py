@@ -15,12 +15,12 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from supportagent.adapters.cel.check import CelCheckCompiler
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.app.runbook_versions import RunbookVersions, parse_doc
-from supportagent.domain.errors import ConfigError, DomainValidationError
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.runbook_mine import Recurrence, draft_doc, mine
+from sentinelwarden.adapters.cel.check import CelCheckCompiler
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.app.runbook_versions import RunbookVersions, parse_doc
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.runbook_mine import Recurrence, draft_doc, mine
 
 pytestmark = pytest.mark.unit
 
@@ -236,7 +236,7 @@ def _seed(  # noqa: PLR0913 — one case's outcome fields
 def test_an_admin_deploys_and_rolls_back_from_the_page(
     db: Any, clock: Any, ids: Any, master_key: bytes
 ) -> None:
-    from supportagent.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
     from tests.unit.api_support import ADA, login, make_client  # noqa: PLC0415
 
     for n in range(1, 5):

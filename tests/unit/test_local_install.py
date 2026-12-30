@@ -6,7 +6,9 @@
 from __future__ import annotations
 
 import json
+import shutil
 import stat
+import subprocess
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -16,15 +18,15 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
-from supportagent.adapters.fakes.demo_servicenow import add_incident, build, seed_healthy
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.adapters.install.probes import (
+from sentinelwarden.adapters.fakes.demo_servicenow import add_incident, build, seed_healthy
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.adapters.install.probes import (
     ProbeError,
     confluence_space,
     list_models,
     servicenow_cis,
 )
-from supportagent.app.doctor.connectors.servicenow import (
+from sentinelwarden.app.doctor.connectors.servicenow import (
     AuditRetentionCheck,
     AuthCheck,
     HistoryAccessCheck,
@@ -32,9 +34,9 @@ from supportagent.app.doctor.connectors.servicenow import (
     JournalVisibilityCheck,
     RateLimitCheck,
 )
-from supportagent.bootstrap import ticket_connector
-from supportagent.config.loader import load_config
-from supportagent.config.local_install import (
+from sentinelwarden.bootstrap import ticket_connector
+from sentinelwarden.config.loader import load_config
+from sentinelwarden.config.local_install import (
     DEMO_SERVICES,
     Answers,
     ConfluenceAnswers,
@@ -50,9 +52,9 @@ from supportagent.config.local_install import (
     service_name,
     tenant_id,
 )
-from supportagent.domain.model.catalog import Catalog
-from supportagent.entrypoints.cli import init as wizard
-from supportagent.entrypoints.cli.main import app
+from sentinelwarden.domain.model.catalog import Catalog
+from sentinelwarden.entrypoints.cli import init as wizard
+from sentinelwarden.entrypoints.cli.main import app
 
 pytestmark = pytest.mark.unit
 
@@ -73,7 +75,7 @@ def _answers(**over: Any) -> Answers:
 def _write(tmp_path: Path, answers: Answers) -> dict[str, str]:
     generated = generated_secrets(answers.previous)
     env_text = render_env(answers, generated)
-    (tmp_path / "supportagent.yaml").write_text(render_config(answers))
+    (tmp_path / "sentinelwarden.yaml").write_text(render_config(answers))
     return parse_env(env_text)
 
 
@@ -90,7 +92,7 @@ def _write(tmp_path: Path, answers: Answers) -> dict[str, str]:
 def test_every_llm_choice_renders_a_config_that_loads(tmp_path: Path, llm: LlmAnswers) -> None:
     answers = _answers(llm=llm)
     env = _write(tmp_path, answers)
-    config = load_config(tmp_path / "supportagent.yaml", env)
+    config = load_config(tmp_path / "sentinelwarden.yaml", env)
     assert config.mode == "shadow"
     triage = {"classify", "propose_hypotheses", "entail"}
     onboarding = {"summarize_component", "extract_graph", "map_incidents"}
@@ -98,11 +100,11 @@ def test_every_llm_choice_renders_a_config_that_loads(tmp_path: Path, llm: LlmAn
     assert set(config.llm.slots) == triage | (onboarding if local else set())
     assert config.llm.base_url == llm.base_url
     assert config.identity.backchannel_url == "http://keycloak:8080"
-    assert config.identity.oidc_issuer == "http://localhost:8880/realms/supportagent"
+    assert config.identity.oidc_issuer == "http://localhost:8880/realms/sentinelwarden"
 
 
 def test_a_real_instance_with_oauth_confluence_and_pagerduty_loads(tmp_path: Path) -> None:
-    from supportagent.config.local_install import PagerDutyAnswers  # noqa: PLC0415
+    from sentinelwarden.config.local_install import PagerDutyAnswers  # noqa: PLC0415
 
     answers = _answers(
         servicenow=ServiceNowAnswers(
@@ -118,7 +120,7 @@ def test_a_real_instance_with_oauth_confluence_and_pagerduty_loads(tmp_path: Pat
         keycloak_port=8881,
     )
     env = _write(tmp_path, answers)
-    config = load_config(tmp_path / "supportagent.yaml", env)
+    config = load_config(tmp_path / "sentinelwarden.yaml", env)
     assert ticket_connector(config).auth.kind == "oauth_client_credentials"
     assert env["COMPOSE_PROFILES"] == ""  # no demo instance
     assert config.knowledge.sources[0].kind == "confluence"
@@ -154,7 +156,62 @@ def test_generated_secrets_are_kept_on_a_rerun_and_the_db_url_follows() -> None:
     again = generated_secrets({**first, "unrelated": "x"})
     assert again == first
     env = parse_env(render_env(_answers(), again))
-    assert first["POSTGRES_PASSWORD"] in env["SUPPORTAGENT_DB_URL"]
+    assert first["POSTGRES_PASSWORD"] in env["SENTINELWARDEN_DB_URL"]
+
+
+def test_an_install_made_before_the_rename_keeps_its_data_and_sign_in(tmp_path: Path) -> None:
+    """ADR-0036: install.sh renames local/'s files; a later reconfigure keeps the old names."""
+    root = Path(__file__).parents[2]
+    shutil.copy(root / "install.sh", tmp_path / "install.sh")
+    local = tmp_path / "local"
+    (local / "keycloak").mkdir(parents=True)
+    db_url = "postgresql+psycopg://supportagent:pw@postgres:5432/supportagent"
+    env_file = local / ".env"
+    env_file.write_text(
+        "COMPOSE_PROJECT_NAME='supportagent-local'\nPOSTGRES_PASSWORD='pw'\n"
+        f"SUPPORTAGENT_DB_URL='{db_url}'\nOIDC_CLIENT_ID='supportagent'\n"
+        "SN_USER='svc_supportagent'\n"
+    )
+    env_file.chmod(0o600)
+    (local / "supportagent.yaml").write_text(
+        "database:\n  url_env: SUPPORTAGENT_DB_URL\nintegration_user: svc_supportagent\n"
+        "oidc_issuer: http://localhost:8880/realms/supportagent\n"
+    )
+    (local / "keycloak" / "supportagent-realm.json").write_text('{"realm": "supportagent"}')
+
+    for _ in range(2):  # the second run finds nothing left to rename
+        subprocess.run(  # noqa: S603
+            ["/bin/bash", str(tmp_path / "install.sh"), "help"], check=True, capture_output=True
+        )
+
+    assert (local / "sentinelwarden.yaml").read_text() == (
+        "database:\n  url_env: SENTINELWARDEN_DB_URL\nintegration_user: svc_supportagent\n"
+        "oidc_issuer: http://localhost:8880/realms/supportagent\n"
+    )
+    assert not (local / "supportagent.yaml").exists()
+    assert (local / "keycloak" / "sentinelwarden-realm.json").exists()
+    assert stat.S_IMODE(env_file.stat().st_mode) == 0o600
+    assert stat.S_IMODE((local / ".env.before-rename").stat().st_mode) == 0o600
+    env = parse_env(env_file.read_text())
+    assert env["SENTINELWARDEN_DB_URL"] == db_url
+    assert env["SN_USER"] == "svc_supportagent"
+
+    answers = _answers(previous=env)
+    generated = generated_secrets(env)
+    again = parse_env(render_env(answers, generated))
+    kept = ("COMPOSE_PROJECT_NAME", "SENTINELWARDEN_DB_URL", "OIDC_CLIENT_ID")
+    assert {k: again[k] for k in kept} == {k: env[k] for k in kept}
+    realm = json.loads(render_realm(answers, generated))
+    assert (realm["realm"], realm["clients"][0]["clientId"]) == ("supportagent", "supportagent")
+    assert "/realms/supportagent" in render_config(answers)
+
+
+def test_a_new_install_uses_the_new_name_throughout() -> None:
+    answers = _answers()
+    env = render_env(answers, generated_secrets({}))
+    rendered = env + render_config(answers) + render_realm(answers, generated_secrets({}))
+    assert "supportagent" not in rendered.lower()
+    assert "COMPOSE_PROJECT_NAME='sentinelwarden-local'" in env
 
 
 def test_a_value_that_cannot_be_quoted_is_refused() -> None:
@@ -207,7 +264,7 @@ def test_init_with_answers_writes_local_and_keeps_secrets_on_rerun(tmp_path: Pat
     env = parse_env((out / ".env").read_text())
     assert stat.S_IMODE((out / ".env").stat().st_mode) == 0o600
     assert env["COMPOSE_PROFILES"] == "demo" and env["SA_ADMIN_PASSWORD"] == "pw-1"
-    config = yaml.safe_load((out / "supportagent.yaml").read_text())
+    config = yaml.safe_load((out / "sentinelwarden.yaml").read_text())
     assert config["llm"]["base_url"] == "http://host.docker.internal:1234/v1"
     assert "api_key" not in (out / "answers.json").read_text()
 
@@ -290,7 +347,9 @@ def test_servicenow_probe_counts_cis_and_names_a_missing_user() -> None:
     for n in (0, 1, 3):  # core-db twice, payroll-api once
         add_incident(sn, n, now=now)
     t = SyncASGITransport(sn.app)
-    cis = servicenow_cis("https://x", headers={}, integration_user="svc_supportagent", transport=t)
+    cis = servicenow_cis(
+        "https://x", headers={}, integration_user="svc_sentinelwarden", transport=t
+    )
     counts = {c.name: c.incidents for c in cis}
     assert counts == {"core-db": 2, "payroll-api": 2}  # one is the seeded closed incident
     with pytest.raises(ProbeError, match="no user 'nobody'"):
@@ -361,8 +420,8 @@ def test_the_demo_feed_adds_incidents_updated_now(clock: Any) -> None:
 
 
 def test_a_local_model_with_a_frontier_one_for_onboarding(tmp_path: Path) -> None:
-    from supportagent.bootstrap import onboarding_llm  # noqa: PLC0415
-    from supportagent.config.local_install import FrontierAnswers  # noqa: PLC0415
+    from sentinelwarden.bootstrap import onboarding_llm  # noqa: PLC0415
+    from sentinelwarden.config.local_install import FrontierAnswers  # noqa: PLC0415
 
     llm = LlmAnswers(
         kind="local",
@@ -373,7 +432,7 @@ def test_a_local_model_with_a_frontier_one_for_onboarding(tmp_path: Path) -> Non
     answers = _answers(llm=llm)
     env = _write(tmp_path, answers)
     assert env["ONBOARDING_LLM_API_KEY"] == "sk-onb"
-    config = load_config(tmp_path / "supportagent.yaml", env)
+    config = load_config(tmp_path / "sentinelwarden.yaml", env)
     chosen = onboarding_llm(config)
     assert (chosen.provider, chosen.model_id, chosen.source) == (
         "anthropic",
@@ -382,7 +441,7 @@ def test_a_local_model_with_a_frontier_one_for_onboarding(tmp_path: Path) -> Non
     )
     assert config.llm.slots["classify"].model_id == "qwen/qwen3.8-27b"  # triage stays local
 
-    plain = load_config(tmp_path / "supportagent.yaml", env).model_copy(
+    plain = load_config(tmp_path / "sentinelwarden.yaml", env).model_copy(
         update={"llm": config.llm.model_copy(update={"onboarding": None})}
     )
     fallback = onboarding_llm(plain)
@@ -392,7 +451,7 @@ def test_a_local_model_with_a_frontier_one_for_onboarding(tmp_path: Path) -> Non
 def test_the_onboarding_model_must_be_pinned() -> None:
     from pydantic import ValidationError  # noqa: PLC0415
 
-    from supportagent.config.schema import OnboardingModel  # noqa: PLC0415
+    from sentinelwarden.config.schema import OnboardingModel  # noqa: PLC0415
 
     with pytest.raises(ValidationError, match="floating alias"):
         OnboardingModel.model_validate(
@@ -431,7 +490,7 @@ def test_the_wizard_offers_a_frontier_model_after_a_local_one(tmp_path: Path) ->
     assert result.exit_code == 0, result.output
     env = parse_env((out / ".env").read_text())
     assert env["ONBOARDING_LLM_API_KEY"] == "sk-onboarding"
-    config = yaml.safe_load((out / "supportagent.yaml").read_text())
+    config = yaml.safe_load((out / "sentinelwarden.yaml").read_text())
     assert config["llm"]["onboarding"]["model_id"] == "claude-sonnet-4-5-20250929"
     assert config["llm"]["base_url"] == "http://host.docker.internal:1234/v1"
     public = (out / "answers.json").read_text()
@@ -449,7 +508,7 @@ _COMMIT = "c0ffee" + "0" * 34
 
 
 def test_answers_that_onboard_a_system_write_a_system_yaml_that_loads(tmp_path: Path) -> None:
-    from supportagent.config.loader import load_system_manifest  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_system_manifest  # noqa: PLC0415
 
     answers = tmp_path / "answers.json"
     answers.write_text(
@@ -489,7 +548,7 @@ def test_answers_that_onboard_a_system_write_a_system_yaml_that_loads(tmp_path: 
     assert result.exit_code == 0, result.output
     env = parse_env((out / ".env").read_text())
     assert env["GITHUB_TOKEN"] == "gh-secret-token"
-    for written in ("system.yaml", "supportagent.yaml", "answers.json"):
+    for written in ("system.yaml", "sentinelwarden.yaml", "answers.json"):
         assert "gh-secret-token" not in (out / written).read_text(), written
 
     system = load_system_manifest(out / "system.yaml", env)
@@ -504,7 +563,7 @@ def test_answers_that_onboard_a_system_write_a_system_yaml_that_loads(tmp_path: 
     assert repo.repo == "github:acme-payments/*" and "**/pom.xml" in repo.paths
     assert repo.token is not None and repo.token.get_secret_value() == "gh-secret-token"
 
-    config = load_config(out / "supportagent.yaml", env)
+    config = load_config(out / "sentinelwarden.yaml", env)
     [catalog] = config.plugins.catalogs
     assert not isinstance(catalog, str)
     assert (catalog.git, catalog.ref, catalog.path) == (
@@ -516,21 +575,21 @@ def test_answers_that_onboard_a_system_write_a_system_yaml_that_loads(tmp_path: 
 
 
 def test_a_directory_catalogue_and_no_repositories_render_too(tmp_path: Path) -> None:
-    from supportagent.config.local_install import OnboardAnswers, render_system  # noqa: PLC0415
+    from sentinelwarden.config.local_install import OnboardAnswers, render_system  # noqa: PLC0415
 
     onboard = OnboardAnswers(
         system_id="billing",
         system_name="Billing",
         assignment_groups=("BILL",),
-        catalog="/srv/supportagent/catalog",
+        catalog="/srv/sentinelwarden/catalog",
     )
     answers = _answers(
         servicenow=ServiceNowAnswers(kind="basic", instance_url="https://a.service-now.com"),
         onboard=onboard,
     )
     env = _write(tmp_path, answers)
-    config = load_config(tmp_path / "supportagent.yaml", env)
-    assert config.plugins.catalogs == ["/srv/supportagent/catalog"]
+    config = load_config(tmp_path / "sentinelwarden.yaml", env)
+    assert config.plugins.catalogs == ["/srv/sentinelwarden/catalog"]
     assert "GITHUB_TOKEN" not in env
     raw = yaml.safe_load(render_system(answers) or "")
     assert raw["sources"] == {
@@ -539,7 +598,7 @@ def test_a_directory_catalogue_and_no_repositories_render_too(tmp_path: Path) ->
 
 
 def test_no_onboarding_writes_no_system_and_keeps_an_earlier_one(tmp_path: Path) -> None:
-    from supportagent.config.local_install import render_system  # noqa: PLC0415
+    from sentinelwarden.config.local_install import render_system  # noqa: PLC0415
 
     assert render_system(_answers()) is None
     out = tmp_path / "local"
@@ -562,7 +621,7 @@ def test_no_onboarding_writes_no_system_and_keeps_an_earlier_one(tmp_path: Path)
 
 def test_installer_alerts_only_answers(tmp_path: Path) -> None:
     """ADR-0023 §5: no ticket system; the code on this machine and the signals instead."""
-    from supportagent.config.loader import load_system_manifest  # noqa: PLC0415
+    from sentinelwarden.config.loader import load_system_manifest  # noqa: PLC0415
 
     answers = tmp_path / "answers.json"
     answers.write_text(
@@ -584,10 +643,10 @@ def test_installer_alerts_only_answers(tmp_path: Path) -> None:
     result = CliRunner().invoke(app, ["init", "--dir", str(out), "--answers", str(answers)])
     assert result.exit_code == 0, result.output
     env = parse_env((out / ".env").read_text())
-    assert env["SA_SYSTEM_DIR"] == "/home/ada/trading" and env["SUPPORTAGENT_ALERTMANAGER_TOKEN"]
+    assert env["SA_SYSTEM_DIR"] == "/home/ada/trading" and env["SENTINELWARDEN_ALERTMANAGER_TOKEN"]
     assert "SN_PASSWORD" not in env and env["COMPOSE_PROFILES"] == ""
 
-    config = load_config(out / "supportagent.yaml", env)
+    config = load_config(out / "sentinelwarden.yaml", env)
     assert config.servicenow is None and config.mode == "shadow"
     assert [w.source for w in config.webhooks] == ["alertmanager"], "alerts are the intake"
     assert config.tools.prometheus is not None and config.tools.loki is not None
@@ -629,8 +688,8 @@ def test_installer_jira_answers(tmp_path: Path) -> None:
     assert result.exit_code == 0, result.output
     env = parse_env((out / ".env").read_text())
     assert env["JIRA_USER"] == "bot@acme.test" and env["JIRA_API_TOKEN"] == "jira-token-fake"
-    assert "jira-token-fake" not in (out / "supportagent.yaml").read_text(), "secrets by *_env"
-    config = load_config(out / "supportagent.yaml", env)
+    assert "jira-token-fake" not in (out / "sentinelwarden.yaml").read_text(), "secrets by *_env"
+    config = load_config(out / "sentinelwarden.yaml", env)
     assert config.servicenow is None and config.jira is not None
     assert config.jira.integration_account_id == "acct-bot" and config.jira.projects == ["SUP"]
     assert config.jira.service_field == "customfield_10050"

@@ -14,22 +14,22 @@ from typing import Any
 import pytest
 import sqlalchemy as sa
 
-from supportagent.adapters.db.repos.outbox import OutboxRepo
-from supportagent.adapters.fakes.control import FakeContainerControl
-from supportagent.adapters.fakes.servicenow import FakeServiceNow
-from supportagent.app.approvals import ApprovalService
-from supportagent.app.gate import GateService
-from supportagent.app.handlers import HANDLERS, build_system_handlers
-from supportagent.app.outbox import OutboxExecutor, OutboxWriter
-from supportagent.app.runbook_run import RunbookSteps
-from supportagent.domain.kinds import ActionKind
-from supportagent.domain.knowledge import DocMeta
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.model.knowledge import SopMatter
-from supportagent.domain.rbac import RoleGrant
-from supportagent.domain.roles import Role
-from supportagent.domain.runbook_run import ContainerState, done, precondition
-from supportagent.domain.sop import Sop, SopMatch
+from sentinelwarden.adapters.db.repos.outbox import OutboxRepo
+from sentinelwarden.adapters.fakes.control import FakeContainerControl
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow
+from sentinelwarden.app.approvals import ApprovalService
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.app.handlers import HANDLERS, build_system_handlers
+from sentinelwarden.app.outbox import OutboxExecutor, OutboxWriter
+from sentinelwarden.app.runbook_run import RunbookSteps
+from sentinelwarden.domain.kinds import ActionKind
+from sentinelwarden.domain.knowledge import DocMeta
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.model.knowledge import SopMatter
+from sentinelwarden.domain.rbac import RoleGrant
+from sentinelwarden.domain.roles import Role
+from sentinelwarden.domain.runbook_run import ContainerState, done, precondition
+from sentinelwarden.domain.sop import Sop, SopMatch
 
 pytestmark = pytest.mark.unit
 
@@ -240,7 +240,7 @@ def test_a_step_with_no_container_is_not_proposed(world: World) -> None:
 
 
 def test_system_kinds_are_never_grant_approved() -> None:
-    from supportagent.domain.kinds import KIND_META, SYSTEM_KINDS  # noqa: PLC0415
+    from sentinelwarden.domain.kinds import KIND_META, SYSTEM_KINDS  # noqa: PLC0415
 
     assert all(KIND_META[k].paths.startswith("approval only") for k in SYSTEM_KINDS)
 
@@ -272,7 +272,7 @@ def test_preconditions_and_effects(
 def test_the_approver_sees_the_dry_run_and_the_case_its_runbook(
     world: World, db: Any, clock: Any, ids: Any, master_key: bytes
 ) -> None:
-    from supportagent.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.oidc import FakeOIDC  # noqa: PLC0415
     from tests.unit.api_support import ADA, login, make_client  # noqa: PLC0415
 
     world.runbooks.start(CASE, TRACE, _matches(world.sop), "rca_1")

@@ -15,23 +15,23 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.onboarding_control import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.onboarding_control import (
     STALE_RUN_S,
     OnboardingControl,
     OnboardingControlStore,
 )
-from supportagent.bootstrap import (
+from sentinelwarden.bootstrap import (
     _UnrecordedProvider,
     api_context_for,
     onboarding_control_for,
     run_autopilot,
     validate_manifest_text,
 )
-from supportagent.domain.errors import DomainValidationError
-from supportagent.entrypoints.api.app import create_app
-from supportagent.entrypoints.worker.jobs import AutopilotJob, JobResult
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.entrypoints.api.app import create_app
+from sentinelwarden.entrypoints.worker.jobs import AutopilotJob, JobResult
 from tests.unit.api_support import ADA, MARKER, SECRET, TENANT, catalog, login
 from tests.unit.test_triage_service import _shadow_config
 
@@ -208,8 +208,8 @@ def test_the_job_runs_beside_the_loop_and_holds_its_lease() -> None:
 def test_an_installer_sets_the_system_without_a_browser(
     tmp_path: Path, db: Any, clock: Any
 ) -> None:
-    from supportagent.bootstrap import onboard_system  # noqa: PLC0415
-    from supportagent.domain.errors import ConfigError  # noqa: PLC0415
+    from sentinelwarden.bootstrap import onboard_system  # noqa: PLC0415
+    from sentinelwarden.domain.errors import ConfigError  # noqa: PLC0415
 
     config = _config(tmp_path)
     path = tmp_path / "system.yaml"

@@ -49,7 +49,7 @@ def _repo(
     return tmp_path
 
 
-FINAL = "# SupportAgent 0.1.0\n\n## Migrations\n\nHead revision **`0002`**.\n"
+FINAL = "# SentinelWarden 0.1.0\n\n## Migrations\n\nHead revision **`0002`**.\n"
 
 
 def test_a_final_release_with_notes_naming_the_head(tmp_path: Path) -> None:
@@ -59,7 +59,7 @@ def test_a_final_release_with_notes_naming_the_head(tmp_path: Path) -> None:
 
 
 def test_a_release_candidate_may_still_be_a_draft(tmp_path: Path) -> None:
-    notes = "# SupportAgent 0.1.0 (draft)\n\nHead revision **`0002`**.\n"
+    notes = "# SentinelWarden 0.1.0 (draft)\n\nHead revision **`0002`**.\n"
     release = rc.check("v0.1.0rc1", _repo(tmp_path, "0.1.0rc1", notes))
     assert release.prerelease
     assert str(release.notes) == "docs/releases/0.1.0.md"

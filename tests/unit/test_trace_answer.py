@@ -14,15 +14,15 @@ from typing import Any
 
 import pytest
 
-from supportagent.app.rca import Budget, RcaArtifact, RcaCase
-from supportagent.app.trace_answer import TraceExplainer
-from supportagent.app.tracing import TraceRun
-from supportagent.domain.flow_answer import facts, template_answer
-from supportagent.domain.flow_trace import StageObservation, Verdict
-from supportagent.domain.model.catalog import Catalog, ServiceEntry
-from supportagent.domain.rca_reduce import Claim
-from supportagent.domain.slots import SlotName
-from supportagent.domain.trace import TraceContext
+from sentinelwarden.app.rca import Budget, RcaArtifact, RcaCase
+from sentinelwarden.app.trace_answer import TraceExplainer
+from sentinelwarden.app.tracing import TraceRun
+from sentinelwarden.domain.flow_answer import facts, template_answer
+from sentinelwarden.domain.flow_trace import StageObservation, Verdict
+from sentinelwarden.domain.model.catalog import Catalog, ServiceEntry
+from sentinelwarden.domain.rca_reduce import Claim
+from sentinelwarden.domain.slots import SlotName
+from sentinelwarden.domain.trace import TraceContext
 from tests.unit.test_flows import _flow
 from tests.unit.test_rca import ScriptedLLM
 

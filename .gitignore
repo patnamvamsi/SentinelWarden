@@ -38,6 +38,7 @@ evals/artifacts/*/
 !.claude/skills/
 
 # Local configs (BL-042)
+sentinelwarden.local.yaml
 supportagent.local.yaml
 
 # The local install (./install.sh): config, secrets, Keycloak realm, calibration

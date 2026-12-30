@@ -14,18 +14,18 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from supportagent.adapters.crypto.aead import Aead
-from supportagent.adapters.db.repos.blobs import SqlKeyStore
-from supportagent.adapters.db.repos.webhooks import WebhookInbox
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.webhooks import WebhookDrainer, WebhookSource
-from supportagent.bootstrap import api_context_for
-from supportagent.config.schema import Webhook
-from supportagent.domain.errors import DomainValidationError
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.severity import Severity
-from supportagent.domain.webhook import extract, signature, validate_mapping
-from supportagent.entrypoints.api.app import create_app
+from sentinelwarden.adapters.crypto.aead import Aead
+from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore
+from sentinelwarden.adapters.db.repos.webhooks import WebhookInbox
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.webhooks import WebhookDrainer, WebhookSource
+from sentinelwarden.bootstrap import api_context_for
+from sentinelwarden.config.schema import Webhook
+from sentinelwarden.domain.errors import DomainValidationError
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.severity import Severity
+from sentinelwarden.domain.webhook import extract, signature, validate_mapping
+from sentinelwarden.entrypoints.api.app import create_app
 from tests.unit.api_support import MARKER, SECRET, TENANT, catalog
 
 _SECRET = b"nagios-webhook-secret-0123456789abcdef"

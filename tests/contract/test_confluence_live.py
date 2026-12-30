@@ -2,10 +2,10 @@
 
 Opt-in; needs a site, a space key, the account email and a read-only API token:
 
-    SUPPORTAGENT_CONFLUENCE_URL=https://<site>.atlassian.net/wiki \\
-    SUPPORTAGENT_CONFLUENCE_SPACE=<key> \\
-    SUPPORTAGENT_CONFLUENCE_USER=<email> \\
-    SUPPORTAGENT_CONFLUENCE_TOKEN=... \\
+    SENTINELWARDEN_CONFLUENCE_URL=https://<site>.atlassian.net/wiki \\
+    SENTINELWARDEN_CONFLUENCE_SPACE=<key> \\
+    SENTINELWARDEN_CONFLUENCE_USER=<email> \\
+    SENTINELWARDEN_CONFLUENCE_TOKEN=... \\
     uv run pytest -m contract tests/contract/test_confluence_live.py
 """
 
@@ -16,15 +16,15 @@ import os
 import httpx
 import pytest
 
-from supportagent.adapters.knowledge.confluence import load_confluence_space, site_root
-from supportagent.adapters.llm.detectors import built_in_detectors
-from supportagent.adapters.llm.redact import Redactor
+from sentinelwarden.adapters.knowledge.confluence import load_confluence_space, site_root
+from sentinelwarden.adapters.llm.detectors import built_in_detectors
+from sentinelwarden.adapters.llm.redact import Redactor
 
 _ENV = (
-    "SUPPORTAGENT_CONFLUENCE_URL",
-    "SUPPORTAGENT_CONFLUENCE_SPACE",
-    "SUPPORTAGENT_CONFLUENCE_USER",
-    "SUPPORTAGENT_CONFLUENCE_TOKEN",
+    "SENTINELWARDEN_CONFLUENCE_URL",
+    "SENTINELWARDEN_CONFLUENCE_SPACE",
+    "SENTINELWARDEN_CONFLUENCE_USER",
+    "SENTINELWARDEN_CONFLUENCE_TOKEN",
 )
 
 pytestmark = [
@@ -42,9 +42,10 @@ def test_live_space_loads_as_cited_internal_chunks() -> None:
         seen.append(request.method)
 
     with httpx.Client(
-        base_url=site_root(os.environ["SUPPORTAGENT_CONFLUENCE_URL"]),
+        base_url=site_root(os.environ["SENTINELWARDEN_CONFLUENCE_URL"]),
         auth=httpx.BasicAuth(
-            os.environ["SUPPORTAGENT_CONFLUENCE_USER"], os.environ["SUPPORTAGENT_CONFLUENCE_TOKEN"]
+            os.environ["SENTINELWARDEN_CONFLUENCE_USER"],
+            os.environ["SENTINELWARDEN_CONFLUENCE_TOKEN"],
         ),
         headers={"Accept": "application/json"},
         event_hooks={"request": [record]},
@@ -52,7 +53,7 @@ def test_live_space_loads_as_cited_internal_chunks() -> None:
         loaded = load_confluence_space(
             client,
             space="live-wiki",
-            space_key=os.environ["SUPPORTAGENT_CONFLUENCE_SPACE"],
+            space_key=os.environ["SENTINELWARDEN_CONFLUENCE_SPACE"],
             redact=lambda t: redactor.redact(t).text,
             max_pages=25,
         )

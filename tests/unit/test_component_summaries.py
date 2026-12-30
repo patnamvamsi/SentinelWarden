@@ -14,20 +14,20 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.graph_extract import structured_facts
-from supportagent.adapters.files.workspace import Workspace
-from supportagent.app.component_summaries import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.files.graph_extract import structured_facts
+from sentinelwarden.adapters.files.workspace import Workspace
+from sentinelwarden.app.component_summaries import (
     ComponentSummaryStore,
     SummaryAnswer,
     summarize_components,
 )
-from supportagent.app.graph import GraphBuild
-from supportagent.app.graph_review import GraphReview
-from supportagent.bootstrap import onboard_graph
-from supportagent.domain.graph import build
-from supportagent.ports.llm import ProviderRequest, ProviderResponse
+from sentinelwarden.app.graph import GraphBuild
+from sentinelwarden.app.graph_review import GraphReview
+from sentinelwarden.bootstrap import onboard_graph
+from sentinelwarden.domain.graph import build
+from sentinelwarden.ports.llm import ProviderRequest, ProviderResponse
 from tests.unit.api_support import ADA, TENANT, login, make_client
 from tests.unit.test_code_layer import _declared, _system
 from tests.unit.test_in_instance_onboarding import _config
@@ -190,7 +190,7 @@ def test_onboarding_budget_enforced(tmp_path: Path, db: Any, clock: Any) -> None
     assert model.calls == 2, "the budget is spent after two calls; the rest aren't made"
     assert report.budget_spent and report.summaries is not None
     assert report.summaries.written == 2 and report.summaries.unwritten
-    from supportagent.bootstrap import _graph_detail  # noqa: PLC0415
+    from sentinelwarden.bootstrap import _graph_detail  # noqa: PLC0415
 
     assert "budget.llm_tokens" in _graph_detail(report)
 
@@ -207,7 +207,7 @@ def test_an_upgraded_step_runs_again_on_unchanged_sources(
     tmp_path: Path, db: Any, clock: Any, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A build that changes a step's work (summaries, here) re-runs it after an upgrade."""
-    import supportagent.bootstrap as boot  # noqa: PLC0415
+    import sentinelwarden.bootstrap as boot  # noqa: PLC0415
 
     config = _config(tmp_path)
     workspace = _workspace(tmp_path, budget=100000)

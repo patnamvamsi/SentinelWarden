@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# SupportAgent local install: one command from a fresh clone to a running agent.
+# SentinelWarden local install: one command from a fresh clone to a running agent.
 #
 #   ./install.sh                 set up: check this machine, build, ask the setup
 #                                questions, calibrate the model, start everything
@@ -23,9 +23,7 @@ ENV_FILE="$LOCAL/.env"
 COMPOSE_FILE="$ROOT/docker/local/compose.yaml"
 # One install per machine by default. COMPOSE_PROJECT_NAME and SA_IMAGE give a
 # second checkout (or a test) its own containers, volumes and image.
-PROJECT=${COMPOSE_PROJECT_NAME:-supportagent-local}
-IMAGE=${SA_IMAGE:-supportagent:local}
-export COMPOSE_PROJECT_NAME=$PROJECT SA_IMAGE=$IMAGE
+IMAGE=${SA_IMAGE:-sentinelwarden:local}
 MIN_COMPOSE=2.20
 export SA_UID SA_GID
 SA_UID=$(id -u)
@@ -65,9 +63,33 @@ envval() {
   sed -n "s/^$1=//p" "$ENV_FILE" | tail -1 | sed "s/^'\(.*\)'$/\1/"
 }
 
+# An install made before the rename (ADR-0036) has local/supportagent.yaml. Rename its
+# files and settings; its Compose project, database and sign-in realm keep their names,
+# so its data and accounts stay.
+adopt_old_name() {
+  [ -f "$LOCAL/supportagent.yaml" ] && [ ! -f "$LOCAL/sentinelwarden.yaml" ] || return 0
+  local f
+  for f in "$ENV_FILE" "$LOCAL/supportagent.yaml"; do
+    [ -f "$f" ] || continue
+    cp -p "$f" "$f.before-rename"
+    # Written back in place, so the file keeps its private mode.
+    sed -e 's/^SUPPORTAGENT_/SENTINELWARDEN_/' -e 's/_env: SUPPORTAGENT_/_env: SENTINELWARDEN_/' \
+      "$f.before-rename" >"$f"
+  done
+  [ ! -f "$LOCAL/keycloak/supportagent-realm.json" ] ||
+    mv "$LOCAL/keycloak/supportagent-realm.json" "$LOCAL/keycloak/sentinelwarden-realm.json"
+  mv "$LOCAL/supportagent.yaml" "$LOCAL/sentinelwarden.yaml"
+  ok "local/ updated for the new name, SentinelWarden (your data and sign-in are kept)"
+}
+
 version_ge() { # version_ge 2.24.1 2.20 -> true
   [ "$(printf '%s\n%s\n' "$2" "$1" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = "$2" ]
 }
+
+adopt_old_name
+PROJECT=${COMPOSE_PROJECT_NAME:-$(envval COMPOSE_PROJECT_NAME)}
+PROJECT=${PROJECT:-sentinelwarden-local}
+export COMPOSE_PROJECT_NAME=$PROJECT SA_IMAGE=$IMAGE
 
 port_in_use() {
   # lsof run without root misses a socket another user owns (Docker's proxy, say),
@@ -93,8 +115,8 @@ guard_owner() {
   other=$(docker ps -a --filter "label=com.docker.compose.project=$PROJECT" \
     --format '{{.Label "com.docker.compose.project.working_dir"}}' 2>/dev/null |
     sort -u | grep -vx "$ROOT/docker/local" | head -1 || true)
-  [ -z "$other" ] || die "the SupportAgent install on this machine belongs to another checkout: ${other%/docker/local}" \
-    "run ./install.sh from there, or give this one its own: COMPOSE_PROJECT_NAME=<name> SA_IMAGE=supportagent:<name> ./install.sh"
+  [ -z "$other" ] || die "the SentinelWarden install on this machine belongs to another checkout: ${other%/docker/local}" \
+    "run ./install.sh from there, or give this one its own: COMPOSE_PROJECT_NAME=<name> SA_IMAGE=sentinelwarden:<name> ./install.sh"
 }
 
 stack_running() { [ -f "$ENV_FILE" ] && [ -n "$(compose ps -q app 2>/dev/null)" ]; }
@@ -159,7 +181,7 @@ check_machine() { # prints findings; returns 1 if set-up can't go on
 # --- set-up -----------------------------------------------------------------------
 
 build_image() {
-  step "Building the SupportAgent image (the first build takes a few minutes)"
+  step "Building the SentinelWarden image (the first build takes a few minutes)"
   docker build -q -f docker/Dockerfile -t "$IMAGE" . >/dev/null || die "the image build failed" "run: docker build -f docker/Dockerfile -t $IMAGE ."
   ok "$IMAGE built"
 }
@@ -173,7 +195,7 @@ run_wizard() { # $1: optional answers file
   fi
   app_port=$(free_port "${app_port:-8800}")
   kc_port=$(free_port "${kc_port:-8880}")
-  [ "$app_port" = 8800 ] || warn "port 8800 is busy: SupportAgent will use $app_port"
+  [ "$app_port" = 8800 ] || warn "port 8800 is busy: SentinelWarden will use $app_port"
   [ "$kc_port" = 8880 ] || warn "port 8880 is busy: Keycloak will use $kc_port"
   mkdir -p "$LOCAL"
   local args=(init --in-container --dir local --app-port "$app_port" --keycloak-port "$kc_port")
@@ -195,14 +217,14 @@ run_wizard() { # $1: optional answers file
 # (a port, the password), import it again over the stored one. Keycloak is stopped
 # here; users added in its admin console are replaced, which reconfigure says.
 sync_realm() {
-  local realm="$LOCAL/keycloak/supportagent-realm.json" stamp="$LOCAL/keycloak/.imported" sum
+  local realm="$LOCAL/keycloak/sentinelwarden-realm.json" stamp="$LOCAL/keycloak/.imported" sum
   sum=$(cksum <"$realm" | awk '{print $1}')
   [ -f "$stamp" ] && [ "$(cat "$stamp")" = "$sum" ] && return 0
   if [ -f "$stamp" ] || [ -n "$(docker volume ls -q --filter "name=${PROJECT}_kcdata")" ]; then
     step "Updating the sign-in realm from your answers"
     if compose run --rm --no-deps -T keycloak import --dir /opt/keycloak/data/import --override true \
         >"$LOCAL/keycloak/import.log" 2>&1; then
-      ok "realm supportagent updated"
+      ok "realm $(envval OIDC_CLIENT_ID) updated"
     else
       warn "the realm update failed: sign-in may use the old settings"
       fix "details: local/keycloak/import.log"
@@ -219,7 +241,7 @@ calibrate() {
   local log="$LOCAL/evals/calibration.log"
   mkdir -p "$LOCAL/evals"
   if compose run --rm --no-deps -T app eval run --suite smoke --live --write-calibration \
-      --config local/supportagent.yaml --artifacts local/evals >"$log" 2>&1; then
+      --config local/sentinelwarden.yaml --artifacts local/evals >"$log" 2>&1; then
     ok "calibrated: $(grep -E 'accuracy|passed|pass' "$log" | tail -1 | sed 's/^ *//')"
   elif [ -f "$LOCAL/evals/calibration.json" ]; then
     warn "the smoke gate failed on this model, but the calibration was written"
@@ -234,16 +256,16 @@ calibrate() {
 wait_healthy() {
   local port
   port=$(envval SA_APP_PORT)
-  printf '  waiting for SupportAgent on http://localhost:%s ' "$port"
+  printf '  waiting for SentinelWarden on http://localhost:%s ' "$port"
   for _ in $(seq 1 90); do
     # Another server on the port would answer too: this install's app must be running.
     if [ -n "$(compose ps -q --status running app 2>/dev/null)" ] &&
         curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then
-      printf '\n'; ok "SupportAgent is up"; return 0
+      printf '\n'; ok "SentinelWarden is up"; return 0
     fi
     printf '.'; sleep 2
   done
-  printf '\n'; bad "SupportAgent did not come up in 3 minutes"
+  printf '\n'; bad "SentinelWarden did not come up in 3 minutes"
   fix "./install.sh doctor (and ./install.sh logs app)"
   return 1
 }
@@ -251,7 +273,7 @@ wait_healthy() {
 start_stack() {
   local demo=""
   [ "$(envval COMPOSE_PROFILES)" = demo ] && demo=", the demo ServiceNow"
-  step "Starting Postgres, Keycloak$demo and SupportAgent"
+  step "Starting Postgres, Keycloak$demo and SentinelWarden"
   printf '  %sthe first start downloads Postgres and Keycloak (about 600 MB)%s\n' "$D" "$N"
   up || warn "a container didn't start; doctor below says which"
   wait_healthy
@@ -262,15 +284,15 @@ summary() {
   port=$(envval SA_APP_PORT); kc=$(envval SA_KEYCLOAK_PORT)
   user=$(envval SA_ADMIN_USER); pass=$(envval SA_ADMIN_PASSWORD)
   [ "$(envval COMPOSE_PROFILES)" = demo ] && demo=$'    - The demo ServiceNow sends a new sample incident every 5 minutes.\n'
-  if grep -q "source: alertmanager" "$LOCAL/supportagent.yaml" 2>/dev/null; then
+  if grep -q "source: alertmanager" "$LOCAL/sentinelwarden.yaml" 2>/dev/null; then
     demo+="    - Alerts: point an Alertmanager webhook receiver at"$'\n'
     demo+="      http://<this machine>:${port}/api/v1/webhooks/alertmanager with a bearer token"$'\n'
-    demo+="      (SUPPORTAGENT_ALERTMANAGER_TOKEN in local/.env); its own detectors need nothing."$'\n'
+    demo+="      (SENTINELWARDEN_ALERTMANAGER_TOKEN in local/.env); its own detectors need nothing."$'\n'
   fi
 
   cat <<EOF
 
-${B}SupportAgent is running (shadow mode: it never writes to ServiceNow).${N}
+${B}SentinelWarden is running (shadow mode: it never writes to ServiceNow).${N}
 
   Open      ${B}http://localhost:${port}/ui${N}
   Sign in   ${B}${user}${N} / ${B}${pass}${N}   (the first sign-in becomes the admin)
@@ -289,8 +311,8 @@ onboard() { # ADR-0023: hand the system to the instance; it onboards it itself
   local name port
   name=$(sed -n 's/^  name: *//p' "$LOCAL/system.yaml" | head -1 | tr -d '"')
   port=$(envval SA_APP_PORT)
-  step "Handing ${name:-your system} to SupportAgent (read-only: it never writes to a source)"
-  if compose exec -T app supportagent onboard system --config local/supportagent.yaml \
+  step "Handing ${name:-your system} to SentinelWarden (read-only: it never writes to a source)"
+  if compose exec -T app sentinelwarden onboard system --config local/sentinelwarden.yaml \
       --set local/system.yaml --run >/dev/null; then
     ok "it reads the system now, in the background, and again every day"
     fix "follow it on http://localhost:${port}/ui/onboarding (what it needs from you is listed there)"
@@ -365,18 +387,18 @@ hint() { # a fix for an in-app doctor check: $1 its name, $2 its detail
     servicenow.integration_role) fix "the integration user should hold itil and nothing broader (no admin)" ;;
     servicenow.journal_visibility) fix "work notes must be readable by itil only; see docs/quickstart.md" ;;
     servicenow.*) fix "see docs/quickstart.md, 'The ServiceNow integration user'" ;;
-    paging) fix "optional: without PagerDuty, findings stay in SupportAgent (./install.sh reconfigure to add it)" ;;
+    paging) fix "optional: without PagerDuty, findings stay in SentinelWarden (./install.sh reconfigure to add it)" ;;
     knowledge) fix "Confluence: check the space key, email and API token (./install.sh reconfigure)" ;;
     automation_actors) fix "sign in and decide each candidate at /ui/setup" ;;
-    packs) fix "a pack under packs/ doesn't validate: supportagent pack validate packs/<id>" ;;
+    packs) fix "a pack under packs/ doesn't validate: sentinelwarden pack validate packs/<id>" ;;
     *) fix "details: docs/quickstart.md" ;;
   esac
 }
 
-in_app_doctor() { # runs SupportAgent's own checks inside the container; 1 if any FAIL
+in_app_doctor() { # runs SentinelWarden's own checks inside the container; 1 if any FAIL
   local out status=0 line mark name detail
-  if stack_running; then out=$(compose exec -T app supportagent doctor --config local/supportagent.yaml 2>&1) || status=$?
-  else out=$(compose run --rm --no-deps -T app doctor --config local/supportagent.yaml 2>&1) || status=$?; fi
+  if stack_running; then out=$(compose exec -T app sentinelwarden doctor --config local/sentinelwarden.yaml 2>&1) || status=$?
+  else out=$(compose run --rm --no-deps -T app doctor --config local/sentinelwarden.yaml 2>&1) || status=$?; fi
   while IFS= read -r line; do
     mark=${line%% *}; name=$(printf '%s' "$line" | awk '{print $2}')
     detail=$(printf '%s' "$line" | sed -E 's/^[A-Z]+ +[^ ]+ +//')
@@ -401,10 +423,10 @@ cmd_doctor() {
   if [ ! -f "$ENV_FILE" ]; then bad "not set up yet (no local/.env)"; fix "./install.sh"; return 1; fi
   local mode; mode=$(file_mode "$ENV_FILE")
   if [ "$mode" = 600 ]; then ok "local/.env (private)"; else warn "local/.env is mode $mode"; fix "chmod 600 local/.env"; fi
-  for f in supportagent.yaml catalog.yaml keycloak/supportagent-realm.json; do
+  for f in sentinelwarden.yaml catalog.yaml keycloak/sentinelwarden-realm.json; do
     if [ -f "$LOCAL/$f" ]; then ok "local/$f"; else bad "local/$f is missing"; fix "./install.sh reconfigure"; failed=1; fi
   done
-  for k in POSTGRES_PASSWORD SA_MASTER_KEY_ENV SA_SESSION_SECRET OIDC_CLIENT_SECRET SUPPORTAGENT_DB_URL; do
+  for k in POSTGRES_PASSWORD SA_MASTER_KEY_ENV SA_SESSION_SECRET OIDC_CLIENT_SECRET SENTINELWARDEN_DB_URL; do
     [ -n "$(envval "$k")" ] || { bad "local/.env has no $k"; fix "./install.sh reconfigure (it keeps everything else)"; failed=1; }
   done
   if [ -f "$LOCAL/evals/calibration.json" ]; then ok "model calibration"
@@ -429,14 +451,14 @@ cmd_doctor() {
   elif [ -n "$mig" ]; then bad "database migration exited $mig"; fix "./install.sh logs migrate"; failed=1; fi
 
   step "Endpoints"
-  local port kc; port=$(envval SA_APP_PORT); kc=$(envval SA_KEYCLOAK_PORT)
-  if curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then ok "SupportAgent answers on http://localhost:$port"
+  local port kc realm; port=$(envval SA_APP_PORT); kc=$(envval SA_KEYCLOAK_PORT); realm=$(envval OIDC_CLIENT_ID)
+  if curl -fsS "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then ok "SentinelWarden answers on http://localhost:$port"
   else bad "nothing answers on http://localhost:$port"; fix "./install.sh logs app"; failed=1; fi
-  if curl -fsS "http://127.0.0.1:$kc/realms/supportagent/.well-known/openid-configuration" 2>/dev/null | grep -q "localhost:$kc/realms/supportagent"; then
-    ok "Keycloak realm supportagent on http://localhost:$kc"
+  if curl -fsS "http://127.0.0.1:$kc/realms/$realm/.well-known/openid-configuration" 2>/dev/null | grep -q "localhost:$kc/realms/$realm"; then
+    ok "Keycloak realm $realm on http://localhost:$kc"
   else bad "Keycloak's realm isn't answering on http://localhost:$kc"; fix "./install.sh logs keycloak"; failed=1; fi
 
-  step "SupportAgent's own checks (config, database, ServiceNow, LLM, sign-in, docs)"
+  step "SentinelWarden's own checks (config, database, ServiceNow, LLM, sign-in, docs)"
   in_app_doctor || failed=1
 
   printf '\n'

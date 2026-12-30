@@ -1,10 +1,10 @@
-# SupportAgent — The Pitch
+# SentinelWarden — The Pitch
 
 > Positioning and sales prose live here. The normative docs — [ARCHITECTURE.md](spec/ARCHITECTURE.md), [CAPABILITIES.md](spec/CAPABILITIES.md), [ROADMAP.md](spec/ROADMAP.md) — state what the product does and how; this file states why it wins.
 
 ## One line
 
-**SupportAgent is not another "AI copilot chatbox." It is a deterministic support pipeline with LLM slots.** The state machine *is* the product; the LLM is a typed, budgeted component inside it.
+**SentinelWarden is not another "AI copilot chatbox." It is a deterministic support pipeline with LLM slots.** The state machine *is* the product; the LLM is a typed, budgeted component inside it.
 
 ## The 3 a.m. story
 
@@ -23,7 +23,7 @@ The human's job at 3 a.m. is *deciding*, not *discovering*. That is the product.
 
 ## What it is
 
-A deployable "application support analyst." A team deploys **one container**, writes a **`supportagent.yaml`**, sets env secrets, and points it at their ticketing and alerting systems (ServiceNow first; generic webhook; Zendesk by v0.3). It triages alerts, manages the ticket lifecycle, drafts communications, and proposes job re-runs — with **SQLite by default** (Postgres behind a flag) and a `supportagent doctor` that verifies the whole trust chain before anything ships. Framework-agnostic core: the inbound adapter, the LLM provider, and the outbound tools are all replaceable; the loop is not.
+A deployable "application support analyst." A team deploys **one container**, writes a **`sentinelwarden.yaml`**, sets env secrets, and points it at their ticketing and alerting systems (ServiceNow first; generic webhook; Zendesk by v0.3). It triages alerts, manages the ticket lifecycle, drafts communications, and proposes job re-runs — with **SQLite by default** (Postgres behind a flag) and a `sentinelwarden doctor` that verifies the whole trust chain before anything ships. Framework-agnostic core: the inbound adapter, the LLM provider, and the outbound tools are all replaceable; the loop is not.
 
 ## The differentiators
 
@@ -75,7 +75,7 @@ The eval corpus is where "AI support" claims usually die. Ours is sourced, and t
 
 ## The closer
 
-> "Your on-call engineer is already stretched. The last thing you should be adding to their 3 a.m. is a chatbot that needs babysitting. SupportAgent runs the support pipeline — triage, dedup, RCA, comms, re-run proposals — deterministically, with the LLM in a typed slot where it's good and gated where it must be. Every action is traceable to exactly one authorization your auditors can read. Invariant regressions can't ship, and quality regressions beyond the gate are blocked in CI. And when it learns from your cases, into case memory and reviewed runbooks, the eval gate decides, the holdout is disjoint in time and signature, and one command rolls it back. That's not a copilot. That's a support analyst that answers for itself."
+> "Your on-call engineer is already stretched. The last thing you should be adding to their 3 a.m. is a chatbot that needs babysitting. SentinelWarden runs the support pipeline — triage, dedup, RCA, comms, re-run proposals — deterministically, with the LLM in a typed slot where it's good and gated where it must be. Every action is traceable to exactly one authorization your auditors can read. Invariant regressions can't ship, and quality regressions beyond the gate are blocked in CI. And when it learns from your cases, into case memory and reviewed runbooks, the eval gate decides, the holdout is disjoint in time and signature, and one command rolls it back. That's not a copilot. That's a support analyst that answers for itself."
 
 ---
 

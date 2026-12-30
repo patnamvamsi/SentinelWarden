@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
-from supportagent.adapters.system.clock import SystemClock
-from supportagent.adapters.system.ids import UlidIdGenerator
-from supportagent.domain.ids import IdPrefix
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.system.clock import SystemClock
+from sentinelwarden.adapters.system.ids import UlidIdGenerator
+from sentinelwarden.domain.ids import IdPrefix
 from tests.builders import T0
 
 

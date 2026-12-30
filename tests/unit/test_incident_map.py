@@ -9,12 +9,12 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.files.eval_loader import load_yaml_records
-from supportagent.adapters.files.taxonomy_loader import load_hypotheses
-from supportagent.adapters.servicenow.history_export import past_incidents
-from supportagent.app.incident_map import IncidentsAnswer, ReadingAnswer, map_incidents
-from supportagent.bootstrap import (
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.files.eval_loader import load_yaml_records
+from sentinelwarden.adapters.files.taxonomy_loader import load_hypotheses
+from sentinelwarden.adapters.servicenow.history_export import past_incidents
+from sentinelwarden.app.incident_map import IncidentsAnswer, ReadingAnswer, map_incidents
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     build_incident_map,
     detect_plugins,
@@ -22,8 +22,8 @@ from supportagent.bootstrap import (
     load_plugins,
     onboard_incidents,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.incident_map import (
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.domain.incident_map import (
     BUILT_IN_CAUSES,
     PastIncident,
     Reading,

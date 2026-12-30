@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from pydantic import ValidationError
 
-from supportagent.domain.model import Catalog
+from sentinelwarden.domain.model import Catalog
 from tests.builders import a_catalog_file
 
 

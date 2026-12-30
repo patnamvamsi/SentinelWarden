@@ -9,12 +9,12 @@ from typing import Any
 from fastapi.testclient import TestClient
 from sqlalchemy import text
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.adapters.files.comms_loader import load_comms_catalog
-from supportagent.app.comms import CommsPlanner
-from supportagent.app.gate import GateService
-from supportagent.domain.trace import TraceContext
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.adapters.files.comms_loader import load_comms_catalog
+from sentinelwarden.app.comms import CommsPlanner
+from sentinelwarden.app.gate import GateService
+from sentinelwarden.domain.trace import TraceContext
 from tests.unit.api_support import (
     ADA,
     BOB,

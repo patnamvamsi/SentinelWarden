@@ -3,11 +3,11 @@
 > **2026-11-20: v0.2 is re-scoped by [ADR-0022](adr/0022-v0-2-sre-on-live-signals.md).** 0.1.0 is released. Item 1.4's "first real system" is now the proving ground for v0.2: SRE on live signals (alert intake, an opt-in exporter stack, onboarding-proposed detectors, code-aware RCA, recovery runbooks), with every system-specific item kept as the deployment's data and every incident reproduced generically on System D. The work packages are WP-211 to WP-218 in [12-wp-v0.2.md](tech-spec/12-wp-v0.2.md), in that order. The sections below are the record of v0.1's path.
 
 
-Where SupportAgent stands after ADR-0015 (onboarding and plugins), ADR-0016 (plugins are data) and ADR-0017 (the onboarding autopilot), and what comes next, in order.
+Where SentinelWarden stands after ADR-0015 (onboarding and plugins), ADR-0016 (plugins are data) and ADR-0017 (the onboarding autopilot), and what comes next, in order.
 
 ## Where it stands
 
-`supportagent onboard run --system system.yaml --workspace <dir>` takes any system through one loop:
+`sentinelwarden onboard run --system system.yaml --workspace <dir>` takes any system through one loop:
 1. reads it, read-only;
 2. senses which plugins apply, from those installed and any catalogue;
 3. installs what's available, each proved on its own lab here;
@@ -47,7 +47,7 @@ Three reference systems (Java/Oracle, data platform, Node/MongoDB/RabbitMQ) are 
 
 ### 1.2 Bind approved credentials and verify they are read-only (*delivered*, WP-O5b, ADR-0019)
 
-`supportagent onboard bind <id>` takes an approved request's credential from a hidden prompt or `--stdin`, never from a web page.
+`sentinelwarden onboard bind <id>` takes an approved request's credential from a hidden prompt or `--stdin`, never from a web page.
 - **The probes:** the contract's verifier runs them with the credential. `verify_can` must work. Every `verify_cannot` must be refused. The probes never write: they read the system's own account of the credential's privileges, or make an operation that changes nothing.
 - **The verdict:** proven read-only, the credential goes to the vault (`onboarding.credentials_vault`, sealed under the master key, never the database) and the request is `bound`. Otherwise nothing is stored and the request reopens with why. Anything that can't be told counts against the credential.
 - **The record:** every probe is on the request and in the audit trail, redacted of the credential.
@@ -71,7 +71,7 @@ Readiness runs the lab harness: the real classifier and RCA, with tools from evi
 - **Catalog gaps:** services the catalog wouldn't route are reported as a configuration need.
 
 **Follow-ups:**
-- ~~Have onboarding propose the catalog from the graph~~ (*done*): `supportagent onboard catalog` drafts `catalog.proposed.yaml` for review. The paging integration is left to a person.
+- ~~Have onboarding propose the catalog from the graph~~ (*done*): `sentinelwarden onboard catalog` drafts `catalog.proposed.yaml` for review. The paging integration is left to a person.
 - Prove `onboard ingest --refresh` plus `onboard run` on a real system, on a schedule.
 - Alert storms in the replay: the histories hold tickets only.
 
@@ -96,11 +96,11 @@ Answer "where is business object X, and is that where it should be?" for one rev
 - **Its own lab:** 20–30 labelled questions per flow, with zero wrong-stage claims.
 
 Progress:
-- ~~The PII layer~~ (*done*, WP-T1): `pii.engine: presidio` (`supportagent[pii]` plus a spaCy model). Field allow-list first, then consistent per-question placeholders, with the traced ID kept. Fails closed, nothing fetched from the network, and `doctor` has a `pii` check.
-- ~~Flows and the tracer~~ (*done*, WP-T2): flow files in `tracing.flows_dir` (`supportagent flow list` / `validate`). `supportagent trace FLOW ID` gives the timeline and a verdict from tool results only, audited as a `trace` event. A flow that reads records is refused until it is listed in `tracing.record_flows`. 
+- ~~The PII layer~~ (*done*, WP-T1): `pii.engine: presidio` (`sentinelwarden[pii]` plus a spaCy model). Field allow-list first, then consistent per-question placeholders, with the traced ID kept. Fails closed, nothing fetched from the network, and `doctor` has a `pii` check.
+- ~~Flows and the tracer~~ (*done*, WP-T2): flow files in `tracing.flows_dir` (`sentinelwarden flow list` / `validate`). `sentinelwarden trace FLOW ID` gives the timeline and a verdict from tool results only, audited as a `trace` event. A flow that reads records is refused until it is listed in `tracing.record_flows`. 
 - ~~The answer~~ (*done*, WP-T3): RCA runs on the component where the object stopped, and its causes are pseudonymised with the same placeholders. The model sees numbered facts only. Each sentence must cite facts and pass `check_trace`, and the template answer needs no model. An end-to-end test checks that no PII reaches a model request.
-- ~~The lab~~ (*done*, WP-T4): `supportagent eval trace` runs each flow fixture's labelled scenarios (`evals/trace`; System C's shipment flow, 25 scenarios) through the real tracer and explainer. Gates: no wrong stopping stage, stuck objects found, every can't-tell naming its stage, no seeded PII in any model request, and the share of answers kept. Recorded live with Qwen; CI replays it. The judge doesn't count lateness after a stage that wasn't seen.
-- ~~Candidate flows~~ (*done*, WP-T5): `supportagent onboard flows` ranks what tickets ask about by id and drafts an unreviewed flow per candidate, its stages in graph order. `supportagent flow verify FILE --sample ID…` finds the stages that can't see completed objects (correlation gaps).
+- ~~The lab~~ (*done*, WP-T4): `sentinelwarden eval trace` runs each flow fixture's labelled scenarios (`evals/trace`; System C's shipment flow, 25 scenarios) through the real tracer and explainer. Gates: no wrong stopping stage, stuck objects found, every can't-tell naming its stage, no seeded PII in any model request, and the share of answers kept. Recorded live with Qwen; CI replays it. The judge doesn't count lateness after a stage that wasn't seen.
+- ~~Candidate flows~~ (*done*, WP-T5): `sentinelwarden onboard flows` ranks what tickets ask about by id and drafts an unreviewed flow per candidate, its stages in graph order. `sentinelwarden flow verify FILE --sample ID…` finds the stages that can't see completed objects (correlation gaps).
 - ~~The trace page~~ (*done*, WP-T6): `/ui/trace` traces with a reviewed flow as the signed-in user, under a new `trace` permission (analyst, approver, admin).
 - ~~Reading records~~ (*done*): `records.query` runs a reviewed `SELECT` over a separate read-only connection (`tools.records`), with the id as a bound parameter. Flows use it for stages logs can't establish, and pack probes can use it to debug data anomalies (maintainer's decision, ADR-0021 §4).
 - Fitted on the proving ground: the backtest flow (logs only) and the order flow (records) both verify and trace.
@@ -168,7 +168,7 @@ Delivered:
 
 ## 3. Smaller follow-ups (any order)
 
-- ~~Git catalogues~~ (*done*): `plugins.catalogs` accepts `{git, ref, path}`. The ref must be a full commit id. The commit is fetched shallowly and read-only into `plugins.cache_dir`, checked against the pin, and stripped of `.git`. `supportagent plugin fetch` fetches it, or onboarding does when it senses; `doctor` never fetches.
+- ~~Git catalogues~~ (*done*): `plugins.catalogs` accepts `{git, ref, path}`. The ref must be a full commit id. The commit is fetched shallowly and read-only into `plugins.cache_dir`, checked against the pin, and stripped of `.git`. `sentinelwarden plugin fetch` fetches it, or onboarding does when it senses; `doctor` never fetches.
 - ~~Live discovery declared by plugins~~ (*done*): `provides.discovery` maps a live capability's result onto the graph as data. The six core mappings moved into the kubernetes, oracle, kafka, snowflake and airflow plugins, and the three reference systems' structured facts are identical before and after.
 - ~~Fix two flaky tests~~ (*done*, #102 and its follow-up). Both came from one bug: a CEL check that ran out of its 50 ms budget read as "didn't hold". That happened whenever another thread held the interpreter lock, such as the MCP server in the canary test. The canary's clean run then missed a cause, and SOP auto mode's positive check went missing. Now the budget is 1 s, and a timeout is a step that didn't run. `test_sop_auto_db` pins that a check that couldn't be evaluated never sends on a grant.
 - ~~Knowledge for System B's stack~~ (*done*): the kafka, snowflake, spark, data-quality and streamlit plugins are evaluated, data only (declared capabilities served by MCP), with packs and labs (13 of 16 lab scenarios pass, no false causes) and System B's evidence. With a perfect classifier its causes hold 98% of the incident weight in the lab. With Qwen, six classes are lab-ready and, like A and C, held back in shadow by calibration. A failed job is the core `batch/failure` label (the plugins' duplicate `job/failure` is gone). Airflow is still a skeleton: none of System B's causes is an Airflow one.

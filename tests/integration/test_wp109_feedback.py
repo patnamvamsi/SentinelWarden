@@ -13,10 +13,10 @@ from typing import Any
 import pytest
 from sqlalchemy import Engine, text
 
-from supportagent.adapters.fakes.llm import FakeLLMProvider
-from supportagent.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
-from supportagent.bootstrap import build_worker, ticket_connector
-from supportagent.entrypoints.worker.loop import Worker
+from sentinelwarden.adapters.fakes.llm import FakeLLMProvider
+from sentinelwarden.adapters.fakes.servicenow import FakeServiceNowHTTP, SyncASGITransport
+from sentinelwarden.bootstrap import build_worker, ticket_connector
+from sentinelwarden.entrypoints.worker.loop import Worker
 from tests.integration.test_shadow_worker import _config
 from tests.integration.test_wp101_lifecycle import _SVC, _Ticket
 

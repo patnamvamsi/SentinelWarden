@@ -7,7 +7,7 @@
 
 ## Context
 
-02 §1 defines `supportagent.yaml` and the taxonomy/catalog files as YAML, and 10-wp §WP-002 delivers the loaders. 05 §1 closes the runtime dependency allowlist: "Adding any other runtime dependency needs an ADR." `pyyaml` is not on that list, yet it is the only parser that matches the spec's `yaml.safe_load`-style reading of plain-YAML customer files (no anchors, no custom tags), and it is already present transitively in `uv.lock`.
+02 §1 defines `sentinelwarden.yaml` and the taxonomy/catalog files as YAML, and 10-wp §WP-002 delivers the loaders. 05 §1 closes the runtime dependency allowlist: "Adding any other runtime dependency needs an ADR." `pyyaml` is not on that list, yet it is the only parser that matches the spec's `yaml.safe_load`-style reading of plain-YAML customer files (no anchors, no custom tags), and it is already present transitively in `uv.lock`.
 
 The WP-002 red phase deliberately kept shared test helpers (`tests/builders.py`) YAML-free; the one module that writes YAML fixtures is `tests/yaml_io.py`, so the dependency boundary is visible in both red and green.
 

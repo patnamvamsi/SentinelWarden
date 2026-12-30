@@ -55,7 +55,7 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 - A published version never changes. An edit makes the next version.
 - If the case reopens, its review is marked out of date, and resolving again drafts a new version.
 - Analysts, approvers and admins edit; approvers and admins publish. Both are limited to their service scope through a new `EDIT_REVIEW` and `PUBLISH_REVIEW` permission.
-- Export is Markdown, from the page and `supportagent review export`.
+- Export is Markdown, from the page and `sentinelwarden review export`.
 
 ### 4. Follow-up actions
 

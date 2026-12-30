@@ -8,23 +8,23 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.files.plugin_loader import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.files.plugin_loader import (
     load_registry,
     pin_one,
     set_disabled,
     write_index,
 )
-from supportagent.app.readiness_store import ReadinessStore
-from supportagent.bootstrap import (
+from sentinelwarden.app.readiness_store import ReadinessStore
+from sentinelwarden.bootstrap import (
     PLUGINS_DIR,
     _fitted_calibration,
     _readiness_policy,
     _UnrecordedProvider,
     onboard_cycle,
 )
-from supportagent.domain.errors import ConfigError
-from supportagent.evals.readiness import fit_calibration
+from sentinelwarden.domain.errors import ConfigError
+from sentinelwarden.evals.readiness import fit_calibration
 from tests.unit.api_support import TENANT
 from tests.unit.test_autopilot import _MASTER_KEY, _run
 from tests.unit.test_readiness_routing import _replay

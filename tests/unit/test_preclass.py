@@ -9,11 +9,11 @@ from pathlib import Path
 
 import pytest
 
-from supportagent.adapters.files.preclass_loader import load_preclass_rules
-from supportagent.adapters.files.taxonomy_loader import load_classification
-from supportagent.domain.errors import ConfigError, DomainValidationError
-from supportagent.domain.model.alert import AlertEvent
-from supportagent.domain.preclass import PreclassRule, RuleSet
+from sentinelwarden.adapters.files.preclass_loader import load_preclass_rules
+from sentinelwarden.adapters.files.taxonomy_loader import load_classification
+from sentinelwarden.domain.errors import ConfigError, DomainValidationError
+from sentinelwarden.domain.model.alert import AlertEvent
+from sentinelwarden.domain.preclass import PreclassRule, RuleSet
 from tests.builders import an_alert
 
 

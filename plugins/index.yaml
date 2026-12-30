@@ -1,5 +1,5 @@
 # The plugin registry (ADR-0015 §2): each plugin pinned by version and the
-# sha256 of its manifest. Written by `supportagent plugin index` after review;
+# sha256 of its manifest. Written by `sentinelwarden plugin index` after review;
 # a manifest that changes without re-pinning doesn't load.
 plugins:
   - {id: airflow, version: 0.1.1, sha256: 8ee7e1813b42817d39fa3f4ed6d6f8605bbfcaa6ada4a6bae7fda6889241ed13}

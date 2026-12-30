@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.replay import summarize
-from supportagent.domain.events import EventKind
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.replay import summarize
+from sentinelwarden.domain.events import EventKind
 from tests.unit.api_support import make_client
 
 

@@ -20,8 +20,8 @@ from typing import Any
 import pytest
 from sqlalchemy.engine import Engine
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.fakes.ids import SequentialIdGenerator
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.fakes.ids import SequentialIdGenerator
 
 _TESTS_ROOT = Path(__file__).resolve().parent
 # Top-level test directory → 04 §1 marker, so ``pytest -m "unit or property"``
@@ -190,8 +190,8 @@ def _db_engine(request: pytest.FixtureRequest) -> Iterator[Any]:
     once per session at head."""
     # Deferred (fixture-level) imports keep the sqlite path free of the
     # Postgres-only dependencies (testcontainers) and avoid import-order coupling.
-    from supportagent.adapters.db.engine import make_engine  # noqa: PLC0415
-    from supportagent.bootstrap import run_migrations  # noqa: PLC0415
+    from sentinelwarden.adapters.db.engine import make_engine  # noqa: PLC0415
+    from sentinelwarden.bootstrap import run_migrations  # noqa: PLC0415
 
     backend = request.config.getoption("--db")
     container: Any = None
@@ -227,7 +227,7 @@ def db(_db_engine: Any) -> Any:
 @pytest.fixture
 def uow(db: Any) -> Any:
     """04 §3: ``uow`` — ``SqlUnitOfWork(db)``; commit or roll back, never auto."""
-    from supportagent.adapters.db.uow import SqlUnitOfWork  # noqa: PLC0415
+    from sentinelwarden.adapters.db.uow import SqlUnitOfWork  # noqa: PLC0415
 
     return SqlUnitOfWork(db)
 
@@ -242,8 +242,8 @@ def master_key() -> bytes:
 def aead(master_key: bytes, uow: Any, clock: FrozenClock) -> Any:
     """03 §3: AES-256-GCM envelope; per-tenant keys wrapped by the master key
     and stored in ``tenant_keys`` via the key-store seam."""
-    from supportagent.adapters.crypto.aead import Aead  # noqa: PLC0415
-    from supportagent.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
+    from sentinelwarden.adapters.crypto.aead import Aead  # noqa: PLC0415
+    from sentinelwarden.adapters.db.repos.blobs import SqlKeyStore  # noqa: PLC0415
 
     return Aead(master_key=master_key, keys=SqlKeyStore(uow), clock=clock)
 
@@ -252,7 +252,7 @@ def aead(master_key: bytes, uow: Any, clock: FrozenClock) -> Any:
 def events() -> Any:
     """04 §3: ``events`` — ``RecordingEventSink`` capturing ``EventSink.append``
     into ``.appended`` with a ``.kinds()`` helper (unit level)."""
-    from supportagent.adapters.fakes.events import RecordingEventSink  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.events import RecordingEventSink  # noqa: PLC0415
 
     return RecordingEventSink()
 
@@ -262,7 +262,7 @@ def fake_sn() -> Any:
     """04 §3: ``fake_sn`` — in-memory ServiceNow (``TicketSink``) with the
     ``queue_fault`` / ``journal_entries`` / ``fields`` / ``write_count`` seams
     (WP-006, 04 §1)."""
-    from supportagent.adapters.fakes.servicenow import FakeServiceNow  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.servicenow import FakeServiceNow  # noqa: PLC0415
 
     return FakeServiceNow()
 
@@ -276,7 +276,7 @@ def fake_llm() -> Any:
     """04 §3: ``fake_llm`` — in-memory ``LLMProvider`` with ``.captured`` (list
     of ``ProviderRequest``) plus ``.respond(json)`` / ``.fail_with(exc)`` seams
     (WP-007, 04 §1)."""
-    from supportagent.adapters.fakes.llm import FakeLLMProvider  # noqa: PLC0415
+    from sentinelwarden.adapters.fakes.llm import FakeLLMProvider  # noqa: PLC0415
 
     return FakeLLMProvider()
 
@@ -285,7 +285,7 @@ def fake_llm() -> Any:
 def canaries() -> dict[Any, str]:
     """One planted secret per detector class, from ``tests/data/canaries/*.txt``
     (INV-06, 01 §7.13)."""
-    from supportagent.domain.detectors import DetectorClass  # noqa: PLC0415
+    from sentinelwarden.domain.detectors import DetectorClass  # noqa: PLC0415
 
     result: dict[Any, str] = {}
     for path in sorted((_TEST_DATA / "canaries").glob("*.txt")):
@@ -296,7 +296,7 @@ def canaries() -> dict[Any, str]:
 @pytest.fixture
 def prompt_registry() -> Any:
     """The classify prompt registry rooted at the repo ``prompts/`` dir (02 §5)."""
-    from supportagent.adapters.llm.prompts import PromptRegistry  # noqa: PLC0415
+    from sentinelwarden.adapters.llm.prompts import PromptRegistry  # noqa: PLC0415
 
     return PromptRegistry(root=_REPO_ROOT / "prompts")
 
@@ -306,11 +306,11 @@ def _build_llm_client(events: Any, clock: Any, ids: Any) -> Any:
     """Wire an ``LLMClient`` over an injected ``provider`` (test seam, 04 §3)."""
 
     def _build(provider: Any) -> Any:
-        from supportagent.adapters.llm.client import LLMClient, SlotSpec  # noqa: PLC0415
-        from supportagent.adapters.llm.detectors import built_in_detectors  # noqa: PLC0415
-        from supportagent.adapters.llm.prompts import PromptRegistry  # noqa: PLC0415
-        from supportagent.adapters.llm.redact import Redactor  # noqa: PLC0415
-        from supportagent.domain.slots import SlotName  # noqa: PLC0415
+        from sentinelwarden.adapters.llm.client import LLMClient, SlotSpec  # noqa: PLC0415
+        from sentinelwarden.adapters.llm.detectors import built_in_detectors  # noqa: PLC0415
+        from sentinelwarden.adapters.llm.prompts import PromptRegistry  # noqa: PLC0415
+        from sentinelwarden.adapters.llm.redact import Redactor  # noqa: PLC0415
+        from sentinelwarden.domain.slots import SlotName  # noqa: PLC0415
 
         return LLMClient(
             provider=provider,

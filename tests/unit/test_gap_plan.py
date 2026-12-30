@@ -10,10 +10,10 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from supportagent.adapters.db.uow import SqlUnitOfWork
-from supportagent.adapters.fakes.oidc import FakeOIDC
-from supportagent.app.request_review import RequestReview, request_id
-from supportagent.bootstrap import (
+from sentinelwarden.adapters.db.uow import SqlUnitOfWork
+from sentinelwarden.adapters.fakes.oidc import FakeOIDC
+from sentinelwarden.app.request_review import RequestReview, request_id
+from sentinelwarden.bootstrap import (
     ONBOARDING_DIR,
     build_gap_plan,
     build_incident_map,
@@ -23,11 +23,11 @@ from supportagent.bootstrap import (
     load_plugins,
     snapshot_from_sources,
 )
-from supportagent.config.loader import load_config_offline
-from supportagent.domain.gap_plan import GapPlan, find_targets, target_name
-from supportagent.domain.graph import Node, SystemGraph
-from supportagent.domain.model.plugin import TargetFinder
-from supportagent.domain.plugins import DocPage, SourceSnapshot
+from sentinelwarden.config.loader import load_config_offline
+from sentinelwarden.domain.gap_plan import GapPlan, find_targets, target_name
+from sentinelwarden.domain.graph import Node, SystemGraph
+from sentinelwarden.domain.model.plugin import TargetFinder
+from sentinelwarden.domain.plugins import DocPage, SourceSnapshot
 from tests.unit.api_support import ADA, TENANT, login, make_client
 
 pytestmark = pytest.mark.unit

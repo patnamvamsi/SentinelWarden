@@ -14,11 +14,11 @@ from typing import Any
 import httpx
 import pytest
 
-from supportagent.adapters.fakes.clock import FrozenClock
-from supportagent.adapters.tools.capabilities import CAPABILITIES
-from supportagent.adapters.tools.loki import SCHEMA, LokiSearchTool, render_logql
-from supportagent.domain.errors import ToolError
-from supportagent.domain.tools import schema_errors
+from sentinelwarden.adapters.fakes.clock import FrozenClock
+from sentinelwarden.adapters.tools.capabilities import CAPABILITIES
+from sentinelwarden.adapters.tools.loki import SCHEMA, LokiSearchTool, render_logql
+from sentinelwarden.domain.errors import ToolError
+from sentinelwarden.domain.tools import schema_errors
 from tests.unit.test_mcp_binding import (
     _SERVICE,
     _TRACE,
