@@ -1,10 +1,10 @@
 # 0035. Post-incident reviews, drafted from the case record
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-30, by the maintainer, with the three choices at the end)
 - **Date:** 2026-12-30
 - **Backlog:** BL-060
 - **Release:** 1.1, after v1.0.0 (maintainer, 2026-12-30: reviews first, after v1.0.0)
-- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1); ARCHITECTURE §15 (one event kind); tech-spec 02 (routes, CLI, config) and 03 (two tables). They change with the code, once this is accepted.
+- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1); ARCHITECTURE §15 (one event kind); tech-spec 02 (routes, CLI, config) and 03 (two tables). They change with the code.
 - **Builds on:** ADR-0024 (outcomes a person records), ADR-0027 (recorded recovery steps), ADR-0028 (what the audit report gathers), ADR-0033 (templates over case facts, never model text)
 
 ## Context
@@ -99,9 +99,7 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
   - teams that track work in Jira must copy follow-ups by hand until that action kind exists.
 - **To watch:** the share of drafts published, and how much of the text people rewrite. If the share is low, narrow the default severities.
 
-## For the maintainer to confirm
-
-Accepting this record accepts these three choices:
+## Choices the maintainer accepted
 
 1. No model text in the first version (§2).
 2. Drafts for every resolved incident except false alarms, rather than only P1 and P2 (§1).
