@@ -40,7 +40,7 @@ The spec in [../spec/ARCHITECTURE.md](../spec/ARCHITECTURE.md) is frozen for the
 | [0034](0034-propose-on-evidence-act-on-proof.md) | Propose a reviewed SOP's steps on a tool-supported cause; act unattended only on proof; no-answer incidents not measured | accepted |
 | [0035](0035-post-incident-reviews.md) | Post-incident reviews, drafted from the case record | accepted |
 | [0036](0036-rename-to-sentinelwarden.md) | The product is named SentinelWarden; existing installs keep their data, sign-in and keys | accepted |
-| [0037](0037-slos-and-error-budgets.md) | Reliability targets and error budgets, measured from the system's own metrics | proposed |
+| [0037](0037-slos-and-error-budgets.md) | Reliability targets and error budgets, measured from the system's own metrics | accepted |
 
 ## Naming
 
