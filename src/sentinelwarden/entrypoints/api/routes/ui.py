@@ -28,6 +28,7 @@ from sentinelwarden.app.onboarding_control import OnboardingControl
 from sentinelwarden.app.queries import auto_timeline
 from sentinelwarden.app.request_review import RequestReview
 from sentinelwarden.app.review_facts import MAX_TEXT, QUESTIONS, SECTIONS, ReviewText, clock_time
+from sentinelwarden.app.review_follow_up import ACTION_STATES, MAX_TITLE, ReviewFollowUp
 from sentinelwarden.app.reviews import ReviewService, ReviewView
 from sentinelwarden.app.runbook_versions import parse_doc
 from sentinelwarden.app.setup import SessionUser
@@ -477,6 +478,12 @@ def _reviews(ctx: ApiContext) -> ReviewService:
     return ctx.reviews()
 
 
+def _follow_up(ctx: ApiContext) -> ReviewFollowUp:
+    if ctx.review_follow_up is None:
+        raise NotFound("reviews aren't wired here")  # noqa: TRY003
+    return ctx.review_follow_up()
+
+
 @router.get("/ui/reviews")
 def reviews_page(
     request: Request,
@@ -504,6 +511,7 @@ def _review_page(  # noqa: PLR0913 — the page plus its optional error state
 ) -> Response:
     """``text`` and ``revision``: what the person had typed, when a save was refused."""
     editable = review.state == "draft" and review.latest
+    follow_up = _follow_up(ctx)
     return _render(
         request,
         ctx,
@@ -518,6 +526,12 @@ def _review_page(  # noqa: PLR0913 — the page plus its optional error state
         questions=QUESTIONS,
         max_text=MAX_TEXT,
         versions=_reviews(ctx).versions(review.case_id),
+        actions=follow_up.of_case(review.case_id),
+        action_states=ACTION_STATES,
+        max_title=MAX_TITLE,
+        repeat=follow_up.repeat(review.case_id),
+        owners=follow_up.owners(),
+        can_follow_up=user.can(Permission.EDIT_REVIEW, review.scope),
         can_edit=editable and user.can(Permission.EDIT_REVIEW, review.scope),
         can_publish=editable
         and not review.outdated
@@ -554,7 +568,7 @@ def review_export(
         review = _reviews(ctx).view(review_id)
         name = f"review-{review.case_id}-v{review.version}.md".replace('"', "")
         return Response(
-            review.markdown(),
+            review.markdown(_follow_up(ctx).export_sections(review.case_id)),
             media_type="text/markdown; charset=utf-8",
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
@@ -626,6 +640,48 @@ async def review_revise_form(
     def act(user: SessionUser, _form: Mapping[str, str]) -> Response:
         new_id = _reviews(ctx).revise(review_id, actor=user.id, grants=user.grants)
         return RedirectResponse(f"/ui/reviews/{new_id}", status_code=303)
+
+    return await _post(request, ctx, Permission.EDIT_REVIEW, act)
+
+
+@router.post("/ui/reviews/{review_id}/actions")
+async def review_action_add_form(
+    review_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        _follow_up(ctx).add(
+            _reviews(ctx).view(review_id).case_id,
+            title=form.get("title", ""),
+            owner_id=form.get("owner", ""),
+            due_on=form.get("due_on", ""),
+            actor=user.id,
+            grants=user.grants,
+        )
+        return RedirectResponse(f"/ui/reviews/{review_id}#follow-up", status_code=303)
+
+    return await _post(request, ctx, Permission.EDIT_REVIEW, act)
+
+
+@router.post("/ui/reviews/{review_id}/actions/{action_id}")
+async def review_action_form(
+    review_id: str,
+    action_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        _follow_up(ctx).change(
+            action_id,
+            owner_id=form.get("owner", ""),
+            due_on=form.get("due_on", ""),
+            state=form.get("state", ""),
+            reason=form.get("reason", ""),
+            actor=user.id,
+            grants=user.grants,
+        )
+        return RedirectResponse(f"/ui/reviews/{review_id}#follow-up", status_code=303)
 
     return await _post(request, ctx, Permission.EDIT_REVIEW, act)
 
@@ -912,6 +968,8 @@ def stats_page(
             window=window,
             gate=stats.promotion(ctx.promotion_gate, window=span) if chosen == "shadow" else None,
             reviews=ctx.reviews().counts() if ctx.reviews is not None else None,
+            open_actions=ctx.review_follow_up().open_count() if ctx.review_follow_up else 0,
+            overdue=ctx.review_follow_up().overdue() if ctx.review_follow_up else [],
             fatigue=stats.fatigue(window=span),
             holds=stats.readiness_holds(window=span),
             noise=stats.alert_noise(window=span),

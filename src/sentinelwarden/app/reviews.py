@@ -21,7 +21,7 @@ from __future__ import annotations
 
 import json
 import logging
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import timedelta
 from types import TracebackType
@@ -88,6 +88,40 @@ class _Events(EventRepository, EventSink, Protocol):
     """The event log, read and written in the same unit of work."""
 
 
+def allow_review(
+    grants: Collection[RoleGrant], permission: Permission, service: str | None
+) -> None:
+    if not can(grants, permission, service_role_scope(service)):
+        raise AuthorizationDenied(  # noqa: TRY003
+            f"your role doesn't allow this for reviews of {service or 'unresolved'!r}",
+            code="rbac",
+        )
+
+
+def review_event(  # noqa: PLR0913 — the event's fields
+    ids: IdGenerator,
+    clock: Clock,
+    *,
+    tenant_id: str,
+    trace_id: str,
+    actor: str,
+    payload: Mapping[str, object],
+) -> Event:
+    """A ``review`` event on the case's trace; ``payload.action`` says what happened."""
+    event_id = ids.new(IdPrefix.EVENT)
+    return Event(
+        id=event_id,
+        tenant_id=tenant_id,
+        trace_id=trace_id,
+        span_id=f"review_{event_id}",
+        parent_span_id=None,
+        kind=EventKind.REVIEW,
+        actor=actor[:64],
+        payload={"v": 1, **payload},
+        ts=clock.now(),
+    )
+
+
 @dataclass(frozen=True, slots=True)
 class ReviewView:
     id: str
@@ -112,9 +146,15 @@ class ReviewView:
     def title(self) -> str:
         return title(self.facts)
 
-    def markdown(self) -> str:
+    def markdown(self, more: Sequence[tuple[str, Sequence[str]]] = ()) -> str:
+        """``more``: sections kept outside the version (its follow-up)."""
         return markdown(
-            self.facts, self.text, version=self.version, state=self.state, outdated=self.outdated
+            self.facts,
+            self.text,
+            version=self.version,
+            state=self.state,
+            outdated=self.outdated,
+            more=more,
         )
 
 
@@ -187,7 +227,7 @@ class ReviewService:
         """A person asks for a review of a resolved case; the review's id."""
         with self._uow:
             case = self._case(case_id)
-            self._allow(grants, Permission.EDIT_REVIEW, case.service)
+            allow_review(grants, Permission.EDIT_REVIEW, case.service)
             if case.status != "resolved":
                 raise DomainValidationError(  # noqa: TRY003
                     "a review is drafted once the case is resolved"
@@ -323,7 +363,7 @@ class ReviewService:
         with self._uow:
             row = self._row(review_id)
             view = self._view(row)
-            self._allow(grants, Permission.EDIT_REVIEW, row.case_service)
+            allow_review(grants, Permission.EDIT_REVIEW, row.case_service)
             if view.state != "published" or not view.latest:
                 raise ConcurrencyConflict(  # noqa: TRY003
                     "only the newest version can be revised, once it is published"
@@ -345,7 +385,7 @@ class ReviewService:
         self, review_id: str, permission: Permission, grants: Collection[RoleGrant]
     ) -> ReviewView:
         row = self._row(review_id)
-        self._allow(grants, permission, row.case_service)
+        allow_review(grants, permission, row.case_service)
         view = self._view(row)
         if view.state == "published":
             raise ConcurrencyConflict(  # noqa: TRY003
@@ -512,14 +552,6 @@ class ReviewService:
 
     # -- helpers ------------------------------------------------------------------------------
 
-    @staticmethod
-    def _allow(grants: Collection[RoleGrant], permission: Permission, service: str | None) -> None:
-        if not can(grants, permission, service_role_scope(service)):
-            raise AuthorizationDenied(  # noqa: TRY003
-                f"your role doesn't allow this for reviews of {service or 'unresolved'!r}",
-                code="rbac",
-            )
-
     def _clean(self, value: Mapping[str, Any]) -> str:
         return json.dumps(redact_strings(plain(value), self._redact, {}), sort_keys=True)
 
@@ -535,26 +567,28 @@ class ReviewService:
         case_id: str,
         version: int,
     ) -> None:
-        event_id = self._ids.new(IdPrefix.EVENT)
         self._events.append(
-            Event(
-                id=event_id,
+            review_event(
+                self._ids,
+                self._clock,
                 tenant_id=self._tenant,
                 trace_id=trace_id,
-                span_id=f"review_{event_id}",
-                parent_span_id=None,
-                kind=EventKind.REVIEW,
-                actor=actor[:64],
+                actor=actor,
                 payload={
-                    "v": 1,
                     "action": action,
                     "review_id": review_id,
                     "case_id": case_id,
                     "version": version,
                 },
-                ts=self._clock.now(),
             )
         )
 
 
-__all__ = ["DRAFT_BATCH", "DRAFT_WINDOW", "ReviewService", "ReviewView"]
+__all__ = [
+    "DRAFT_BATCH",
+    "DRAFT_WINDOW",
+    "ReviewService",
+    "ReviewView",
+    "allow_review",
+    "review_event",
+]

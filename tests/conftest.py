@@ -122,6 +122,9 @@ _RESET_ORDER: tuple[str, ...] = (
     "tool_reviews",
     # 0032 (ADR-0035): incident_reviews references cases.
     "incident_reviews",
+    # 0033: both reference cases, and actions reference users.
+    "review_actions",
+    "review_repeat_checks",
     "onboarding_requests",
     "onboarding_readiness",
     "onboarding_status",

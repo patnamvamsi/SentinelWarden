@@ -23,6 +23,7 @@ class IdPrefix(StrEnum):
     RUNBOOK_STEP = "rbs"
     RCA = "rca"
     REVIEW = "rev"
+    REVIEW_ACTION = "ract"
     TRACE = "tr"
 
 

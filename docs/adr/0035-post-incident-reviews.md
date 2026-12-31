@@ -4,7 +4,7 @@
 - **Date:** 2026-12-30
 - **Backlog:** BL-060
 - **Release:** 1.1, after v1.0.0 (maintainer, 2026-12-30: reviews first, after v1.0.0)
-- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1) and ARCHITECTURE §20. With the code: ARCHITECTURE §15 (one event kind), tech-spec 02 (routes, CLI, config) and 03 (two tables).
+- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1) and ARCHITECTURE §20. With the code: ARCHITECTURE §15 (one event kind), tech-spec 02 (routes, CLI, config) and 03 (three tables).
 - **Builds on:** ADR-0024 (outcomes a person records), ADR-0027 (recorded recovery steps), ADR-0028 (what the audit report gathers), ADR-0033 (templates over case facts, never model text)
 
 ## Context
@@ -66,7 +66,7 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 
 ### 5. The check after 24 hours
 
-24 hours after resolution, a job looks for another case with the same fingerprint opened since, and records the answer on the review: "it came back", with the link, or "no repeat seen". This applies to alert cases only: a ticket's fingerprint is its own number, so it never matches another. It can't tell a quiet system from alerting that was down, so it never says "fixed".
+24 hours after resolution, a job looks for another case with the same fingerprint opened in that time, and shows the answer on the review: "it came back", with the link, or "no repeat seen". This applies to alert cases only: a ticket's fingerprint is its own number, so it never matches another. It can't tell a quiet system from alerting that was down, so it never says "fixed".
 
 ### 6. What doesn't change
 
@@ -76,7 +76,8 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 ## Data
 
 - `incident_reviews`: tenant, case, version, state, facts, a person's text, who published and when. Unique on tenant, case and version. A trigger on both engines refuses changes to a published row.
-- `review_actions`: tenant, review, title, owner, due date, state, reason.
+- `review_actions`: tenant, case, title, owner, due date, state, reason. They belong to the case, because a published version never changes and an action must.
+- `review_repeat_checks`: tenant, case, resolution, when it was checked, and the case that came back, if one did. Its own table for the same reason.
 - One event kind, `review` (drafted, edited, published, action changed, repeat checked), added the way migration 0022 added `trace`.
 - `retention.reviews_days`: optional. Unset keeps reviews.
 

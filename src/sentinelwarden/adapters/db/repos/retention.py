@@ -9,7 +9,8 @@ users, role_assignments) are never swept.
 - ``alerts`` older than ``alerts_days`` (by ``received_ts``) and the raw
   payload blobs they point at, plus processed ``webhook_inbox`` rows;
 - sent ``comms`` and ``comms_drafts`` older than ``comms_days``;
-- ``incident_reviews`` drafted before ``reviews_days``, when it is set (ADR-0035).
+- ``incident_reviews`` drafted before ``reviews_days``, when it is set
+  (ADR-0035), with their repeat checks and closed follow-up actions.
 
 Each call runs in the caller's unit of work and returns row counts only.
 """
@@ -25,6 +26,8 @@ from sentinelwarden.adapters.db.tables import (
     comms_drafts,
     events,
     incident_reviews,
+    review_actions,
+    review_repeat_checks,
     sync_journal_seen,
     webhook_inbox,
 )
@@ -97,6 +100,20 @@ class SqlRetention:
                 sa.delete(incident_reviews).where(
                     incident_reviews.c.tenant_id == tenant_id,
                     incident_reviews.c.drafted_ts < reviews_before_ts,
+                )
+            ).rowcount
+            counts["review_repeat_checks"] = conn.execute(
+                sa.delete(review_repeat_checks).where(
+                    review_repeat_checks.c.tenant_id == tenant_id,
+                    review_repeat_checks.c.checked_ts < reviews_before_ts,
+                )
+            ).rowcount
+            # An open action is still to do, however old: it stays.
+            counts["review_actions"] = conn.execute(
+                sa.delete(review_actions).where(
+                    review_actions.c.tenant_id == tenant_id,
+                    review_actions.c.state != "open",
+                    review_actions.c.updated_ts < reviews_before_ts,
                 )
             ).rowcount
         return {k: int(v or 0) for k, v in counts.items()}

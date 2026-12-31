@@ -854,8 +854,8 @@ events(id, tenant_id, trace_id, span_id, parent_span_id, kind, actor,
     (`onboarding`, ADR-0017: onboarding's audit trail, one trace per tenant; `payload.action`
      is a step, a plugin installed or disabled, an access or graph decision, readiness,
      calibration or drift)
-    (`review`, ADR-0035: a post-incident review drafted, edited, published or revised;
-     `payload.action` says which)
+    (`review`, ADR-0035: a post-incident review drafted, edited, published or
+     revised, a follow-up action added or changed, a repeat checked; `payload.action` says which)
     (`redact` events are emitted from inside LLMClient: counts per detector class, never the values)
 
 -- Post-incident reviews (ADR-0035): one row per version; a published row never changes
@@ -863,6 +863,10 @@ incident_reviews(id, tenant_id, case_id→cases, version, state[draft|published]
                  facts_json, text_json, revision, drafted_ts, edited_by, edited_ts,
                  published_by, published_ts)  UNIQUE(tenant_id, case_id, version)
                  + TRIGGER trg_incident_reviews_published
+review_actions(id, tenant_id, case_id→cases, title, owner_id→users, due_on,
+               state[open|done|dropped], reason /*needed to drop*/, created_ts, updated_ts)
+review_repeat_checks(tenant_id, case_id→cases, resolved_ts, checked_ts, repeat_case_id→cases?)
+                 PK(tenant_id, case_id, resolved_ts)
 
 -- Knowledge & learning
 nodes(id, tenant_id, kind, ref, label, updated_ts)

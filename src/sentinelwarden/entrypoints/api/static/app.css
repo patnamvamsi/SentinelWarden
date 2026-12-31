@@ -513,3 +513,6 @@ ol.steps-list li.d1 .k { padding-left: .8rem; } ol.steps-list li.d2 .k { padding
 .review .person .by { margin: 0; font-size: .8rem; color: var(--muted); }
 .review .person .said { margin: .2rem 0 0; white-space: pre-wrap; }
 .review .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.review .actions-list { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.review .actions-list p { margin: 0; }
+.review .actions-list form { margin: .5rem 0 0; }

@@ -496,8 +496,14 @@ def _md(text: str) -> str:
     return re.sub(r"[\\`*\[\]<>|#]|(?<!\w)_|_(?!\w)", r"\\\g<0>", out)
 
 
-def markdown(
-    facts: Mapping[str, Any], text: ReviewText, *, version: int, state: State, outdated: bool
+def markdown(  # noqa: PLR0913 — a version's parts
+    facts: Mapping[str, Any],
+    text: ReviewText,
+    *,
+    version: int,
+    state: State,
+    outdated: bool,
+    more: Sequence[tuple[str, Sequence[str]]] = (),
 ) -> str:
     """The review as Markdown: drafted facts, and a person's text marked as theirs."""
     out = [f"# Post-incident review: {_md(title(facts))}", ""]
@@ -518,6 +524,8 @@ def markdown(
     for key, (name, question) in QUESTIONS.items():
         answer = text.answers.get(key) or f"_Not answered yet: {question}_"
         out += [f"## {name}", "", answer, ""]
+    for name, lines in more:
+        out += [f"## {name}", "", *(f"- {_md(line)}" for line in lines), ""]
     return "\n".join(out).rstrip() + "\n"
 
 
