@@ -235,6 +235,15 @@ CREATE TABLE capacity_days (                   -- the highest share of each ende
   tenant_id TEXT NOT NULL, capacity_id TEXT NOT NULL REFERENCES capacity(id), day INTEGER NOT NULL,
   peak DOUBLE PRECISION NOT NULL,
   PRIMARY KEY (tenant_id, capacity_id, day));
+-- 0037, ADR-0040 (WP-441). The score is read from the case, not stored.
+CREATE TABLE drills (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, service TEXT NOT NULL,
+  label TEXT NOT NULL, limit_s INTEGER NOT NULL,             -- the label expected, and how soon
+  state TEXT NOT NULL CHECK (state IN ('running','ended','cancelled')),
+  started_ts BIGINT NOT NULL, started_by TEXT NOT NULL, ended_ts BIGINT, ended_by TEXT,
+  CHECK (state = 'running' OR ended_ts IS NOT NULL));
+CREATE INDEX ix_drills_service ON drills (tenant_id, service, started_ts);
+CREATE UNIQUE INDEX ux_drills_running ON drills (tenant_id, service) WHERE state = 'running';
 ```
 
 ---
@@ -272,6 +281,7 @@ Alembic revisions live in `migrations/versions/`, named `NNNN_<slug>.py`, with l
 | 0034 | slos | WP-411 | 1.2 | `slos`, `slo_hours` (ADR-0037) |
 | 0035 | slo_progress_and_requests | WP-413 | 1.2 | `slos`: `limit_s`, `good_query`, `total_query`, `known_min`; `slo_hours.bad` (failed requests; NULL when minutes are counted) |
 | 0036 | capacity | WP-421 | 1.3 | `capacity`, `capacity_days` (ADR-0038) |
+| 0037 | drills | WP-441 | 1.5 | `drills` (ADR-0040) |
 
 Rules:
 - A migration that changes a trigger recreates it with `DROP TRIGGER IF EXISTS` + `CREATE`, in the same revision, for both dialects.

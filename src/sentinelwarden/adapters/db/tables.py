@@ -777,6 +777,36 @@ capacity_days = sa.Table(
     sa.Column("peak", sa.Float(53), nullable=False),
 )
 
+# 0037 (WP-441, ADR-0040): failures a person causes on purpose, timed.
+drills = sa.Table(
+    "drills",
+    metadata,
+    sa.Column("id", sa.Text, primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("service", sa.Text, nullable=False),
+    # The taxonomy label triage should give it.
+    sa.Column("label", sa.Text, nullable=False),
+    # A case should open within this long.
+    sa.Column("limit_s", sa.Integer, nullable=False),
+    sa.Column("state", sa.Text, nullable=False),
+    sa.Column("started_ts", sa.BigInteger, nullable=False),
+    sa.Column("started_by", sa.Text, nullable=False),
+    sa.Column("ended_ts", sa.BigInteger),
+    sa.Column("ended_by", sa.Text),
+    sa.CheckConstraint("state IN ('running', 'ended', 'cancelled')", name="ck_drills_state"),
+    sa.CheckConstraint("state = 'running' OR ended_ts IS NOT NULL", name="ck_drills_ended"),
+    sa.Index("ix_drills_service", "tenant_id", "service", "started_ts"),
+    # One at a time on a service, or nobody could say which one a case belongs to.
+    sa.Index(
+        "ux_drills_running",
+        "tenant_id",
+        "service",
+        unique=True,
+        postgresql_where=sa.text("state = 'running'"),
+        sqlite_where=sa.text("state = 'running'"),
+    ),
+)
+
 # 0010 (WP-109): the three feedback moments (ARCH §8.3).
 feedback = sa.Table(
     "feedback",

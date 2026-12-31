@@ -275,7 +275,7 @@
         <label><input type="radio" name="cause" value="wrong"> not the cause</label>
       </fieldset>
       {% endif %}
-      <label class="check"><input type="checkbox" name="drill"> a drill (a failure caused on purpose)</label>
+      <label class="check"><input type="checkbox" name="drill"{% if outcome.drill %} checked{% endif %}> a drill (a failure caused on purpose){% if outcome.drill %}: <a href="/ui/drills">one was running</a> when this case opened{% endif %}</label>
       <label class="check"><input type="checkbox" name="false_alarm"> a false alarm: nothing was wrong (the label and severity above are ignored)</label>
       {% if outcome.targets %}
       <fieldset class="recovery"><legend>What you did to recover, in order <span class="muted">(optional)</span></legend>

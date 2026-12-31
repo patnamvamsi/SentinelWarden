@@ -42,6 +42,8 @@ Action = Literal[
     "slo_decided",
     # WP-422 (ADR-0038): a capacity warning turned on or off.
     "capacity_decided",
+    # WP-441 (ADR-0040): a drill started, ended or cancelled.
+    "drill",
 ]
 
 
