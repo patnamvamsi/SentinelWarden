@@ -48,6 +48,8 @@ _EXPECTED = {
     Permission.ADMINISTER: {_AD},
     Permission.REVIEW_KNOWLEDGE: {_AN, _AP, _AD},
     Permission.TRACE: {_AN, _AP, _AD},
+    Permission.EDIT_REVIEW: {_AN, _AP, _AD},
+    Permission.PUBLISH_REVIEW: {_AP, _AD},
 }
 
 

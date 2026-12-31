@@ -349,6 +349,7 @@ def test_system_d_self_onboards_end_to_end(  # noqa: PLR0912, PLR0915 — one st
         )
         assert done.status_code == 303, (service, done.text[:300])
         resolved[outcome[service]] = resolved.get(outcome[service], 0) + 1
+    _review(http, db, jobs, token)
     clock.advance(3600)
     _onboard(config, history, db, clock)
     report = ReadinessStore(uow=SqlUnitOfWork(db), clock=clock, tenant_id=TENANT).load() or {}
@@ -357,6 +358,30 @@ def test_system_d_self_onboards_end_to_end(  # noqa: PLR0912, PLR0915 — one st
         f"live:{label}": n for label, n in resolved.items()
     }
     assert all(c["status"] == "not_ready" for c in classes.values()), "one drill isn't proof"
+
+
+def _review(http: Any, db: Any, jobs: dict[str, Any], token: str) -> None:
+    """ADR-0035: every resolved case has a drafted review; a person answers and publishes one."""
+    assert jobs["reviews.draft"].run().rows == len(_alert_cases(db))
+    with db.connect() as conn:
+        review_id = conn.execute(
+            sa.text(
+                "SELECT id FROM incident_reviews WHERE case_id IN "
+                "(SELECT case_id FROM runbook_steps WHERE status = 'verified')"
+            )
+        ).scalar_one()
+    page = http.get(f"/ui/reviews/{review_id}").text
+    assert "This was a drill" in page and "Confirmed: a person recorded" in page
+    assert "Step verified: service start" in page, "what the agent did, from the record"
+    done = http.post(
+        f"/ui/reviews/{review_id}",
+        data={"csrf_token": token, "revision": "0", "action": "publish",
+              "answer_impact": "none", "answer_lessons": "none"},
+        follow_redirects=False,
+    )  # fmt: skip
+    assert done.status_code == 303, done.text[:300]
+    export = http.get(f"/ui/reviews/{review_id}/export").text
+    assert "Published." in export and "ada" not in export.lower()
 
 
 def _recover(http: Any, db: Any, jobs: dict[str, Any], system: SystemD, incident: Any) -> None:

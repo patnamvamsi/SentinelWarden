@@ -19,6 +19,8 @@ from sentinelwarden.app.queries import AdminQueries
 from sentinelwarden.app.readiness_store import OnboardingStatusStore, ReadinessStore
 from sentinelwarden.app.replay import ReplayView
 from sentinelwarden.app.request_review import RequestReview
+from sentinelwarden.app.review_follow_up import ReviewFollowUp
+from sentinelwarden.app.reviews import ReviewService
 from sentinelwarden.app.runbook_versions import RunbookVersions
 from sentinelwarden.app.setup import SetupService
 from sentinelwarden.app.stats import StatsService
@@ -95,5 +97,9 @@ class ApiContext:
     tool_reviews: Callable[[], ToolReviews] | None = None
     #: WP-304: the signed audit report of a trace or case.
     audit_report: Callable[[str], dict[str, Any]] | None = None
+    #: ADR-0035: post-incident reviews, drafted, edited and published.
+    reviews: Callable[[], ReviewService] | None = None
+    #: ADR-0035 §4 and §5: follow-up actions, and the 24 h repeat check.
+    review_follow_up: Callable[[], ReviewFollowUp] | None = None
     #: 02 §2 ``/readyz``: the database's applied revision against this build's head.
     schema: SchemaProbe | None = None

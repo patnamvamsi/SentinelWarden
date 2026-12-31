@@ -217,6 +217,16 @@ RUNBOOK_MINE_LEASE = "runbook.mine"
 RUNBOOK_MINE_INTERVAL_S = 3600
 
 
+def reviews_draft(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
+    """Draft a post-incident review for each newly resolved case (a person publishes it)."""
+    return _leased(REVIEWS_DRAFT_LEASE, run, lease, owner, ttl_s=300)
+
+
+def reviews_repeat_check(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
+    """Look once, a day after each reviewed alert case resolved, for a repeat of it."""
+    return _leased(REVIEWS_REPEAT_LEASE, run, lease, owner, ttl_s=300)
+
+
 def runbook_mine(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
     """Write a draft for each newly distilled runbook (a person deploys it)."""
     return _leased(RUNBOOK_MINE_LEASE, run, lease, owner, ttl_s=600)
@@ -228,6 +238,12 @@ PROPOSALS_EXPIRE_INTERVAL_S = 60
 #: ADR-0023 §4 (WP-224): the instance evaluates the enabled detectors every minute.
 DETECTORS_EVALUATE_LEASE = "detectors.evaluate"
 DETECTORS_EVALUATE_INTERVAL_S = 60
+#: ADR-0035: ``reviews.draft`` every minute.
+REVIEWS_DRAFT_LEASE = "reviews.draft"
+REVIEWS_DRAFT_INTERVAL_S = 60
+#: ADR-0035 §5: ``reviews.repeat_check`` every 5 minutes.
+REVIEWS_REPEAT_LEASE = "reviews.repeat_check"
+REVIEWS_REPEAT_INTERVAL_S = 300
 #: 02 §7: ``retention.sweep`` every hour (BL-028).
 RETENTION_SWEEP_LEASE = "retention.sweep"
 RETENTION_SWEEP_INTERVAL_S = 3600
@@ -434,6 +450,10 @@ __all__ = [
     "RCA_RUN_LEASE",
     "RETENTION_SWEEP_INTERVAL_S",
     "RETENTION_SWEEP_LEASE",
+    "REVIEWS_DRAFT_INTERVAL_S",
+    "REVIEWS_DRAFT_LEASE",
+    "REVIEWS_REPEAT_INTERVAL_S",
+    "REVIEWS_REPEAT_LEASE",
     "RUNBOOK_ADVANCE_INTERVAL_S",
     "RUNBOOK_ADVANCE_LEASE",
     "RUNBOOK_MINE_INTERVAL_S",
@@ -454,6 +474,8 @@ __all__ = [
     "proposals_expire",
     "rca_run",
     "retention_sweep",
+    "reviews_draft",
+    "reviews_repeat_check",
     "runbook_advance",
     "runbook_mine",
     "sync_poll",

@@ -1,0 +1,105 @@
+{% extends "layout.html" %}
+{% block title %}Review of {{ r.case_id }}{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <p class="crumbs"><a href="/ui/reviews">Reviews</a> › <a href="/ui/cases/{{ r.case_id }}"><code>{{ r.case_id }}</code></a></p>
+    <h1>{{ r.title }}</h1>
+    <div class="chips">
+      {% if r.facts.severity %}<span class="sev sev-{{ r.facts.severity }}">{{ r.facts.severity }}</span>{% endif %}
+      <span class="chip{{ ' ok' if r.state == 'published' else '' }}">{{ r.state }}</span>
+      <span class="chip">version {{ r.version }}</span>
+    </div>
+  </div>
+</header>
+{% if r.outdated %}
+<div class="warn"><p><strong>Out of date.</strong> The case was reopened after this version was drafted. Resolving it again drafts a new version, with the text people added here.</p></div>
+{% elif not r.latest %}
+<div class="warn"><p>This is an older version. <a href="/ui/reviews/{{ versions[0][1] }}">Open version {{ versions[0][0] }}</a>.</p></div>
+{% endif %}
+<p class="muted">Drafted {{ r.drafted_ts | when }} from the case's record, with no model text.{% if r.published_ts %} Published {{ r.published_ts | when }}; a published version never changes.{% elif r.edited_ts %} Last saved {{ r.edited_ts | when }}.{% endif %}</p>
+<p><a href="/ui/reviews/{{ r.id }}/export" download>Export as Markdown</a></p>
+
+{% if can_edit %}<form method="post" action="/ui/reviews/{{ r.id }}" class="review">
+<input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+<input type="hidden" name="revision" value="{{ revision }}">
+{% else %}<div class="review">{% endif %}
+{% for key, name in sections.items() %}
+<section aria-labelledby="s-{{ key }}">
+<h2 id="s-{{ key }}">{{ name }}</h2>
+<ul class="facts">{% for line in r.facts.sections[key] %}
+  <li{% if not line.recorded %} class="unrecorded"{% endif %}>{% if line.at %}<time datetime="{{ line.at }}">{{ line.at | clock }}</time> {% endif %}{{ line.text }}{% for e in line.evidence %} <a class="cite" href="{{ {'case': '/ui/cases/', 'proposal': '/ui/proposals/', 'trace': '/api/v1/traces/'}[e.kind] }}{{ e.ref | urlencode }}">{{ e.kind }}{% if line.evidence | length > 1 %} {{ loop.index }}{% endif %}</a>{% endfor %}</li>{% endfor %}
+</ul>
+{% if can_edit %}
+<details class="note"{% if text.notes.get(key) %} open{% endif %}><summary>{{ "Your note" if text.notes.get(key) else "Add a note or a correction" }}</summary>
+<textarea name="note_{{ key }}" rows="3" maxlength="{{ max_text }}" aria-label="Note on {{ name | lower }}">{{ text.notes.get(key, "") }}</textarea></details>
+{% elif text.notes.get(key) %}
+<div class="person"><p class="by">Added by a person</p><p class="said">{{ text.notes[key] }}</p></div>
+{% endif %}
+</section>
+{% endfor %}
+{% for key, (name, question) in questions.items() %}
+<section aria-labelledby="q-{{ key }}">
+<h2 id="q-{{ key }}">{{ name }}</h2>
+{% if can_edit %}
+<label for="answer-{{ key }}">{{ question }} <span class="muted">Needed to publish. "None" is an answer.</span></label>
+<textarea id="answer-{{ key }}" name="answer_{{ key }}" rows="4" maxlength="{{ max_text }}">{{ text.answers.get(key, "") }}</textarea>
+{% elif text.answers.get(key) %}
+<div class="person"><p class="by">Added by a person</p><p class="said">{{ text.answers[key] }}</p></div>
+{% else %}<p class="muted">Not answered yet: {{ question }}</p>{% endif %}
+</section>
+{% endfor %}
+{% if can_edit %}
+<p class="actions">
+  <button type="submit" name="action" value="save">Save draft</button>
+  {% if can_publish %}<button type="submit" name="action" value="publish" class="primary">Save and publish</button>
+  {% elif not r.outdated %}<span class="muted">An approver publishes it.</span>{% endif %}
+</p>
+</form>
+{% else %}</div>{% endif %}
+{% if can_revise %}
+<form method="post" action="/ui/reviews/{{ r.id }}/revise">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit">Edit as version {{ r.version + 1 }}</button>
+</form>
+{% endif %}
+<section class="review" id="follow-up" aria-labelledby="follow-up-h">
+<h2 id="follow-up-h">Follow-up actions</h2>
+<p class="muted">Shared by every version of this review. They stay here: no ticket is opened and nobody is messaged.{% if can_edit %} Save the draft above before you add or change one.{% endif %}</p>
+{% if actions %}
+<ul class="actions-list">{% for a in actions %}
+  <li>
+    <p><strong>{{ a.title }}</strong> <span class="chip{{ ' ok' if a.state == 'done' else (' bad' if a.overdue else '') }}">{{ "overdue" if a.overdue else a.state }}</span> <span class="muted">{{ a.owner }} · due {{ a.due_on }}{% if a.reason %} · {{ a.reason }}{% endif %}</span></p>
+    {% if can_follow_up %}
+    <details><summary>Change</summary>
+    <form method="post" action="/ui/reviews/{{ r.id }}/actions/{{ a.id }}" class="filters">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <label>State <select name="state">{% for s in action_states %}<option value="{{ s }}"{% if s == a.state %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+      <label>Owner <select name="owner">{% if a.owner_id not in owners | map(attribute=0) %}<option value="{{ a.owner_id }}" selected>{{ a.owner }}</option>{% endif %}{% for id, name in owners %}<option value="{{ id }}"{% if id == a.owner_id %} selected{% endif %}>{{ name }}</option>{% endfor %}</select></label>
+      <label>Due <input type="date" name="due_on" value="{{ a.due_on }}" required></label>
+      <label>Reason, if dropped <input name="reason" value="{{ a.reason or '' }}" maxlength="1000"></label>
+      <button type="submit">Save action</button>
+    </form></details>
+    {% endif %}
+  </li>{% endfor %}
+</ul>
+{% else %}<p>None yet.</p>{% endif %}
+{% if can_follow_up %}
+<form method="post" action="/ui/reviews/{{ r.id }}/actions" class="filters">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>What has to be done <input name="title" size="40" maxlength="{{ max_title }}" required></label>
+  <label>Owner <select name="owner" required><option value="">pick one</option>{% for id, name in owners %}<option value="{{ id }}">{{ name }}</option>{% endfor %}</select></label>
+  <label>Due <input type="date" name="due_on" required></label>
+  <button type="submit">Add action</button>
+</form>
+{% endif %}
+</section>
+<section class="review" aria-labelledby="repeat-h">
+<h2 id="repeat-h">Did it come back?</h2>
+<p>{{ repeat.text }}{% if repeat.case_id %} <a href="/ui/cases/{{ repeat.case_id }}">Open case <code>{{ repeat.case_id }}</code></a>.{% endif %}</p>
+</section>
+{% if versions | length > 1 %}
+<h2>Versions</h2>
+<ul>{% for v, id, state in versions %}<li>{% if id == r.id %}Version {{ v }}, {{ state }} (this one){% else %}<a href="/ui/reviews/{{ id }}">Version {{ v }}</a>, {{ state }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

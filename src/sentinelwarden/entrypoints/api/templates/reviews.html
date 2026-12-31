@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+{% block title %}Reviews{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Post-incident reviews</h1>
+    <p class="sub">Drafted from the record when a case resolves. A person adds the impact and the lessons, then publishes.</p>
+  </div>
+</div>
+<form class="filters" method="get" action="/ui/reviews">
+  <label>State <select name="state"><option value="">any</option>{% for s in ("draft", "published") %}<option value="{{ s }}"{% if s == state %} selected{% endif %}>{{ s }}</option>{% endfor %}</select></label>
+  <button type="submit">Filter</button>
+</form>
+{% if reviews %}
+<div class="table-wrap"><table class="queue">
+  <thead><tr><th>Severity</th><th>Review</th><th>Case</th><th>State</th><th>Version</th><th>Drafted</th></tr></thead>
+  <tbody>{% for r in reviews %}
+  <tr>
+    <td>{% if r.facts.severity %}<span class="sev sev-{{ r.facts.severity }}">{{ r.facts.severity }}</span>{% else %}<span class="muted">—</span>{% endif %}</td>
+    <td class="what"><a href="/ui/reviews/{{ r.id }}"><strong>{{ r.title }}</strong></a></td>
+    <td><a href="/ui/cases/{{ r.case_id }}"><code>{{ r.case_id }}</code></a></td>
+    <td>{{ r.state }}{% if r.outdated %} <span class="chip">out of date</span>{% endif %}</td>
+    <td>{{ r.version }}</td>
+    <td>{{ r.drafted_ts | date }}</td>
+  </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">No reviews{% if state %} match{% else %} yet: one is drafted when a case resolves{% endif %}.</p>{% endif %}
+{% endblock %}

@@ -179,6 +179,30 @@ CREATE TABLE rca_artifacts (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, case_i
 CREATE TABLE versions (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, artifact TEXT NOT NULL, sha TEXT NOT NULL,
                        eval_report TEXT NOT NULL, holdout_disjoint_check INTEGER NOT NULL,
                        approved_by TEXT REFERENCES users(id), active INTEGER NOT NULL DEFAULT 0, ts INTEGER NOT NULL);
+-- WP-401 post-incident reviews (ADR-0035): one row per version. trg_incident_reviews_published
+-- refuses any UPDATE of a published row; only the retention sweep deletes (retention.reviews_days).
+CREATE TABLE incident_reviews (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, case_id TEXT NOT NULL REFERENCES cases(id),
+  version INTEGER NOT NULL, state TEXT NOT NULL CHECK (state IN ('draft','published')),
+  resolved_ts BIGINT NOT NULL,                  -- the resolution it covers; another makes it out of date
+  facts_json TEXT NOT NULL,                     -- the drafted snapshot: outlives the events behind it
+  text_json TEXT NOT NULL,                      -- a person's answers and notes
+  revision INTEGER NOT NULL DEFAULT 0,          -- a save must name the one it was opened at
+  drafted_ts BIGINT NOT NULL, edited_by TEXT, edited_ts BIGINT, published_by TEXT, published_ts BIGINT,
+  CHECK (state = 'draft' OR (published_by IS NOT NULL AND published_ts IS NOT NULL)),
+  UNIQUE (tenant_id, case_id, version));
+-- WP-402: both belong to the case, since a published version never changes. The sweep never
+-- deletes an open action.
+CREATE TABLE review_actions (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, case_id TEXT NOT NULL REFERENCES cases(id),
+  title TEXT NOT NULL, owner_id TEXT NOT NULL REFERENCES users(id), due_on TEXT NOT NULL,  -- YYYY-MM-DD
+  state TEXT NOT NULL CHECK (state IN ('open','done','dropped')), reason TEXT,
+  created_ts BIGINT NOT NULL, updated_ts BIGINT NOT NULL,
+  CHECK (state <> 'dropped' OR (reason IS NOT NULL AND reason <> '')));
+CREATE TABLE review_repeat_checks (
+  tenant_id TEXT NOT NULL, case_id TEXT NOT NULL REFERENCES cases(id), resolved_ts BIGINT NOT NULL,
+  checked_ts BIGINT NOT NULL, repeat_case_id TEXT REFERENCES cases(id),   -- NULL: no repeat seen
+  PRIMARY KEY (tenant_id, case_id, resolved_ts));
 ```
 
 ---
@@ -211,6 +235,8 @@ Alembic revisions live in `migrations/versions/`, named `NNNN_<slug>.py`, with l
 | 0027 | runbook_steps | WP-217 | v0.2 | `runbook_steps` (a recovery runbook's steps as they run, ADR-0027) |
 | 0028 | versions | WP-217 (was WP-205's 0201) | v0.2 | `versions`, plus `content` and `deployed_ts`; a CHECK keeps a version inactive unless a person approved it and its holdout check passed |
 | 0029 | two_person | WP-218 (was WP-206's 0202) | v0.2 | `approval_signatures` (one per person per proposal); `trg_outbox_inv01` recreated: `TWO_PERSON_KINDS` need two different people's signatures for the payload hash, `SYSTEM_KINDS` never on the grant path |
+| 0032 | incident_reviews | WP-401 | 1.1 | `incident_reviews` + `trg_incident_reviews_published`; `events.kind` admits `review` (ADR-0035). The downgrade drops the reviews and their events |
+| 0033 | review_follow_ups | WP-402 | 1.1 | `review_actions`, `review_repeat_checks` (ADR-0035 §4, §5) |
 
 Rules:
 - A migration that changes a trigger recreates it with `DROP TRIGGER IF EXISTS` + `CREATE`, in the same revision, for both dialects.

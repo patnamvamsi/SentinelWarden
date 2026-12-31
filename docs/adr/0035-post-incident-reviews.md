@@ -4,7 +4,7 @@
 - **Date:** 2026-12-30
 - **Backlog:** BL-060
 - **Release:** 1.1, after v1.0.0 (maintainer, 2026-12-30: reviews first, after v1.0.0)
-- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1) and ARCHITECTURE §20. With the code: ARCHITECTURE §15 (one event kind), tech-spec 02 (routes, CLI, config) and 03 (two tables).
+- **Spec sections changed:** CAPABILITIES C5 and §4.1 (the review and the 24 h follow-up move from v0.2 to 1.1) and ARCHITECTURE §20. With the code: ARCHITECTURE §15 (one event kind), tech-spec 02 (routes, CLI, config) and 03 (three tables).
 - **Builds on:** ADR-0024 (outcomes a person records), ADR-0027 (recorded recovery steps), ADR-0028 (what the audit report gathers), ADR-0033 (templates over case facts, never model text)
 
 ## Context
@@ -26,7 +26,7 @@ Events are deleted after `retention.events_days`, so a review can't be a live vi
 - Every case that resolves gets a draft, ticket or no ticket, **except false alarms**. A case recorded as a drill gets one marked as a drill.
 - `reviews.severities` narrows the automatic drafts (default: all four). `reviews.enabled` turns them off. A person can ask for a draft on any resolved case.
 - One review per case. A case in a storm group links to the group's other cases.
-- Drafting is a worker job that finds resolved cases without a review. It never delays or fails a resolution.
+- Drafting is a worker job that finds resolved cases without a review. It looks back 7 days, so an upgrade doesn't draft the whole history. It never delays or fails a resolution.
 
 ### 2. Facts from the record, and questions for the person
 
@@ -51,9 +51,9 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 ### 3. A person edits and publishes
 
 - States: `draft`, then `published`. Publishing requires an answer to both questions; "none" is an answer.
-- The facts are a snapshot taken when drafted, so the review outlives the events behind it. A person adds or corrects in their own text beside a fact, and the page shows which is which.
+- The facts are a snapshot taken when drafted, so the review outlives the events behind it. A person adds or corrects in their own text beside each section's facts, and the page shows which is which.
 - A published version never changes. An edit makes the next version.
-- If the case reopens, its review is marked out of date, and resolving again drafts a new version.
+- If the case reopens, its review is marked out of date, and resolving again drafts a new version, with the person's text carried over.
 - Analysts, approvers and admins edit; approvers and admins publish. Both are limited to their service scope through a new `EDIT_REVIEW` and `PUBLISH_REVIEW` permission.
 - Export is Markdown, from the page and `sentinelwarden review export`.
 
@@ -66,7 +66,7 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 
 ### 5. The check after 24 hours
 
-24 hours after resolution, a job looks for another case with the same fingerprint opened since, and records the answer on the review: "it came back", with the link, or "no repeat seen". This applies to alert cases only: a ticket's fingerprint is its own number, so it never matches another. It can't tell a quiet system from alerting that was down, so it never says "fixed".
+24 hours after resolution, a job looks for another case with the same fingerprint opened in that time, and shows the answer on the review: "it came back", with the link, or "no repeat seen". This applies to alert cases only: a ticket's fingerprint is its own number, so it never matches another. It can't tell a quiet system from alerting that was down, so it never says "fixed".
 
 ### 6. What doesn't change
 
@@ -76,7 +76,8 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 ## Data
 
 - `incident_reviews`: tenant, case, version, state, facts, a person's text, who published and when. Unique on tenant, case and version. A trigger on both engines refuses changes to a published row.
-- `review_actions`: tenant, review, title, owner, due date, state, reason.
+- `review_actions`: tenant, case, title, owner, due date, state, reason. They belong to the case, because a published version never changes and an action must.
+- `review_repeat_checks`: tenant, case, resolution, when it was checked, and the case that came back, if one did. Its own table for the same reason.
 - One event kind, `review` (drafted, edited, published, action changed, repeat checked), added the way migration 0022 added `trace`.
 - `retention.reviews_days`: optional. Unset keeps reviews.
 

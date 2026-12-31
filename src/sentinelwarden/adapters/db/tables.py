@@ -628,6 +628,68 @@ tool_reviews = sa.Table(
     sa.UniqueConstraint("tenant_id", "binding_hash", name="uq_tool_reviews_binding"),
 )
 
+# ADR-0035 (0032): post-incident reviews. ``trg_incident_reviews_published`` refuses
+# any change to a published row.
+incident_reviews = sa.Table(
+    "incident_reviews",
+    metadata,
+    sa.Column("id", sa.Text, primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("case_id", sa.Text, sa.ForeignKey("cases.id"), nullable=False),
+    sa.Column("version", sa.Integer, nullable=False),
+    sa.Column("state", sa.Text, nullable=False),
+    # The resolution this version covers: a later one makes it out of date.
+    sa.Column("resolved_ts", sa.BigInteger, nullable=False),
+    sa.Column("facts_json", sa.Text, nullable=False),
+    sa.Column("text_json", sa.Text, nullable=False),
+    # Bumped by every save: an edit of an older one is refused.
+    sa.Column("revision", sa.Integer, nullable=False, server_default=sa.text("0")),
+    sa.Column("drafted_ts", sa.BigInteger, nullable=False),
+    sa.Column("edited_by", sa.Text),
+    sa.Column("edited_ts", sa.BigInteger),
+    sa.Column("published_by", sa.Text),
+    sa.Column("published_ts", sa.BigInteger),
+    sa.CheckConstraint("state IN ('draft', 'published')", name="ck_incident_reviews_state"),
+    sa.CheckConstraint(
+        "state = 'draft' OR (published_by IS NOT NULL AND published_ts IS NOT NULL)",
+        name="ck_incident_reviews_published",
+    ),
+    sa.UniqueConstraint("tenant_id", "case_id", "version", name="uq_incident_reviews_version"),
+)
+# 0033: they belong to the case, since a published version never changes.
+review_actions = sa.Table(
+    "review_actions",
+    metadata,
+    sa.Column("id", sa.Text, primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("case_id", sa.Text, sa.ForeignKey("cases.id"), nullable=False),
+    sa.Column("title", sa.Text, nullable=False),
+    sa.Column("owner_id", sa.Text, sa.ForeignKey("users.id"), nullable=False),
+    # A calendar date (YYYY-MM-DD): overdue from the next day, UTC.
+    sa.Column("due_on", sa.Text, nullable=False),
+    sa.Column("state", sa.Text, nullable=False),
+    sa.Column("reason", sa.Text),
+    sa.Column("created_ts", sa.BigInteger, nullable=False),
+    sa.Column("updated_ts", sa.BigInteger, nullable=False),
+    sa.CheckConstraint("state IN ('open', 'done', 'dropped')", name="ck_review_actions_state"),
+    sa.CheckConstraint(
+        "state <> 'dropped' OR (reason IS NOT NULL AND reason <> '')",
+        name="ck_review_actions_dropped",
+    ),
+    sa.Index("ix_review_actions_case", "tenant_id", "case_id"),
+    sa.Index("ix_review_actions_due", "tenant_id", "state", "due_on"),
+)
+review_repeat_checks = sa.Table(
+    "review_repeat_checks",
+    metadata,
+    sa.Column("tenant_id", sa.Text, primary_key=True),
+    sa.Column("case_id", sa.Text, sa.ForeignKey("cases.id"), primary_key=True),
+    sa.Column("resolved_ts", sa.BigInteger, primary_key=True),
+    sa.Column("checked_ts", sa.BigInteger, nullable=False),
+    # The first case of the same alert that opened in the window; NULL: none did.
+    sa.Column("repeat_case_id", sa.Text, sa.ForeignKey("cases.id")),
+)
+
 # 0010 (WP-109): the three feedback moments (ARCH §8.3).
 feedback = sa.Table(
     "feedback",

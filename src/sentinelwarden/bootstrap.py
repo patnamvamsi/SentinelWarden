@@ -248,6 +248,8 @@ from sentinelwarden.app.readiness_store import OnboardingStatusStore, ReadinessS
 from sentinelwarden.app.replay import ReplayService, ReplayView
 from sentinelwarden.app.request_review import RequestReview, RequestView
 from sentinelwarden.app.retention import RetentionService
+from sentinelwarden.app.review_follow_up import ReviewFollowUp
+from sentinelwarden.app.reviews import ReviewService, ReviewView
 from sentinelwarden.app.runbook_run import RunbookSteps, SopDocs
 from sentinelwarden.app.runbook_versions import RunbookVersions
 from sentinelwarden.app.setup import SetupService, expand_grant_requests
@@ -413,6 +415,10 @@ from sentinelwarden.entrypoints.worker.jobs import (
     RCA_RUN_LEASE,
     RETENTION_SWEEP_INTERVAL_S,
     RETENTION_SWEEP_LEASE,
+    REVIEWS_DRAFT_INTERVAL_S,
+    REVIEWS_DRAFT_LEASE,
+    REVIEWS_REPEAT_INTERVAL_S,
+    REVIEWS_REPEAT_LEASE,
     RUNBOOK_ADVANCE_INTERVAL_S,
     RUNBOOK_ADVANCE_LEASE,
     RUNBOOK_MINE_INTERVAL_S,
@@ -431,6 +437,8 @@ from sentinelwarden.entrypoints.worker.jobs import (
     proposals_expire,
     rca_run,
     retention_sweep,
+    reviews_draft,
+    reviews_repeat_check,
     runbook_advance,
     runbook_mine,
     sync_poll,
@@ -2008,9 +2016,26 @@ def _housekeeping_jobs(  # noqa: PLR0913 — the worker's shared ports
         events_days=config.retention.events_days,
         alerts_days=config.retention.alerts_days,
         comms_days=config.retention.comms_days,
+        reviews_days=config.retention.reviews_days,
+    )
+    review_uow = SqlUnitOfWork(engine)
+    reviews = review_service(
+        review_uow, key, config.tenant.id, clock, ids, severities=config.reviews.severities
     )
     versions = build_runbook_versions(config, engine=engine, clock=clock, ids=ids)
+    follow_up = review_follow_up(SqlUnitOfWork(engine), key, config.tenant.id, clock, ids)
+    drafting = ScheduledJob(
+        name=REVIEWS_DRAFT_LEASE,
+        interval_s=float(REVIEWS_DRAFT_INTERVAL_S),
+        run=lambda: reviews_draft(run=reviews.draft_due, lease=lease, owner=owner),
+    )
     return [
+        *([drafting] if config.reviews.enabled else []),
+        ScheduledJob(  # also when drafting is off: a person can still ask for a review
+            name=REVIEWS_REPEAT_LEASE,
+            interval_s=float(REVIEWS_REPEAT_INTERVAL_S),
+            run=lambda: reviews_repeat_check(run=follow_up.check_repeats, lease=lease, owner=owner),
+        ),
         ScheduledJob(
             name=RUNBOOK_MINE_LEASE,
             interval_s=float(RUNBOOK_MINE_INTERVAL_S),
@@ -4359,6 +4384,12 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
             ref
         )
 
+    def follow_up() -> ReviewFollowUp:
+        return review_follow_up(SqlUnitOfWork(engine), master_key, tenant_id, clock, ids)
+
+    def reviews() -> ReviewService:
+        return review_service(SqlUnitOfWork(engine), master_key, tenant_id, clock, ids)
+
     def comms_plans() -> CommsPlans:
         uow, events = _ports()
         return CommsPlans(uow=uow, clock=clock, ids=ids, events=events, tenant_id=tenant_id)
@@ -4447,6 +4478,8 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
         stats=stats,
         replay=replay,
         audit_report=audit,
+        reviews=reviews,
+        review_follow_up=follow_up,
         lifecycle=lifecycle,
         comms_plans=comms_plans,
         webhooks=webhooks,
@@ -4773,24 +4806,77 @@ def _migrations_root() -> Path:
     )
 
 
-def _audit_report_service(
-    uow: SqlUnitOfWork, master_key: bytes, tenant_id: str, clock: Clock
-) -> AuditReportService:
-    """WP-304: the report reads the log and the tables, redacts, and signs."""
+def _outbound_redact() -> Callable[[str], tuple[str, Mapping[str, int]]]:
+    """The secret and card detectors, for text that is stored or signed."""
     redactor = Redactor(detectors=outbound_detectors())
 
     def redact(text: str) -> tuple[str, Mapping[str, int]]:
         found = redactor.redact(text)
         return found.text, found.counts_by_class
 
+    return redact
+
+
+def review_service(  # noqa: PLR0913, PLR0917 — the ports, and which severities are drafted
+    uow: SqlUnitOfWork,
+    master_key: bytes,
+    tenant_id: str,
+    clock: Clock,
+    ids: IdGenerator,
+    severities: Collection[Severity] = tuple(Severity),
+) -> ReviewService:
+    """ADR-0035: post-incident reviews over one unit of work."""
+    return ReviewService(
+        uow=uow,
+        events=_event_sink(uow, master_key, clock),
+        redact=_outbound_redact(),
+        clock=clock,
+        ids=ids,
+        tenant_id=tenant_id,
+        severities=severities,
+    )
+
+
+def review_follow_up(
+    uow: SqlUnitOfWork, master_key: bytes, tenant_id: str, clock: Clock, ids: IdGenerator
+) -> ReviewFollowUp:
+    """ADR-0035 §4 and §5: a review's actions and its repeat check."""
+    return ReviewFollowUp(
+        uow=uow,
+        events=_event_sink(uow, master_key, clock),
+        redact=_outbound_redact(),
+        clock=clock,
+        ids=ids,
+        tenant_id=tenant_id,
+    )
+
+
+def _audit_report_service(
+    uow: SqlUnitOfWork, master_key: bytes, tenant_id: str, clock: Clock
+) -> AuditReportService:
+    """WP-304: the report reads the log and the tables, redacts, and signs."""
     return AuditReportService(
         uow=uow,
         events=_event_sink(uow, master_key, clock),
         signer=Ed25519ReportSigner(master_key=master_key, tenant_id=tenant_id),
-        redact=redact,
+        redact=_outbound_redact(),
         clock=clock,
         tenant_id=tenant_id,
     )
+
+
+def export_review(
+    config: AppConfig, master_key: bytes, ref: str, *, version: int | None = None
+) -> tuple[ReviewView, str]:
+    """``review export``: a review, by its id or its case's, and its Markdown."""
+    engine = make_engine(config.database.url.get_secret_value())
+    try:
+        uow, clock, ids = SqlUnitOfWork(engine), SystemClock(), UlidIdGenerator()
+        view = review_service(uow, master_key, config.tenant.id, clock, ids).find(ref, version)
+        more = review_follow_up(uow, master_key, config.tenant.id, clock, ids)
+        return view, view.markdown(more.export_sections(view.case_id))
+    finally:
+        engine.dispose()
 
 
 def audit_report(config: AppConfig, master_key: bytes, ref: str) -> dict[str, Any]:

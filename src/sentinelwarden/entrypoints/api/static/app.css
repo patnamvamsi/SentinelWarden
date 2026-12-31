@@ -499,3 +499,20 @@ ol.steps-list li.d1 .k { padding-left: .8rem; } ol.steps-list li.d2 .k { padding
   .rail nav a { padding: 7px 8px; }
   .rail .who button { padding: .35rem .6rem; font-size: .82rem; }
 }
+
+/* Post-incident reviews (ADR-0035): drafted facts, and a person's text beside them. */
+.review { max-width: 60rem; }
+.review section { margin-bottom: 1.5rem; }
+.review .facts { margin: 0; padding-left: 1.1rem; display: grid; gap: .35rem; }
+.review .facts time { font: 12.5px var(--mono); color: var(--muted); margin-right: .35rem; }
+.review .facts .unrecorded { color: var(--muted); }
+.review .facts .cite { font-size: .8rem; margin-left: .25rem; }
+.review .note { margin-top: .6rem; }
+.review .note textarea { margin-top: .4rem; }
+.review .person { border-left: 3px solid var(--ink-2); padding: .1rem 0 .1rem .8rem; margin-top: .6rem; }
+.review .person .by { margin: 0; font-size: .8rem; color: var(--muted); }
+.review .person .said { margin: .2rem 0 0; white-space: pre-wrap; }
+.review .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.review .actions-list { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: .6rem; }
+.review .actions-list p { margin: 0; }
+.review .actions-list form { margin: .5rem 0 0; }

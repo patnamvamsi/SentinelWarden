@@ -346,6 +346,27 @@ class Retention(DomainModel):
     events_days: int = Field(gt=0)
     comms_days: int = Field(gt=0)
     alerts_days: int = Field(gt=0)
+    #: ADR-0035: unset keeps post-incident reviews. Never shorter than the week
+    #: in which a deleted one would be drafted again.
+    reviews_days: int | None = Field(default=None, ge=30)
+
+
+class ReviewsConfig(DomainModel):
+    """ADR-0035: which resolved cases get a drafted post-incident review.
+
+    A person can ask for one on any resolved case, whatever is set here.
+    """
+
+    enabled: bool = True
+    severities: list[Severity] = Field(default_factory=lambda: list(Severity), min_length=1)
+
+    @field_validator("severities", mode="before")
+    @classmethod
+    def _coerce_severities(cls, value: object) -> object:
+        # Strict models do not str-coerce enums; map names to members here.
+        if isinstance(value, list):
+            return [Severity(item) if isinstance(item, str) else item for item in value]
+        return value
 
 
 class Webhook(DomainModel):
@@ -933,6 +954,8 @@ class AppConfig(DomainModel):
     proposals: Proposals
     grants_request: list[GrantRequest] = Field(default_factory=list)
     retention: Retention
+    #: ADR-0035: post-incident reviews drafted when a case resolves.
+    reviews: ReviewsConfig = Field(default_factory=ReviewsConfig)
     #: v0.1 (WP-107): first-party read tools; none by default.
     tools: Tools = Field(default_factory=Tools)
     #: v0.1 (WP-108): case-memory ranking weights.

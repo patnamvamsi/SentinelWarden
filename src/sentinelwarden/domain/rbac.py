@@ -7,6 +7,8 @@
 | ``RECORD_OUTCOME`` resolve a ticketless case with its outcome (ADR-0024) | | ✓ | ✓ | ✓ |
 | ``DECIDE_PROPOSAL`` approve / reject (scope-limited) | | | ✓ | ✓ |
 | ``REVIEW_KNOWLEDGE`` confirm or reject the system graph (ADR-0015) | | ✓ | ✓ | ✓ |
+| ``EDIT_REVIEW`` draft and edit a post-incident review (ADR-0035) | | ✓ | ✓ | ✓ |
+| ``PUBLISH_REVIEW`` publish one (scope-limited) | | | ✓ | ✓ |
 | ``ADMINISTER`` grants, automation actors, roles | | | | ✓ |
 
 A role assignment carries a scope: ``*`` (everything) or
@@ -41,6 +43,9 @@ class Permission(StrEnum):
     REVIEW_KNOWLEDGE = "review_knowledge"
     #: ADR-0021: trace a business object through a flow (reads production data).
     TRACE = "trace"
+    #: ADR-0035: draft, edit and publish post-incident reviews.
+    EDIT_REVIEW = "edit_review"
+    PUBLISH_REVIEW = "publish_review"
 
 
 MATRIX: Mapping[Permission, frozenset[Role]] = {
@@ -51,6 +56,8 @@ MATRIX: Mapping[Permission, frozenset[Role]] = {
     Permission.ADMINISTER: frozenset({Role.ADMIN}),
     Permission.REVIEW_KNOWLEDGE: frozenset({Role.ANALYST, Role.APPROVER, Role.ADMIN}),
     Permission.TRACE: frozenset({Role.ANALYST, Role.APPROVER, Role.ADMIN}),
+    Permission.EDIT_REVIEW: frozenset({Role.ANALYST, Role.APPROVER, Role.ADMIN}),
+    Permission.PUBLISH_REVIEW: frozenset({Role.APPROVER, Role.ADMIN}),
 }
 
 

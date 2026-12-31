@@ -568,7 +568,7 @@ CREATE TABLE comms (                              -- the comms HISTORY / renderi
 - **Grants are DB-only and authoritative, and their lifecycle is in the schema.** `sentinelwarden grants request --from config` writes `policy_grants` rows with `status='requested'` and `requested_by='config:<sha>'`. Those rows are **not enforceable**, because the trigger requires `status='approved'`. An `admin` approves a row in the UI, which sets `status`, `granted_by`, `granted_at_ts`, and `valid_to_ts` (anchored at approval time). The table CHECK requires `granted_by <> requested_by`. **An edit to YAML never directly creates an enforceable row.**
 - **Scopes are literal strings, exact-match only.** `scope` names one concrete target, for example `airflow:dag:nightly-sync` or `gha:repo:acme/prod-api:workflow:deploy.yml:rerun_failed_only`. There is **no glob or pattern matching anywhere in the enforcement path**: the trigger compares with `=`. A YAML request containing a pattern is **expanded at request time** against the service catalog into one literal row per concrete target, each approved individually or in a reviewed batch. A new target therefore needs a new grant, which is the point.
 - **First-run setup: default T1 grants are customer-approved, not vendor-seeded.** "T1 policy-allowed by default" means that `sentinelwarden doctor --setup` writes `requested` grants for the default T1 kinds (`work_note`, `enrich_page`, `watch_list_add_internal`), scoped to the catalog's services: one literal `service:<name>:<kind>` row per service and kind, which is also the scope T1 proposals carry ([ADR-0005](../adr/0005-t1-grant-scope-per-service.md)). The customer's first admin approves them in a single setup screen. Until then T1 actions queue as proposals like anything else, so no grant exists that a customer human did not approve.
-- **Role permissions** (`domain/rbac.py`): `view` for every role; `hand_back`, `record_outcome` (ADR-0024), `review_knowledge` and `trace` (ADR-0021) for analyst and up; `decide_proposal` for approver and up; `administer` for admin. Each is checked against the role assignment's scope (the case's service).
+- **Role permissions** (`domain/rbac.py`): `view` for every role; `hand_back`, `record_outcome` (ADR-0024), `review_knowledge`, `trace` (ADR-0021) and `edit_review` (ADR-0035) for analyst and up; `publish_review` for approver and admin; `decide_proposal` for approver and up; `administer` for admin. Each is checked against the role assignment's scope (the case's service).
 - **No self-approval** is enforced by `trg_no_self_approval` (§6.2) for proposals and by the `granted_by <> requested_by` CHECK for grants (`test_self_approval_blocked`). It ships in v0.0.
 - **Two-person rule** for high-risk kinds (`job_rerun`, `create_ticket_customer`): two distinct `approver_id` rows are required. This is **v0.2** (C21 full).
 - **A ticket comment is never an approval channel.** A customer commenting on their own ticket would otherwise be a privilege-escalation path. Approvals go through the authenticated admin surface only, bound to the exact `payload_hash`.
@@ -850,11 +850,23 @@ events(id, tenant_id, trace_id, span_id, parent_span_id, kind, actor,
     kind: ingest | dedup | preclass | classify | decision | llm | redact |
           tool_call | rca_step | gate | send | sync | sync_takeover | feedback |
           prior_zeroed | page_recommended | spend_breaker | webhook_rejected |
-          executor_hash_mismatch | slo_miss | onboarding
+          executor_hash_mismatch | slo_miss | onboarding | trace | review
     (`onboarding`, ADR-0017: onboarding's audit trail, one trace per tenant; `payload.action`
      is a step, a plugin installed or disabled, an access or graph decision, readiness,
      calibration or drift)
+    (`review`, ADR-0035: a post-incident review drafted, edited, published or
+     revised, a follow-up action added or changed, a repeat checked; `payload.action` says which)
     (`redact` events are emitted from inside LLMClient: counts per detector class, never the values)
+
+-- Post-incident reviews (ADR-0035): one row per version; a published row never changes
+incident_reviews(id, tenant_id, case_id→cases, version, state[draft|published], resolved_ts,
+                 facts_json, text_json, revision, drafted_ts, edited_by, edited_ts,
+                 published_by, published_ts)  UNIQUE(tenant_id, case_id, version)
+                 + TRIGGER trg_incident_reviews_published
+review_actions(id, tenant_id, case_id→cases, title, owner_id→users, due_on,
+               state[open|done|dropped], reason /*needed to drop*/, created_ts, updated_ts)
+review_repeat_checks(tenant_id, case_id→cases, resolved_ts, checked_ts, repeat_case_id→cases?)
+                 PK(tenant_id, case_id, resolved_ts)
 
 -- Knowledge & learning
 nodes(id, tenant_id, kind, ref, label, updated_ts)

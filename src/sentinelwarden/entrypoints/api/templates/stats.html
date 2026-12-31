@@ -34,6 +34,17 @@
   <tbody>{% for reason, n in r.safe_default_by_reason.items() %}<tr><td>{{ reason }}</td><td>{{ n }}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% endif %}
+{% if reviews and (reviews.cases or open_actions) %}
+<h2>Post-incident reviews</h2>
+<p>{{ reviews.cases }} case{{ "s" if reviews.cases != 1 }} with a review · {{ reviews.published }} published · <a href="/ui/reviews?state=draft">{{ reviews.never_published }} never published</a> <span class="muted">(all time)</span></p>
+<p>Follow-up actions: {{ open_actions }} open, <strong{% if overdue %} class="warn"{% endif %}>{{ overdue | length }} overdue</strong></p>
+{% if overdue %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Overdue action</th><th>Owner</th><th>Due</th><th>Case</th></tr></thead>
+  <tbody>{% for a in overdue %}<tr><td>{{ a.title }}</td><td>{{ a.owner }}</td><td>{{ a.due_on }}</td><td><a href="/ui/cases/{{ a.case_id }}"><code>{{ a.case_id }}</code></a></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endif %}
+{% endif %}
 <h2>Alert noise</h2>
 <p class="muted">Per alert rule and service (WP-215). A <em>flap</em> is an alert the source resolved within {{ flap_minutes }} minutes of opening, with no outcome recorded: likely noise. A <em>false alarm</em> is an outcome a person recorded as nothing wrong. <em>Noise</em> is flaps and false alarms as a share of cases. <em>Re-fires</em> are repeats a case absorbed. Noisiest first.</p>
 {% if noise %}
