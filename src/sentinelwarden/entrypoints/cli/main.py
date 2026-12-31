@@ -24,6 +24,7 @@ from sentinelwarden.entrypoints.cli import replay as replay_command
 from sentinelwarden.entrypoints.cli import review as review_command
 from sentinelwarden.entrypoints.cli import serve as serve_command
 from sentinelwarden.entrypoints.cli import shadow as shadow_command
+from sentinelwarden.entrypoints.cli import slo as slo_command
 from sentinelwarden.entrypoints.cli import sop as sop_command
 from sentinelwarden.entrypoints.cli import stats as stats_command
 from sentinelwarden.entrypoints.cli import trace as trace_command
@@ -75,6 +76,8 @@ app.add_typer(control_command.app, name="control")
 app.add_typer(audit_command.app, name="audit")
 # ADR-0035: ``sentinelwarden review export``.
 app.add_typer(review_command.app, name="review")
+# ADR-0037: ``sentinelwarden slo list | measure | set | off``.
+app.add_typer(slo_command.app, name="slo")
 # ADR-0014 part 2 (BL-054): ``sop list`` and ``sop auto``.
 app.add_typer(sop_command.app, name="sop")
 # ADR-0021: transaction tracing.

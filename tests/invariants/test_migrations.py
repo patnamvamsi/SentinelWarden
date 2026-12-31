@@ -56,6 +56,8 @@ EXPECTED_TABLES = frozenset(
         "incident_reviews",
         "review_actions",
         "review_repeat_checks",
+        "slo_hours",
+        "slos",
         "cases",
         "alerts",
         "blobs",

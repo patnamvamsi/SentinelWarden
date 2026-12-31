@@ -868,6 +868,13 @@ review_actions(id, tenant_id, case_id→cases, title, owner_id→users, due_on,
 review_repeat_checks(tenant_id, case_id→cases, resolved_ts, checked_ts, repeat_case_id→cases?)
                  PK(tenant_id, case_id, resolved_ts)
 
+-- Reliability targets (ADR-0037): the budget is worked out from the stored hours
+slos(id, tenant_id, service, measure[availability|running], state[proposed|enabled|off],
+     target_bp, proposed_bp, reason, good, bad, unknown /*minutes last measured*/, since_ts,
+     measured_ts, decided_by, decided_ts)          UNIQUE(tenant_id, service, measure)
+slo_hours(tenant_id, slo_id→slos, hour_ts, good, unknown, bad_minutes /*JSON*/)   /*written once*/
+                 PK(tenant_id, slo_id, hour_ts)
+
 -- Knowledge & learning
 nodes(id, tenant_id, kind, ref, label, updated_ts)
 edges(src, dst, tenant_id, kind, weight, created_ts)

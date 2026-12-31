@@ -227,6 +227,11 @@ def reviews_repeat_check(*, run: Callable[[], int], lease: Lease, owner: str) ->
     return _leased(REVIEWS_REPEAT_LEASE, run, lease, owner, ttl_s=300)
 
 
+def slos_collect(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
+    """Store each enabled target's past hours, and measure every service once a day."""
+    return _leased(SLOS_COLLECT_LEASE, run, lease, owner, ttl_s=600)
+
+
 def runbook_mine(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
     """Write a draft for each newly distilled runbook (a person deploys it)."""
     return _leased(RUNBOOK_MINE_LEASE, run, lease, owner, ttl_s=600)
@@ -244,6 +249,9 @@ REVIEWS_DRAFT_INTERVAL_S = 60
 #: ADR-0035 §5: ``reviews.repeat_check`` every 5 minutes.
 REVIEWS_REPEAT_LEASE = "reviews.repeat_check"
 REVIEWS_REPEAT_INTERVAL_S = 300
+#: ADR-0037: ``slos.collect`` every 5 minutes.
+SLOS_COLLECT_LEASE = "slos.collect"
+SLOS_COLLECT_INTERVAL_S = 300
 #: 02 §7: ``retention.sweep`` every hour (BL-028).
 RETENTION_SWEEP_LEASE = "retention.sweep"
 RETENTION_SWEEP_INTERVAL_S = 3600
@@ -458,6 +466,8 @@ __all__ = [
     "RUNBOOK_ADVANCE_LEASE",
     "RUNBOOK_MINE_INTERVAL_S",
     "RUNBOOK_MINE_LEASE",
+    "SLOS_COLLECT_INTERVAL_S",
+    "SLOS_COLLECT_LEASE",
     "SYNC_POLL_LEASE_TTL_S",
     "WEBHOOKS_DRAIN_INTERVAL_S",
     "WEBHOOKS_DRAIN_LEASE",
@@ -478,6 +488,7 @@ __all__ = [
     "reviews_repeat_check",
     "runbook_advance",
     "runbook_mine",
+    "slos_collect",
     "sync_poll",
     "sync_poll_lease",
     "webhooks_drain",

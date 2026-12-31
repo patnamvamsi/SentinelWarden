@@ -516,3 +516,10 @@ ol.steps-list li.d1 .k { padding-left: .8rem; } ol.steps-list li.d2 .k { padding
 .review .actions-list { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: .6rem; }
 .review .actions-list p { margin: 0; }
 .review .actions-list form { margin: .5rem 0 0; }
+
+/* A reliability target's figures (ADR-0037). */
+dl.facts { margin: 1rem 0 1.5rem; display: grid; gap: .5rem; }
+dl.facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+dl.facts dt { color: var(--muted); }
+dl.facts dd { margin: 0; }
+@media (max-width: 40rem) { dl.facts > div { grid-template-columns: 1fr; gap: 0; } }

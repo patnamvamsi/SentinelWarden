@@ -27,11 +27,19 @@ from sentinelwarden.app.graph_review import LAYER_LABELS, GraphReview
 from sentinelwarden.app.onboarding_control import OnboardingControl
 from sentinelwarden.app.queries import auto_timeline
 from sentinelwarden.app.request_review import RequestReview
-from sentinelwarden.app.review_facts import MAX_TEXT, QUESTIONS, SECTIONS, ReviewText, clock_time
+from sentinelwarden.app.review_facts import (
+    MAX_TEXT,
+    QUESTIONS,
+    SECTIONS,
+    ReviewText,
+    clock_time,
+    duration,
+)
 from sentinelwarden.app.review_follow_up import ACTION_STATES, MAX_TITLE, ReviewFollowUp
 from sentinelwarden.app.reviews import ReviewService, ReviewView
 from sentinelwarden.app.runbook_versions import parse_doc
 from sentinelwarden.app.setup import SessionUser
+from sentinelwarden.app.slos import SloService
 from sentinelwarden.app.stats import FLAP_S, parse_window
 from sentinelwarden.app.stats import Mode as StatsMode
 from sentinelwarden.app.trace_answer import TraceAnswer
@@ -123,8 +131,20 @@ def _secs(value: int | None) -> str:
     return "—" if value is None else f"{value}s"
 
 
+def _minutes(value: float) -> str:
+    """Minutes as ``3 h 22 min``; the sign is the caller's to word."""
+    return duration(round(abs(value)) * 60) if round(abs(value)) else "0 min"
+
+
 _ENV.filters.update(
-    clock=clock_time, age=_age, ttl=_ttl, date=_date, when=_when, pct=_pct, secs=_secs
+    minutes=_minutes,
+    clock=clock_time,
+    age=_age,
+    ttl=_ttl,
+    date=_date,
+    when=_when,
+    pct=_pct,
+    secs=_secs,
 )
 
 _STATUS_TITLES = {403: "Forbidden", 404: "Not found", 409: "Conflict", 422: "Invalid"}
@@ -1334,6 +1354,86 @@ async def onboarding_run_now(request: Request, ctx: ApiContext = Depends(context
         return RedirectResponse("/ui/onboarding", status_code=303)
 
     return await _post(request, ctx, Permission.REVIEW_KNOWLEDGE, act)
+
+
+def _slos(ctx: ApiContext) -> SloService:
+    if ctx.slos is None:
+        raise NotFound("reliability targets are not configured")  # noqa: TRY003
+    return ctx.slos()
+
+
+def _slos_page(request: Request, ctx: ApiContext, user: SessionUser) -> Response:
+    views = _slos(ctx).views()
+    return _render(
+        request,
+        ctx,
+        "slos.html",
+        user,
+        enabled=[v for v in views if v.slo.state == "enabled"],
+        others=[v.slo for v in views if v.slo.state != "enabled"],
+    )
+
+
+@router.get("/ui/slos")
+def slos_page(request: Request, ctx: ApiContext = Depends(context)) -> Response:  # noqa: B008
+    """ADR-0037: the reliability targets, the budget left, and what could get one."""
+    return _page(request, ctx, Permission.VIEW, lambda user: _slos_page(request, ctx, user))
+
+
+def _slo_page(  # noqa: PLR0913, PLR0917 — the page plus its optional error state
+    request: Request,
+    ctx: ApiContext,
+    user: SessionUser,
+    slo_id: str,
+    status: int = 200,
+    error: str | None = None,
+    typed: str = "",
+) -> Response:
+    view, periods, unmatched = _slos(ctx).view(slo_id)
+    return _render(
+        request,
+        ctx,
+        "slo.html",
+        user,
+        v=view,
+        periods=periods,
+        unmatched=unmatched,
+        status=status,
+        error=error,
+        typed=typed,
+    )
+
+
+@router.get("/ui/slos/{slo_id}")
+def slo_page(
+    slo_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    return _page(request, ctx, Permission.VIEW, lambda user: _slo_page(request, ctx, user, slo_id))
+
+
+@router.post("/ui/slos/{slo_id}")
+async def slo_decide_form(
+    slo_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """Enable it with a target, change the target, or turn it off."""
+
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        slos = _slos(ctx)
+        target = form.get("target", "")
+        try:
+            if form.get("action") == "off":
+                slos.turn_off(slo_id, actor=user.id)
+            else:
+                slos.enable(slo_id, target, actor=user.id)
+        except DomainValidationError as exc:
+            return _slo_page(request, ctx, user, slo_id, status=422, error=str(exc), typed=target)
+        return RedirectResponse(f"/ui/slos/{slo_id}", status_code=303)
+
+    return await _post(request, ctx, Permission.ADMINISTER, act)
 
 
 def _detectors(ctx: ApiContext) -> DetectorReview:

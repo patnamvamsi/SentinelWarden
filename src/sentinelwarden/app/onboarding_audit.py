@@ -38,6 +38,8 @@ Action = Literal[
     "tool_reviewed",
     "tool_approved",
     "tool_revoked",
+    # WP-411 (ADR-0037): a reliability target set, changed or turned off.
+    "slo_decided",
 ]
 
 

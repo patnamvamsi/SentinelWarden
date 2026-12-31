@@ -41,7 +41,7 @@ class _UoW(Protocol):
 
 
 class _Purge(Protocol):
-    def purge(
+    def purge(  # noqa: PLR0913 — one cutoff per kind of record
         self,
         tenant_id: str,
         *,
@@ -49,6 +49,7 @@ class _Purge(Protocol):
         alerts_before_ts: int,
         comms_before_ts: int,
         reviews_before_ts: int | None = None,
+        slo_hours_before_ts: int | None = None,
     ) -> dict[str, int]: ...
 
 
@@ -66,6 +67,7 @@ class RetentionService:
         alerts_days: int,
         comms_days: int,
         reviews_days: int | None = None,
+        slo_days: int | None = None,
     ) -> None:
         self._uow = uow
         self._store = store
@@ -76,6 +78,8 @@ class RetentionService:
         self._windows = (events_days, alerts_days, comms_days)
         #: ADR-0035: ``None`` keeps reviews.
         self._reviews_days = reviews_days
+        #: ADR-0037: ``None`` keeps the stored hours.
+        self._slo_days = slo_days
 
     def sweep(self) -> dict[str, int]:
         now = self._clock.now()
@@ -89,6 +93,9 @@ class RetentionService:
                 reviews_before_ts=None
                 if self._reviews_days is None
                 else int((now - timedelta(days=self._reviews_days)).timestamp()),
+                slo_hours_before_ts=None
+                if self._slo_days is None
+                else int((now - timedelta(days=self._slo_days)).timestamp()),
             )
             event_id = self._ids.new(IdPrefix.EVENT)
             self._events.append(

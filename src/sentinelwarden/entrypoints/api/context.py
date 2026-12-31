@@ -23,6 +23,7 @@ from sentinelwarden.app.review_follow_up import ReviewFollowUp
 from sentinelwarden.app.reviews import ReviewService
 from sentinelwarden.app.runbook_versions import RunbookVersions
 from sentinelwarden.app.setup import SetupService
+from sentinelwarden.app.slos import SloService
 from sentinelwarden.app.stats import StatsService
 from sentinelwarden.app.tool_review import ToolReviews
 from sentinelwarden.app.trace_answer import TraceAnswer
@@ -101,5 +102,7 @@ class ApiContext:
     reviews: Callable[[], ReviewService] | None = None
     #: ADR-0035 §4 and §5: follow-up actions, and the 24 h repeat check.
     review_follow_up: Callable[[], ReviewFollowUp] | None = None
+    #: ADR-0037: reliability targets and their budgets.
+    slos: Callable[[], SloService] | None = None
     #: 02 §2 ``/readyz``: the database's applied revision against this build's head.
     schema: SchemaProbe | None = None

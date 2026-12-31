@@ -162,9 +162,12 @@ retention:
   comms_days: 395
   alerts_days: 90
   # reviews_days: 1095               # ADR-0035: at least 30; unset keeps post-incident reviews
+  # slo_days: 395                    # ADR-0037: at least 35; the stored hours of reliability targets
 # reviews:                           # ADR-0035: a review drafted when a case resolves (these are the defaults)
 #   enabled: true
 #   severities: [P1, P2, P3, P4]
+# slos:                              # ADR-0037: reliability targets, measured from tools.prometheus
+#   enabled: true
 # plugins:                           # ADR-0017: where available plugins come from
 #   catalogs:                        # each laid out like plugins/, with its own pinned index.yaml
 #     - /srv/sentinelwarden/catalog      # a directory

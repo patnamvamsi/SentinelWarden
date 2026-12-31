@@ -91,6 +91,7 @@ grants_request:                         # a REQUEST only (CAP §2); `grants requ
   - {action: job_rerun, system: airflow, target: "dag:nightly-sync", requested_expiry_days: 90}   # v0.2
 retention: {events_days: 395, comms_days: 395, alerts_days: 90}   # reviews_days (ADR-0035, >= 30): unset keeps reviews
 reviews: {enabled: true, severities: [P1, P2, P3, P4]}   # ADR-0035: resolved cases that get a drafted review
+slos: {enabled: true}   # ADR-0037: reliability targets from tools.prometheus; retention.slo_days (>= 35, default 395) keeps the hours
 tools:                                  # v0.1 (WP-107): first-party read tools; each registered when configured
   logs_root: /var/log/apps              # catalog log_paths resolve under it (logs.grep)
   cron_status_dir: /var/run/cron-status # <job>.json written by the cron wrapper (cron.status)
@@ -179,6 +180,7 @@ FastAPI, JSON in and out, versioned by path. Every non-GET request requires an a
 | Trace | `/ui/trace` | ADR-0021 | Pick a reviewed flow and an id; the trace runs as the signed-in user (`trace` permission: analyst and up) and shows the timeline, the verdict and the checked answer. The timeline shows no log lines. The answer and its facts show personal data as the logs have it: the model saw placeholders (`<PERSON_1>`), mapped back for the reader at render time and never stored. A refusal (unknown flow, an id the flow doesn't accept, a records flow not enabled) shows on the form |
 | Reviews | `/ui/reviews` | ADR-0035 | Each case's newest post-incident review: draft, published or out of date; filter by state |
 | Review | `/ui/reviews/{id}` | ADR-0035 | The drafted facts, each linked to its evidence; a person's note beside any section, and the impact and lessons questions. Save the draft (analyst and up) or publish it (approver, admin; both answers needed). A published version can only be revised as the next version. `/ui/reviews/{id}/export` downloads the Markdown. A resolved case's page asks for a draft (`POST /ui/cases/{id}/review`). Below it, the case's follow-up actions (analyst and up add and change them, on a published version too) and the 24 h repeat check's answer |
+| Reliability | `/ui/slos`, `/ui/slos/{id}` | ADR-0037 | Each service's target, what it achieved, the budget left (unknown time beside it) and how fast it went in the last 24 h; the services without a target, with the one proposed. A service's page lists its bad periods with the cases open at the time. An admin enables a target, changes it or turns it off |
 | Stats | `/ui/stats` | v0.0 | Shadow counterfactual; reviews drafted, published and never published, and follow-up actions open and overdue (ADR-0035); v0.1 adds approval-fatigue and promotion-gate panels |
 | Owner drafts | case view panel | v0.1 | Cadence drafts under `human_owned` |
 
@@ -197,6 +199,7 @@ Rules: JavaScript only from `/static` (same-origin, vendored, CSP `script-src 's
 | `sentinelwarden replay <trace-id> [--json]` | v0.0 | Ordered event timeline with tokens and latencies | 0, 4 not found |
 | `sentinelwarden audit report <trace-or-case> [--out FILE]` / `audit key` / `audit verify FILE [--public-key KEY]` | WP-304 | ADR-0028: the signed audit report of a trace's case (decisions, approvals and signatures, grants, sends, runbook steps, control credentials, outcomes, versions), redacted of secrets; this instance's Ed25519 public key and its id, to give an auditor once; whether a report was signed by that key and is unchanged (default key: this instance's) | 0, 1 not verified or database, 2 config, 4 not found |
 | `sentinelwarden review export <case-or-review> [--version N] [--out FILE]` | ADR-0035 | A post-incident review as Markdown: the case's newest version by default. It says whether that version is published | 0, 1 database, 2 config, 4 no such review |
+| `sentinelwarden slo list \| measure \| set <service> <target> --by NAME \| off <service> --by NAME` (`--measure availability\|running` when a service has both) | ADR-0037 | Reliability targets: list them with the budget left, measure now instead of at the daily run, set a target or stop counting | 0, 1 database or Prometheus, 2 config, 4 no such service, 5 refused value |
 | `sentinelwarden stats [--mode shadow\|assisted] [--window 30d] [--json]` | v0.0 | Mode-separated report | |
 | `sentinelwarden eval run --suite smoke\|invariants\|quality [--live] [--snapshot ID] [--samples N] [--write-calibration]` | v0.0 smoke / v0.1 quality | Runs the suite; writes `evals/artifacts/<run>/report.json`. Offline by default (fixture LLM, config read without secrets); `--live` calls the configured model and is required by `--write-calibration` | 0 pass, 1 gate fail, 2 usage |
 | `sentinelwarden eval snapshot create --id ID [--config] [--root evals/snapshots]` | v0.1 | Freezes catalog, taxonomies, pre-classifier rules and prompts with a sha256 manifest; snapshots are immutable (ARCH §11) | 0, 2 on an existing id |
@@ -313,6 +316,7 @@ All jobs run under a DB lease (`leases` table, 03 §2), so multiple replicas nev
 | `proposals.expire` | 60 s | v0.0 | Expire `pending_approval` proposals past their TTL |
 | `reviews.draft` | 60 s | 1.1 | ADR-0035: draft a review for each case resolved in the last 7 days that has none for that resolution, except false alarms and severities outside `reviews.severities`; up to 20 a run (off with `reviews.enabled: false`) |
 | `reviews.repeat_check` | 5 min | 1.1 | ADR-0035 §5: once per reviewed alert case, 24 h after it resolved, look for another case with its fingerprint opened in that time and record the answer |
+| `slos.collect` | 5 min | 1.2 | ADR-0037: store each enabled target's hours once they end, and once a day measure what every service achieved. Needs `tools.prometheus` |
 | `retention.sweep` | 1 h | v0.0 | Delete rows past retention (audit tables excluded) |
 | `comms.cadence` | 60 s | v0.1 | Render due plan updates (send, or draft under `human_owned`) |
 | `comms.team_updates` | 60 s | v1.0 | ADR-0033: propose each open case's due team update as a work note through the gate (the service's `work_note` grant, or a person) |
