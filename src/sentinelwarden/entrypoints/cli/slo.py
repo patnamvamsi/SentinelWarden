@@ -3,7 +3,8 @@
 ``list`` shows every measured service, its target and the budget left.
 ``measure`` reads Prometheus now instead of waiting for the daily run.
 ``set <service> <target>`` enables a target or changes it, and ``off
-<service>`` stops counting. Exit codes: 0 ok, 1 a database or Prometheus
+<service>`` stops counting. ``rules`` prints the burn alerts for a Prometheus
+of your own. Exit codes: 0 ok, 1 a database or Prometheus
 problem, 2 a config problem, 4 no such service, 5 a refused value.
 """
 
@@ -15,7 +16,7 @@ from pathlib import Path
 import typer
 
 from sentinelwarden.app.slos import SloService, SloView
-from sentinelwarden.bootstrap import resolve_master_key, slo_command
+from sentinelwarden.bootstrap import resolve_master_key, slo_command, slo_rules
 from sentinelwarden.config.loader import load_config_default
 from sentinelwarden.domain.errors import (
     ConfigError,
@@ -90,6 +91,20 @@ def set_(
     """Enable a service's target, or change it."""
     _run(config, lambda s: s.enable(s.find(service, measure_name).id, target, actor=by))
     typer.echo(f"{service}: target {target.removesuffix('%')}% enabled")
+
+
+@app.command("rules")
+def rules(config: Path = _CONFIG) -> None:
+    """The burn alerts as a Prometheus rule file (``slos.burn_alerts: exported``)."""
+    try:
+        text = slo_rules(load_config_default(config), resolve_master_key())
+    except ConfigError as exc:
+        typer.echo(f"config error: {exc}", err=True)
+        raise typer.Exit(2) from exc
+    except ExternalServiceError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(1) from exc
+    typer.echo(text, nl=False)
 
 
 @app.command("off")

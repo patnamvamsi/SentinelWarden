@@ -21,7 +21,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Final, Literal
 
 from sentinelwarden.domain.errors import DomainValidationError
-from sentinelwarden.domain.signal_detectors import is_label_value
+from sentinelwarden.domain.signal_detectors import SignalDetector, is_label_value
 
 Measure = Literal["availability", "running"]
 MEASURES: Final[tuple[Measure, ...]] = ("availability", "running")
@@ -62,6 +62,104 @@ SERVICES_QUERY: Final[Mapping[Measure, str]] = {
     "availability": 'count by (service) (last_over_time(probe_success{service!=""}[7d]))',
     "running": 'count by (service) (last_over_time(container_last_seen{service!=""}[7d]))',
 }
+
+
+@dataclass(frozen=True, slots=True)
+class BurnLevel:
+    """One row of the multiwindow alert (ADR-0037 §5): both windows burn over ``rate``."""
+
+    name: str
+    long_s: int
+    short_s: int
+    #: 1 uses the budget up in exactly 28 days.
+    rate: float
+    severity: str
+    #: The long window is read in steps of this, to keep the query small.
+    step_s: int = MINUTE_S
+
+
+#: The SRE Workbook's budget shares (2% in 1 h, 5% in 6 h), over 28 days instead of 30.
+BURN_LEVELS: Final[tuple[BurnLevel, ...]] = (
+    BurnLevel("fast", HOUR_S, 5 * MINUTE_S, 0.02 * WINDOW_S / HOUR_S, "high"),
+    BurnLevel("medium", 6 * HOUR_S, 30 * MINUTE_S, 0.05 * WINDOW_S / (6 * HOUR_S), "high"),
+    BurnLevel("slow", 3 * 86_400, 6 * HOUR_S, 1.0, "warning", 5 * MINUTE_S),
+)
+#: How long a burn must hold before it alerts: a detector of the same failure
+#: opens its case first, and the burn is then held back behind it.
+BURN_FOR_S: Final = 5 * MINUTE_S
+
+
+def good_query(measure: Measure, service: str) -> str:
+    """1 when ``service`` is good, 0 when it is bad, nothing when that is unknown."""
+    if measure == "availability":
+        return f"({value_query(measure, service)} >= bool 1)"
+    # A stopped container leaves no series: bad while the collector reports others.
+    return f"(({value_query(measure, service)} <= bool {SEEN_S}) or 0 * {CONTAINERS_SEEN})"
+
+
+def bad_since_query(measure: Measure, service: str, seconds: int) -> str:
+    """Returns a series when any minute of the last ``seconds`` was bad."""
+    minutes = max(1, seconds // MINUTE_S)
+    return f"min_over_time({good_query(measure, service)}[{minutes}m:1m]) < 1"
+
+
+def burn_id(measure: Measure, service: str) -> str:
+    """What the ids of this target's burn alerts start with."""
+    return f"budget-burn/{service}.{measure}."
+
+
+@dataclass(frozen=True, slots=True)
+class BurnAlert:
+    level: BurnLevel
+    #: ``None`` when it can't work yet or ever; ``left_out`` says why.
+    detector: SignalDetector | None
+    left_out: str = ""
+
+
+def burn_alerts(
+    measure: Measure, service: str, target_bp: int, *, since: int, now: int
+) -> list[BurnAlert]:
+    """The burn alerts a target gets, as detectors, and the ones it can't have."""
+    out = []
+    good = good_query(measure, service)
+    for level in BURN_LEVELS:
+        limit = level.rate * (10_000 - target_bp) / 10_000
+        if limit >= 1:
+            most = 10_000 / (10_000 - target_bp)
+            why = f"can't happen: a total outage uses this budget only {most:.1f} times too fast"
+            out.append(BurnAlert(level, None, why))
+            continue
+        if now - since < level.long_s:
+            out.append(BurnAlert(level, None, "starts once the service has been seen that long"))
+            continue
+        windows = ((level.long_s, level.step_s), (level.short_s, MINUTE_S))
+        spans = [(f"[{w // 60}m:{step // 60}m]", w // step) for w, step in windows]
+        parts = [f"1 - avg_over_time({good}{span}) > {limit:.6g}" for span, _ in spans]
+        # A window that is mostly unknown says nothing.
+        parts += [f"count_over_time({good}{span}) >= {steps / 2:g}" for span, steps in spans]
+        out.append(
+            BurnAlert(
+                level,
+                SignalDetector(
+                    id=burn_id(measure, service) + level.name,
+                    cls="budget_burn",
+                    subject=service,
+                    engine="prometheus",
+                    expr=" and ".join(f"({p})" for p in parts),
+                    for_s=BURN_FOR_S,
+                    severity=level.severity,
+                    summary=f"{service}: using its error budget "
+                    + (f"over {level.rate:.1f} times too fast" if level.rate > 1 else "too fast"),
+                    measured={
+                        "target": percent(target_bp),
+                        "windows": f"{level.long_s // HOUR_S} h and {level.short_s // 60} min",
+                    },
+                    enabled=True,
+                    service=service,
+                ),
+            )
+        )
+    return out
 
 
 def classify(
@@ -237,6 +335,7 @@ def bad_periods(stored: Iterable[Hour]) -> list[tuple[int, int]]:
 
 
 __all__ = [
+    "BURN_LEVELS",
     "CONTAINERS_SEEN",
     "HOUR_S",
     "MEASURES",
@@ -245,12 +344,18 @@ __all__ = [
     "WINDOW_DAYS",
     "WINDOW_S",
     "Budget",
+    "BurnAlert",
+    "BurnLevel",
     "Hour",
     "Measure",
     "Proposal",
     "bad_periods",
+    "bad_since_query",
     "budget",
+    "burn_alerts",
+    "burn_id",
     "classify",
+    "good_query",
     "hours",
     "parse_target",
     "percent",

@@ -27,8 +27,9 @@ import sqlalchemy as sa
 from sentinelwarden.app.onboarding_audit import OnboardingAudit
 from sentinelwarden.domain.errors import DomainValidationError, ExternalServiceError, NotFound
 from sentinelwarden.domain.ids import IdPrefix
-from sentinelwarden.domain.signal_detectors import is_label_value
+from sentinelwarden.domain.signal_detectors import SignalDetector, is_label_value
 from sentinelwarden.domain.slo import (
+    BURN_LEVELS,
     CONTAINERS_SEEN,
     HOUR_S,
     MEASURES,
@@ -36,10 +37,14 @@ from sentinelwarden.domain.slo import (
     SERVICES_QUERY,
     WINDOW_S,
     Budget,
+    BurnAlert,
     Hour,
     Measure,
     bad_periods,
+    bad_since_query,
     budget,
+    burn_alerts,
+    burn_id,
     classify,
     hours,
     parse_target,
@@ -370,6 +375,55 @@ class SloService:
                 },
             )
             self._uow.commit()
+
+    # -- burn alerts -------------------------------------------------------------------------
+
+    def burns(self) -> list[SignalDetector]:
+        """The alerts of every enabled target (ADR-0037 §5)."""
+        return [
+            a.detector
+            for slo in self._all()
+            for a in self.burn_alerts(slo)
+            if a.detector is not None
+        ]
+
+    def burn_alerts(self, slo: Slo) -> list[BurnAlert]:
+        if slo.state != "enabled" or slo.target_bp is None:
+            return []
+        return burn_alerts(
+            slo.measure, slo.service, slo.target_bp, since=slo.since_ts, now=self._now()
+        )
+
+    def hold(self, det: SignalDetector, bad_since: Callable[[str], bool]) -> str | None:
+        """The case a burn alert waits behind, so one outage doesn't open two.
+
+        An unresolved P1 or P2 case on the service holds it. Once that case has
+        resolved, its bad minutes are still inside the alert's windows, so the
+        alert also waits until the service has been bad again since then.
+        ``bad_since``: whether a query returns anything now.
+        """
+        now = self._now()
+        with self._uow:
+            case = self._uow.connection.execute(
+                sa.text(
+                    "SELECT id, resolved_ts FROM cases WHERE tenant_id = :t AND service = :s "
+                    "AND severity IN ('P1', 'P2') AND (resolved_ts IS NULL OR resolved_ts > :w) "
+                    "ORDER BY CASE WHEN resolved_ts IS NULL THEN 0 ELSE 1 END, "
+                    "resolved_ts DESC, opened_ts LIMIT 1"
+                ),
+                {"t": self._tenant, "s": det.service, "w": now - BURN_LEVELS[-1].long_s},
+            ).first()
+        if case is None:
+            return None
+        if case.resolved_ts is None:
+            return str(case.id)
+        slo = next(
+            (s for s in self._all() if det.id.startswith(burn_id(s.measure, s.service))), None
+        )
+        if slo is None:
+            return None
+        query = bad_since_query(slo.measure, slo.service, now - int(case.resolved_ts))
+        return None if bad_since(query) else str(case.id)
 
     # -- reading -----------------------------------------------------------------------------
 

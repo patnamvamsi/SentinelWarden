@@ -16,6 +16,26 @@
   <div><dt>Measured</dt><dd>{{ "%.1f" | format(b.days) }} of 28 days, up to {{ v.as_of | when }}</dd></div>
 </dl>
 {% else %}<p class="muted">Nothing measured yet. Each hour is counted a few minutes after it ends.</p>{% endif %}
+<h2>Alerts</h2>
+{% if burn_mode == "off" %}<p class="muted">Turned off for every target (<code>slos.burn_alerts</code>).</p>
+{% else %}
+<p class="muted">{% if burn_mode == "exported" %}Evaluated by your own Prometheus: <code>sentinelwarden slo rules</code> prints the rules.{% else %}Each opens a case when the budget goes this fast over both periods. One waits while a P1 or P2 case on this service covers the same failure.{% endif %}</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Budget goes</th><th>Over</th><th>Severity</th><th>Now</th></tr></thead>
+  <tbody>{% for a in burns %}{% set l = a.level %}{% set w = watches.get(a.detector.id) if a.detector else none %}<tr>
+    <td>over {{ "%.1f" | format(l.rate) }}× the sustainable rate</td>
+    <td>{{ (l.long_s // 60) | minutes }} and {{ (l.short_s // 60) | minutes }}</td>
+    <td><span class="sev sev-{{ 'P2' if l.severity == 'high' else 'P3' }}">{{ "P2" if l.severity == "high" else "P3" }}</span></td>
+    <td>{% if not a.detector %}<span class="muted">off: {{ a.left_out }}</span>
+      {% elif burn_mode == "exported" %}<span class="muted">not evaluated here</span>
+      {% elif not w %}<span class="muted">not evaluated yet</span>
+      {% elif w.get("error") %}<span class="bad" title="{{ w.error }}">can't evaluate</span>
+      {% elif w.get("fired") %}<span class="badge bad">firing</span> for {{ w.fired | age(now_ts) }}
+      {% elif w.get("held") %}waiting behind <a href="/ui/cases/{{ w.held }}"><code>{{ w.held }}</code></a>
+      {% elif w.get("since") %}<span class="badge">pending</span>
+      {% else %}<span class="ok">ok</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>{% endif %}
 <h2>Bad periods</h2>
 {% if periods %}
 {% if unmatched %}<p><strong>{{ unmatched | minutes }}</strong> of bad time matches no case here.</p>{% endif %}

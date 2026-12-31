@@ -81,6 +81,11 @@ def read_enabled(workspace: Path) -> frozenset[str]:
         return frozenset()
 
 
+def prometheus_rules(detectors: Sequence[SignalDetector]) -> str:
+    """The enabled Prometheus detectors as the text of one rule file."""
+    return _dump(rules_document(detectors, "prometheus"))
+
+
 def write_rules(rules_dir: Path, detectors: Sequence[SignalDetector]) -> list[Path]:
     """The enabled detectors as one Prometheus and one Loki rule file."""
     written = []
@@ -101,6 +106,7 @@ __all__ = [
     "LOKI_RULES",
     "PROMETHEUS_RULES",
     "REVIEW_FILE",
+    "prometheus_rules",
     "read_drafts",
     "read_enabled",
     "write_review",

@@ -376,6 +376,9 @@ class SlosConfig(DomainModel):
     """ADR-0037: reliability targets, measured from ``tools.prometheus``."""
 
     enabled: bool = True
+    #: Alerts when a budget is used too fast: evaluated here, written as rules for the
+    #: team's own Prometheus (``sentinelwarden slo rules``), or none. Never two at once.
+    burn_alerts: Literal["internal", "exported", "off"] = "internal"
 
 
 class Webhook(DomainModel):

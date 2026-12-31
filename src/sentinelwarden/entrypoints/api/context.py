@@ -104,5 +104,7 @@ class ApiContext:
     review_follow_up: Callable[[], ReviewFollowUp] | None = None
     #: ADR-0037: reliability targets and their budgets.
     slos: Callable[[], SloService] | None = None
+    #: ADR-0037 §5: who evaluates the burn alerts (``slos.burn_alerts``).
+    burn_alerts: str = "internal"
     #: 02 §2 ``/readyz``: the database's applied revision against this build's head.
     schema: SchemaProbe | None = None

@@ -105,6 +105,7 @@ from sentinelwarden.adapters.files.plugin_loader import (
 )
 from sentinelwarden.adapters.files.runbook_loader import load_probes, load_runbooks
 from sentinelwarden.adapters.files.signal_rules import (
+    prometheus_rules,
     read_drafts,
     read_enabled,
     write_review,
@@ -4328,6 +4329,7 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
     proposal_ttl: timedelta = timedelta(hours=24),
     idp_label: str = "your identity provider",
     mode: str | None = None,
+    burn_alerts: str = "internal",
     webhook_sources: Mapping[str, WebhookSource] | None = None,
     promotion_gate: PromotionGate | None = None,
     semantics: TicketSemantics | None = None,
@@ -4499,6 +4501,7 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
         reviews=reviews,
         review_follow_up=follow_up,
         slos=slos,
+        burn_alerts=burn_alerts,
         lifecycle=lifecycle,
         comms_plans=comms_plans,
         webhooks=webhooks,
@@ -4568,6 +4571,7 @@ def build_api_context(
         proposal_ttl=timedelta(hours=config.proposals.ttl_hours),
         idp_label=urlparse(config.identity.oidc_issuer).hostname or "your identity provider",
         mode=config.mode,
+        burn_alerts=config.slos.burn_alerts,
         webhook_sources=_webhook_sources(config),
         semantics=ticket_semantics(config),
         promotion_gate=_promotion_gate(config),
@@ -4930,6 +4934,17 @@ def _slos(  # noqa: PLR0913, PLR0917 — the ports
         reader=reader,
         components=components,
     )
+
+
+def slo_rules(config: AppConfig, master_key: bytes) -> str:
+    """``slo rules``: the burn alerts as a Prometheus rule file, for a team's own Alertmanager."""
+    if config.slos.burn_alerts != "exported":
+        raise ConfigError(  # noqa: TRY003
+            "set slos.burn_alerts: exported first: otherwise this instance and your own "
+            "Prometheus would both alert on the same burn"
+        )
+    found = slo_command(config, master_key, lambda s: s.burns())
+    return prometheus_rules(found)
 
 
 def slo_command[T](config: AppConfig, master_key: bytes, use: Callable[[SloService], T]) -> T:
@@ -7721,12 +7736,16 @@ def detector_evaluator_for(  # noqa: PLR0913 — the config and the seams
     inbox = WebhookInbox(
         inbox_uow, Aead(master_key=master_key, keys=SqlKeyStore(inbox_uow), clock=clock)
     )
+    slos = slo_service(config, engine, master_key, clock, ids)
+    burning = config.slos.enabled and config.slos.burn_alerts == "internal"
     return DetectorEvaluator(
         review=lambda: detector_review_for(config, engine, clock),
         watches=DetectorWatchStore(uow=SqlUnitOfWork(engine), clock=clock, tenant_id=tenant),
         query=query,
         deliver=AlertQueue(uow=inbox_uow, inbox=inbox, ids=ids, clock=clock, tenant_id=tenant),
         clock=clock,
+        burns=slos.burns if burning and config.tools.prometheus is not None else tuple,
+        hold=lambda det: slos.hold(det, lambda expr: bool(query.instant("prometheus", expr))),
     )
 
 

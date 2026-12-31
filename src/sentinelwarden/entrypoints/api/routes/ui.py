@@ -1389,7 +1389,8 @@ def _slo_page(  # noqa: PLR0913, PLR0917 — the page plus its optional error st
     error: str | None = None,
     typed: str = "",
 ) -> Response:
-    view, periods, unmatched = _slos(ctx).view(slo_id)
+    slos = _slos(ctx)
+    view, periods, unmatched = slos.view(slo_id)
     return _render(
         request,
         ctx,
@@ -1398,6 +1399,9 @@ def _slo_page(  # noqa: PLR0913, PLR0917 — the page plus its optional error st
         v=view,
         periods=periods,
         unmatched=unmatched,
+        burns=slos.burn_alerts(view.slo),
+        burn_mode=ctx.burn_alerts,
+        watches=ctx.detector_watches() if ctx.detector_watches is not None else {},
         status=status,
         error=error,
         typed=typed,

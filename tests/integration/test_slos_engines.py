@@ -17,6 +17,12 @@ from sentinelwarden.config.schema import AppConfig, SlosConfig, ToolPrometheus
 from sentinelwarden.entrypoints.worker.jobs import SLOS_COLLECT_LEASE
 from sentinelwarden.entrypoints.worker.loop import Worker
 from tests.integration.test_shadow_worker import _config
+from tests.unit.test_slo_burn import (  # noqa: F401 — the fixture, and the tests to collect
+    run,
+    test_a_recovered_outage_does_not_alert_again,
+    test_burn_alert_held_while_case_open,
+    test_burn_needs_both_windows,
+)
 from tests.unit.test_slos import (  # noqa: F401 — the fixture, and the tests to collect
     KEY,
     World,

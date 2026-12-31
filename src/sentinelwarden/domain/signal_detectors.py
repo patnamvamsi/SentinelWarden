@@ -44,7 +44,12 @@ from fnmatch import fnmatchcase
 from typing import Literal
 
 SignalClass = Literal[
-    "container_down", "crash_loop", "log_silence", "progress_stopped", "host_restart"
+    "container_down",
+    "crash_loop",
+    "log_silence",
+    "progress_stopped",
+    "host_restart",
+    "budget_burn",
 ]
 Engine = Literal["prometheus", "loki"]
 

@@ -168,6 +168,7 @@ retention:
 #   severities: [P1, P2, P3, P4]
 # slos:                              # ADR-0037: reliability targets, measured from tools.prometheus
 #   enabled: true
+#   burn_alerts: internal            # internal (evaluated here) | exported (`sentinelwarden slo rules`) | off
 # plugins:                           # ADR-0017: where available plugins come from
 #   catalogs:                        # each laid out like plugins/, with its own pinned index.yaml
 #     - /srv/sentinelwarden/catalog      # a directory
