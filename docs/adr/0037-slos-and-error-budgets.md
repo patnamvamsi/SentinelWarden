@@ -74,7 +74,7 @@ Each enabled SLO gets up to three alerts, from the multiwindow method in Google'
 
 - Both windows must be over the rate, so an alert ends soon after the burning does.
 - They are detectors like today's: evaluated by the instance, or exported as rule files for the team's own Alertmanager. They enter through the same inbox and open cases the same way.
-- **One outage shouldn't open two cases.** While the service has an unresolved P1 or P2 case, the instance holds its burn alerts back and the page says which case it is waiting for. If the budget is still burning when that case resolves, the alert fires. Exported alerts can't be held back, so there one outage can open two cases.
+- **One outage shouldn't open two cases.** While the service has an unresolved P1 or P2 case, the instance holds its burn alerts back and the page says which case it is waiting for. Once that case resolves, the alert fires only if the service has been bad again since, because the outage it covered is still inside the alert's windows. Burn alerts also wait until they have held for 5 minutes, so a detector of the same failure opens its case first. Exported alerts can't be held back, so there one outage can open two cases.
 - An alert is left out when it could never fire. At a 90% target even a total outage burns at rate 10, so the fast alert can't trigger, and the page says so.
 - A window needs data for at least half its length. Request alerts also need at least 100 requests (prov.) in the long window, so one failure on a quiet service doesn't alert.
 
@@ -94,7 +94,7 @@ Each enabled SLO gets up to three alerts, from the multiwindow method in Google'
 
 - `slos`: tenant, service, measure, target, state (proposed, enabled, off), what was last measured, who decided and when. WP-413 adds the query or limit.
 - `slo_hours`: tenant, SLO, hour, good, bad, unknown, and the bad minutes. Unique on tenant, SLO and hour. 672 rows per SLO for a window.
-- Config `slos: {enabled}` and `retention.slo_days` (default 395, at least 35).
+- Config `slos: {enabled, burn_alerts}` (`internal`, `exported` or `off`) and `retention.slo_days` (default 395, at least 35).
 - Jobs `slos.collect` (hourly totals, and the daily measurement) and the existing `detectors.evaluate` for burn alerts.
 
 ## Work packages
