@@ -171,6 +171,14 @@ class HttpSignalHistory:
             out += series[0][1] if series else [None] * grid.steps
         return out
 
+    def series(
+        self, expr: str, *, start: int, end: int, step_s: int
+    ) -> list[tuple[dict[str, str], list[float | None]]]:
+        """ADR-0038: every series of ``expr``, at the end of each step."""
+        if self._prom is None:
+            raise ToolError("no Prometheus to query: configure tools.prometheus")  # noqa: TRY003
+        return self._range(self._prom, expr, _Grid(start=start + step_s, end=end, step_s=step_s))
+
     def _one_range(self, engine: Engine, expr: str, grid: _Grid) -> Series:
         if engine == "prometheus":
             if self._prom is None:

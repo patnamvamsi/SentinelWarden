@@ -25,6 +25,7 @@ class IdPrefix(StrEnum):
     REVIEW = "rev"
     REVIEW_ACTION = "ract"
     SLO = "slo"
+    CAPACITY = "cap"
     TRACE = "tr"
 
 

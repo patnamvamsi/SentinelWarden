@@ -197,6 +197,7 @@ from sentinelwarden.adapters.tools.signal_history import HttpSignalHistory, sign
 from sentinelwarden.app.access_binding import AccessBinding, BindOutcome
 from sentinelwarden.app.approvals import ApprovalService
 from sentinelwarden.app.audit_report import AuditReportService
+from sentinelwarden.app.capacity import CapacityService
 from sentinelwarden.app.catalog_review import CatalogReview, CatalogReviewStore, LiveCatalog
 from sentinelwarden.app.classify import Classifier
 from sentinelwarden.app.code_rca import CodePolicy, CodeTrail, DeepBudget
@@ -397,6 +398,8 @@ from sentinelwarden.domain.tool_review import binding_hash, binding_identity
 from sentinelwarden.domain.trace import TraceContext
 from sentinelwarden.entrypoints.api.context import ApiContext
 from sentinelwarden.entrypoints.worker.jobs import (
+    CAPACITY_COLLECT_INTERVAL_S,
+    CAPACITY_COLLECT_LEASE,
     COMMS_CADENCE_INTERVAL_S,
     COMMS_CADENCE_LEASE,
     DETECTORS_EVALUATE_INTERVAL_S,
@@ -433,6 +436,7 @@ from sentinelwarden.entrypoints.worker.jobs import (
     WEBHOOKS_DRAIN_LEASE,
     AutopilotJob,
     JobResult,
+    capacity_collect,
     comms_cadence,
     detectors_evaluate,
     groups_close,
@@ -505,7 +509,12 @@ from sentinelwarden.ports.identity import IdentityProvider
 from sentinelwarden.ports.idgen import IdGenerator
 from sentinelwarden.ports.llm import LLMProvider, ProviderRequest, ProviderResponse, StructuredLLM
 from sentinelwarden.ports.pii import PiiAnalyzer
-from sentinelwarden.ports.signals import MinuteReader, SignalHistoryReader, SignalQuery
+from sentinelwarden.ports.signals import (
+    MinuteReader,
+    SeriesReader,
+    SignalHistoryReader,
+    SignalQuery,
+)
 from sentinelwarden.ports.tickets import NoteVisibility, RecordType, TicketSink, TicketSource
 from sentinelwarden.ports.tools import Tool, ToolResult
 
@@ -2023,6 +2032,7 @@ def _housekeeping_jobs(  # noqa: PLR0913 — the worker's shared ports
         comms_days=config.retention.comms_days,
         reviews_days=config.retention.reviews_days,
         slo_days=config.retention.slo_days,
+        capacity_days=config.retention.capacity_days,
     )
     review_uow = SqlUnitOfWork(engine)
     reviews = review_service(
@@ -2149,6 +2159,7 @@ def build_worker(  # noqa: PLR0913 — config plus the test seams
     engine: Engine | None = None,
     signals: SignalQuery | None = None,
     minutes: MinuteReader | None = None,
+    series: SeriesReader | None = None,
 ) -> Worker:
     """The worker (02 §7): one ``sync.poll.<table>`` per table, plus the mode's jobs.
 
@@ -2220,6 +2231,15 @@ def build_worker(  # noqa: PLR0913 — config plus the test seams
                 name=SLOS_COLLECT_LEASE,
                 interval_s=float(SLOS_COLLECT_INTERVAL_S),
                 run=lambda: slos_collect(run=slos.run_once, lease=lease, owner=owner),
+            )
+        )
+    if config.capacity.enabled and config.tools.prometheus is not None:
+        capacity = capacity_service(config, engine, key, clock, ids, reader=series)
+        jobs.append(
+            ScheduledJob(
+                name=CAPACITY_COLLECT_LEASE,
+                interval_s=float(CAPACITY_COLLECT_INTERVAL_S),
+                run=lambda: capacity_collect(run=capacity.run_once, lease=lease, owner=owner),
             )
         )
     evaluates = _evaluates_detectors(config)
@@ -4407,6 +4427,9 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
     def slos() -> SloService:
         return _slos(engine, master_key, tenant_id, clock, ids)
 
+    def capacity() -> CapacityService:
+        return _capacity(engine, master_key, tenant_id, clock, ids)
+
     def reviews() -> ReviewService:
         return review_service(SqlUnitOfWork(engine), master_key, tenant_id, clock, ids)
 
@@ -4501,6 +4524,7 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
         reviews=reviews,
         review_follow_up=follow_up,
         slos=slos,
+        capacity=capacity,
         burn_alerts=burn_alerts,
         lifecycle=lifecycle,
         comms_plans=comms_plans,
@@ -4937,6 +4961,69 @@ def _slos(  # noqa: PLR0913, PLR0917 — the ports
         components=components,
         producers=producers,
     )
+
+
+def capacity_service(  # noqa: PLR0913, PLR0917 — the ports, and a test seam
+    config: AppConfig,
+    engine: Engine,
+    master_key: bytes,
+    clock: Clock,
+    ids: IdGenerator,
+    reader: SeriesReader | None = None,
+) -> CapacityService:
+    """ADR-0038: forecasts from the configured Prometheus, warnings into the webhook inbox."""
+    measured = config.tools.prometheus is not None or reader is not None
+
+    def read() -> SeriesReader:
+        return reader if reader is not None else _signal_history(config)
+
+    return _capacity(
+        engine,
+        master_key,
+        config.tenant.id,
+        clock,
+        ids,
+        reader=read if measured else None,
+        components=lambda: _reviewed_components(engine, config, clock),
+    )
+
+
+def _capacity(  # noqa: PLR0913, PLR0917 — the ports
+    engine: Engine,
+    master_key: bytes,
+    tenant_id: str,
+    clock: Clock,
+    ids: IdGenerator,
+    reader: Callable[[], SeriesReader] | None = None,
+    components: Callable[[], Collection[str]] = tuple,
+) -> CapacityService:
+    uow, inbox_uow = SqlUnitOfWork(engine), SqlUnitOfWork(engine)
+    inbox = WebhookInbox(
+        inbox_uow, Aead(master_key=master_key, keys=SqlKeyStore(inbox_uow), clock=clock)
+    )
+    return CapacityService(
+        uow=uow,
+        audit=OnboardingAudit(
+            events=_event_sink(uow, master_key, clock), ids=ids, clock=clock, tenant_id=tenant_id
+        ),
+        clock=clock,
+        ids=ids,
+        tenant_id=tenant_id,
+        reader=reader,
+        components=components,
+        deliver=AlertQueue(uow=inbox_uow, inbox=inbox, ids=ids, clock=clock, tenant_id=tenant_id),
+    )
+
+
+def capacity_command[T](
+    config: AppConfig, master_key: bytes, use: Callable[[CapacityService], T]
+) -> T:
+    """``sentinelwarden capacity``: one call on the service, over the instance's database."""
+    engine = make_engine(config.database.url.get_secret_value())
+    try:
+        return use(capacity_service(config, engine, master_key, SystemClock(), UlidIdGenerator()))
+    finally:
+        engine.dispose()
 
 
 def slo_rules(config: AppConfig, master_key: bytes) -> str:

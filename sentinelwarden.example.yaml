@@ -162,10 +162,13 @@ retention:
   comms_days: 395
   alerts_days: 90
   # reviews_days: 1095               # ADR-0035: at least 30; unset keeps post-incident reviews
+  # capacity_days: 395               # ADR-0038: at least 35; the highest use per day of each resource
   # slo_days: 395                    # ADR-0037: at least 35; the stored hours of reliability targets
 # reviews:                           # ADR-0035: a review drafted when a case resolves (these are the defaults)
 #   enabled: true
 #   severities: [P1, P2, P3, P4]
+# capacity:                          # ADR-0038: when disks, connections, memory run out, from tools.prometheus
+#   enabled: true
 # slos:                              # ADR-0037: reliability targets, measured from tools.prometheus
 #   enabled: true
 #   burn_alerts: internal            # internal (evaluated here) | exported (`sentinelwarden slo rules`) | off

@@ -11,6 +11,7 @@ import typer
 
 import sentinelwarden
 from sentinelwarden.entrypoints.cli import audit as audit_command
+from sentinelwarden.entrypoints.cli import capacity as capacity_command
 from sentinelwarden.entrypoints.cli import control as control_command
 from sentinelwarden.entrypoints.cli import demo_servicenow as demo_sn_command
 from sentinelwarden.entrypoints.cli import doctor as doctor_command
@@ -78,6 +79,8 @@ app.add_typer(audit_command.app, name="audit")
 app.add_typer(review_command.app, name="review")
 # ADR-0037: ``sentinelwarden slo list | measure | set | off``.
 app.add_typer(slo_command.app, name="slo")
+# ADR-0038: ``sentinelwarden capacity list | measure | on | off``.
+app.add_typer(capacity_command.app, name="capacity")
 # ADR-0014 part 2 (BL-054): ``sop list`` and ``sop auto``.
 app.add_typer(sop_command.app, name="sop")
 # ADR-0021: transaction tracing.

@@ -8,6 +8,7 @@ from datetime import timedelta
 from typing import Any
 
 from sentinelwarden.app.approvals import ApprovalService
+from sentinelwarden.app.capacity import CapacityService
 from sentinelwarden.app.catalog_review import CatalogReview
 from sentinelwarden.app.comms import CommsPlans
 from sentinelwarden.app.component_summaries import ComponentSummaryStore
@@ -104,6 +105,8 @@ class ApiContext:
     review_follow_up: Callable[[], ReviewFollowUp] | None = None
     #: ADR-0037: reliability targets and their budgets.
     slos: Callable[[], SloService] | None = None
+    #: ADR-0038: when each resource runs out, and its warning.
+    capacity: Callable[[], CapacityService] | None = None
     #: ADR-0037 §5: who evaluates the burn alerts (``slos.burn_alerts``).
     burn_alerts: str = "internal"
     #: 02 §2 ``/readyz``: the database's applied revision against this build's head.

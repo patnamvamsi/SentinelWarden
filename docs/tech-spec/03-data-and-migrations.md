@@ -218,6 +218,23 @@ CREATE TABLE slo_hours (                       -- one row per enabled SLO and pa
   tenant_id TEXT NOT NULL, slo_id TEXT NOT NULL REFERENCES slos(id), hour_ts BIGINT NOT NULL,
   good INTEGER NOT NULL, unknown INTEGER NOT NULL, bad_minutes TEXT NOT NULL,   -- JSON list, 0 to 59
   PRIMARY KEY (tenant_id, slo_id, hour_ts));
+-- 0036, ADR-0038 (WP-421, WP-422). Shares are fractions of a real limit; days are counted from 1970.
+CREATE TABLE capacity (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL,
+  kind TEXT NOT NULL,                          -- disk, connections, memory, redis, kafka
+  host TEXT NOT NULL, name TEXT NOT NULL,      -- host is empty while one exporter reports
+  state TEXT NOT NULL CHECK (state IN ('proposed','on','off')),
+  share DOUBLE PRECISION, seen_ts BIGINT NOT NULL,           -- share NULL: it has no limit
+  forecast_day INTEGER, reason TEXT NOT NULL,  -- why there is no forecast; empty when there is one
+  growth DOUBLE PRECISION, early_ts BIGINT, mid_ts BIGINT, late_ts BIGINT,
+  slow_fired_ts BIGINT, fast_fired_ts BIGINT,  -- set while that warning is firing
+  decided_by TEXT, decided_ts BIGINT,
+  CHECK (state <> 'on' OR decided_by IS NOT NULL),
+  UNIQUE (tenant_id, kind, host, name));
+CREATE TABLE capacity_days (                   -- the highest share of each ended day
+  tenant_id TEXT NOT NULL, capacity_id TEXT NOT NULL REFERENCES capacity(id), day INTEGER NOT NULL,
+  peak DOUBLE PRECISION NOT NULL,
+  PRIMARY KEY (tenant_id, capacity_id, day));
 ```
 
 ---
@@ -254,6 +271,7 @@ Alembic revisions live in `migrations/versions/`, named `NNNN_<slug>.py`, with l
 | 0033 | review_follow_ups | WP-402 | 1.1 | `review_actions`, `review_repeat_checks` (ADR-0035 §4, §5) |
 | 0034 | slos | WP-411 | 1.2 | `slos`, `slo_hours` (ADR-0037) |
 | 0035 | slo_progress_and_requests | WP-413 | 1.2 | `slos`: `limit_s`, `good_query`, `total_query`, `known_min`; `slo_hours.bad` (failed requests; NULL when minutes are counted) |
+| 0036 | capacity | WP-421 | 1.3 | `capacity`, `capacity_days` (ADR-0038) |
 
 Rules:
 - A migration that changes a trigger recreates it with `DROP TRIGGER IF EXISTS` + `CREATE`, in the same revision, for both dialects.
