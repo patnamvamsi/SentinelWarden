@@ -27,6 +27,8 @@ from sentinelwarden.app.graph_review import LAYER_LABELS, GraphReview
 from sentinelwarden.app.onboarding_control import OnboardingControl
 from sentinelwarden.app.queries import auto_timeline
 from sentinelwarden.app.request_review import RequestReview
+from sentinelwarden.app.review_facts import MAX_TEXT, QUESTIONS, SECTIONS, ReviewText, clock_time
+from sentinelwarden.app.reviews import ReviewService, ReviewView
 from sentinelwarden.app.runbook_versions import parse_doc
 from sentinelwarden.app.setup import SessionUser
 from sentinelwarden.app.stats import FLAP_S, parse_window
@@ -120,7 +122,9 @@ def _secs(value: int | None) -> str:
     return "—" if value is None else f"{value}s"
 
 
-_ENV.filters.update(age=_age, ttl=_ttl, date=_date, when=_when, pct=_pct, secs=_secs)
+_ENV.filters.update(
+    clock=clock_time, age=_age, ttl=_ttl, date=_date, when=_when, pct=_pct, secs=_secs
+)
 
 _STATUS_TITLES = {403: "Forbidden", 404: "Not found", 409: "Conflict", 422: "Invalid"}
 
@@ -324,6 +328,10 @@ def case_page(
             can_hand_back=can_hand_back,
             auto=auto,
             can_retract=user.can(Permission.DECIDE_PROPOSAL, scope),
+            review=ctx.reviews().for_case(case_id) if ctx.reviews is not None else None,
+            can_draft_review=ctx.reviews is not None
+            and view.case.get("status") == "resolved"
+            and user.can(Permission.EDIT_REVIEW, scope),
             can_audit=ctx.audit_report is not None
             and user.can(Permission.ADMINISTER, anywhere=True),
             outcome=None
@@ -458,6 +466,168 @@ def cases_page(
         )
 
     return _page(request, ctx, Permission.VIEW, build)
+
+
+# --- post-incident reviews (ADR-0035, WP-401) ----------------------------------------
+
+
+def _reviews(ctx: ApiContext) -> ReviewService:
+    if ctx.reviews is None:
+        raise NotFound("reviews aren't wired here")  # noqa: TRY003
+    return ctx.reviews()
+
+
+@router.get("/ui/reviews")
+def reviews_page(
+    request: Request,
+    state: str = "",
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    def build(user: SessionUser) -> Response:
+        chosen = state if state in ("draft", "published") else ""
+        rows = _reviews(ctx).recent(state=chosen or None)
+        return _render(request, ctx, "reviews.html", user, reviews=rows, state=chosen)
+
+    return _page(request, ctx, Permission.VIEW, build)
+
+
+def _review_page(  # noqa: PLR0913 — the page plus its optional error state
+    request: Request,
+    ctx: ApiContext,
+    user: SessionUser,
+    review: ReviewView,
+    *,
+    text: ReviewText | None = None,
+    revision: int | None = None,
+    status: int = 200,
+    error: str | None = None,
+) -> Response:
+    """``text`` and ``revision``: what the person had typed, when a save was refused."""
+    editable = review.state == "draft" and review.latest
+    return _render(
+        request,
+        ctx,
+        "review.html",
+        user,
+        status=status,
+        error=error,
+        r=review,
+        text=text or review.text,
+        revision=review.revision if revision is None else revision,
+        sections=SECTIONS,
+        questions=QUESTIONS,
+        max_text=MAX_TEXT,
+        versions=_reviews(ctx).versions(review.case_id),
+        can_edit=editable and user.can(Permission.EDIT_REVIEW, review.scope),
+        can_publish=editable
+        and not review.outdated
+        and user.can(Permission.PUBLISH_REVIEW, review.scope),
+        can_revise=review.state == "published"
+        and review.latest
+        and user.can(Permission.EDIT_REVIEW, review.scope),
+    )
+
+
+@router.get("/ui/reviews/{review_id}")
+def review_page(
+    review_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    return _page(
+        request,
+        ctx,
+        Permission.VIEW,
+        lambda user: _review_page(request, ctx, user, _reviews(ctx).view(review_id)),
+    )
+
+
+@router.get("/ui/reviews/{review_id}/export")
+def review_export(
+    review_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """The review as a Markdown file."""
+
+    def build(_user: SessionUser) -> Response:
+        review = _reviews(ctx).view(review_id)
+        name = f"review-{review.case_id}-v{review.version}.md".replace('"', "")
+        return Response(
+            review.markdown(),
+            media_type="text/markdown; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+        )
+
+    return _page(request, ctx, Permission.VIEW, build)
+
+
+@router.post("/ui/cases/{case_id}/review")
+async def review_draft_form(
+    case_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    def act(user: SessionUser, _form: Mapping[str, str]) -> Response:
+        review_id = _reviews(ctx).draft(case_id, actor=user.id, grants=user.grants)
+        return RedirectResponse(f"/ui/reviews/{review_id}", status_code=303)
+
+    return await _post(request, ctx, Permission.EDIT_REVIEW, act)
+
+
+@router.post("/ui/reviews/{review_id}")
+async def review_save_form(
+    review_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """Save the draft, or save and publish it. A refusal keeps what was typed."""
+
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        reviews = _reviews(ctx)
+        review = reviews.view(review_id)
+        typed = ReviewText(
+            {k: form.get(f"answer_{k}", "") for k in QUESTIONS},
+            {k: form.get(f"note_{k}", "") for k in SECTIONS},
+        )
+        sent = form.get("revision", "")
+        revision = int(sent) if sent.isascii() and sent.isdigit() and len(sent) < 10 else -1  # noqa: PLR2004
+        change = reviews.publish if form.get("action") == "publish" else reviews.save
+        try:
+            change(
+                review_id,
+                ReviewText.of(typed.answers, typed.notes),
+                revision=revision,
+                actor=user.id,
+                grants=user.grants,
+            )
+        except (ConcurrencyConflict, DomainValidationError) as exc:
+            return _review_page(
+                request,
+                ctx,
+                user,
+                review,
+                text=typed,
+                revision=revision,
+                status=_status_for(exc),
+                error=_message(exc),
+            )
+        return RedirectResponse(f"/ui/reviews/{review_id}", status_code=303)
+
+    return await _post(request, ctx, Permission.EDIT_REVIEW, act)
+
+
+@router.post("/ui/reviews/{review_id}/revise")
+async def review_revise_form(
+    review_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    def act(user: SessionUser, _form: Mapping[str, str]) -> Response:
+        new_id = _reviews(ctx).revise(review_id, actor=user.id, grants=user.grants)
+        return RedirectResponse(f"/ui/reviews/{new_id}", status_code=303)
+
+    return await _post(request, ctx, Permission.EDIT_REVIEW, act)
 
 
 # --- the system (ADR-0023 §3, WP-225) ------------------------------------------------
@@ -741,6 +911,7 @@ def stats_page(
             r=report,
             window=window,
             gate=stats.promotion(ctx.promotion_gate, window=span) if chosen == "shadow" else None,
+            reviews=ctx.reviews().counts() if ctx.reviews is not None else None,
             fatigue=stats.fatigue(window=span),
             holds=stats.readiness_holds(window=span),
             noise=stats.alert_noise(window=span),

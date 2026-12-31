@@ -8,7 +8,8 @@ users, role_assignments) are never swept.
 - ``events`` older than ``events_days`` (by ``ts_ms``);
 - ``alerts`` older than ``alerts_days`` (by ``received_ts``) and the raw
   payload blobs they point at, plus processed ``webhook_inbox`` rows;
-- sent ``comms`` and ``comms_drafts`` older than ``comms_days``.
+- sent ``comms`` and ``comms_drafts`` older than ``comms_days``;
+- ``incident_reviews`` drafted before ``reviews_days``, when it is set (ADR-0035).
 
 Each call runs in the caller's unit of work and returns row counts only.
 """
@@ -23,6 +24,7 @@ from sentinelwarden.adapters.db.tables import (
     comms,
     comms_drafts,
     events,
+    incident_reviews,
     sync_journal_seen,
     webhook_inbox,
 )
@@ -40,6 +42,7 @@ class SqlRetention:
         events_before_ms: int,
         alerts_before_ts: int,
         comms_before_ts: int,
+        reviews_before_ts: int | None = None,
     ) -> dict[str, int]:
         conn = self._uow.connection
         old_alerts = sa.select(alerts.c.payload_ref).where(
@@ -89,6 +92,13 @@ class SqlRetention:
                 )
             ).rowcount,
         }
+        if reviews_before_ts is not None:
+            counts["incident_reviews"] = conn.execute(
+                sa.delete(incident_reviews).where(
+                    incident_reviews.c.tenant_id == tenant_id,
+                    incident_reviews.c.drafted_ts < reviews_before_ts,
+                )
+            ).rowcount
         return {k: int(v or 0) for k, v in counts.items()}
 
 

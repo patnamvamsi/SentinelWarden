@@ -48,11 +48,12 @@ class _Purge(Protocol):
         events_before_ms: int,
         alerts_before_ts: int,
         comms_before_ts: int,
+        reviews_before_ts: int | None = None,
     ) -> dict[str, int]: ...
 
 
 class RetentionService:
-    def __init__(  # noqa: PLR0913 — the ports plus the three windows
+    def __init__(  # noqa: PLR0913 — the ports plus the windows
         self,
         *,
         uow: _UoW,
@@ -64,6 +65,7 @@ class RetentionService:
         events_days: int,
         alerts_days: int,
         comms_days: int,
+        reviews_days: int | None = None,
     ) -> None:
         self._uow = uow
         self._store = store
@@ -72,6 +74,8 @@ class RetentionService:
         self._clock = clock
         self._tenant = tenant_id
         self._windows = (events_days, alerts_days, comms_days)
+        #: ADR-0035: ``None`` keeps reviews.
+        self._reviews_days = reviews_days
 
     def sweep(self) -> dict[str, int]:
         now = self._clock.now()
@@ -82,6 +86,9 @@ class RetentionService:
                 events_before_ms=int((now - timedelta(days=events_days)).timestamp() * 1000),
                 alerts_before_ts=int((now - timedelta(days=alerts_days)).timestamp()),
                 comms_before_ts=int((now - timedelta(days=comms_days)).timestamp()),
+                reviews_before_ts=None
+                if self._reviews_days is None
+                else int((now - timedelta(days=self._reviews_days)).timestamp()),
             )
             event_id = self._ids.new(IdPrefix.EVENT)
             self._events.append(

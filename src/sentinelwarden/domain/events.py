@@ -1,4 +1,4 @@
-"""Event kinds for the append-only event log (ARCH §15: exactly 21; ``onboarding``: ADR-0017)."""
+"""Event kinds for the append-only event log (ARCH §15; ``review``: ADR-0035)."""
 
 from __future__ import annotations
 
@@ -33,3 +33,5 @@ class EventKind(StrEnum):
     #: ADR-0021: one business object traced through a flow: who asked, the flow,
     #: the id, the stages read, the verdict and the PII counts (never values).
     TRACE = "trace"
+    #: ADR-0035: a post-incident review drafted, edited, published or revised.
+    REVIEW = "review"

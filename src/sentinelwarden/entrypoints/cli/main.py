@@ -21,6 +21,7 @@ from sentinelwarden.entrypoints.cli import init as init_command
 from sentinelwarden.entrypoints.cli import migrate as migrate_command
 from sentinelwarden.entrypoints.cli import plugin as plugin_command
 from sentinelwarden.entrypoints.cli import replay as replay_command
+from sentinelwarden.entrypoints.cli import review as review_command
 from sentinelwarden.entrypoints.cli import serve as serve_command
 from sentinelwarden.entrypoints.cli import shadow as shadow_command
 from sentinelwarden.entrypoints.cli import sop as sop_command
@@ -72,6 +73,8 @@ app.add_typer(extend_command.runbook_app, name="runbook")
 app.add_typer(control_command.app, name="control")
 # WP-304: ``sentinelwarden audit report|verify|key``.
 app.add_typer(audit_command.app, name="audit")
+# ADR-0035: ``sentinelwarden review export``.
+app.add_typer(review_command.app, name="review")
 # ADR-0014 part 2 (BL-054): ``sop list`` and ``sop auto``.
 app.add_typer(sop_command.app, name="sop")
 # ADR-0021: transaction tracing.

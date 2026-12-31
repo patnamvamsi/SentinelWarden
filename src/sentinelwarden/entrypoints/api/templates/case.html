@@ -239,6 +239,21 @@
 
 </div>
 <aside class="case-side">
+  {% if review or can_draft_review %}
+  <section class="panel">
+    <h2>Post-incident review</h2>
+    {% if review %}
+    <p><a href="/ui/reviews/{{ review.id }}">Version {{ review.version }}</a> <span class="chip{{ ' ok' if review.state == 'published' and not review.outdated else '' }}">{{ "out of date" if review.outdated else review.state }}</span></p>
+    {% endif %}
+    {% if can_draft_review and (not review or review.outdated) %}
+    <p class="muted">Drafted from this case's record, for a person to finish and publish.</p>
+    <form method="post" action="/ui/cases/{{ c.case.id }}/review">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit">Draft a review</button>
+    </form>
+    {% endif %}
+  </section>
+  {% endif %}
   {% if outcome %}
   <section class="seal-box" aria-labelledby="outcome-h">
     <h2 id="outcome-h">Outcome</h2>

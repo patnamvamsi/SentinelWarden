@@ -26,7 +26,7 @@ Events are deleted after `retention.events_days`, so a review can't be a live vi
 - Every case that resolves gets a draft, ticket or no ticket, **except false alarms**. A case recorded as a drill gets one marked as a drill.
 - `reviews.severities` narrows the automatic drafts (default: all four). `reviews.enabled` turns them off. A person can ask for a draft on any resolved case.
 - One review per case. A case in a storm group links to the group's other cases.
-- Drafting is a worker job that finds resolved cases without a review. It never delays or fails a resolution.
+- Drafting is a worker job that finds resolved cases without a review. It looks back 7 days, so an upgrade doesn't draft the whole history. It never delays or fails a resolution.
 
 ### 2. Facts from the record, and questions for the person
 
@@ -51,9 +51,9 @@ A model-written summary is a later part (WP-403). It would cite the numbered fac
 ### 3. A person edits and publishes
 
 - States: `draft`, then `published`. Publishing requires an answer to both questions; "none" is an answer.
-- The facts are a snapshot taken when drafted, so the review outlives the events behind it. A person adds or corrects in their own text beside a fact, and the page shows which is which.
+- The facts are a snapshot taken when drafted, so the review outlives the events behind it. A person adds or corrects in their own text beside each section's facts, and the page shows which is which.
 - A published version never changes. An edit makes the next version.
-- If the case reopens, its review is marked out of date, and resolving again drafts a new version.
+- If the case reopens, its review is marked out of date, and resolving again drafts a new version, with the person's text carried over.
 - Analysts, approvers and admins edit; approvers and admins publish. Both are limited to their service scope through a new `EDIT_REVIEW` and `PUBLISH_REVIEW` permission.
 - Export is Markdown, from the page and `sentinelwarden review export`.
 
