@@ -30,7 +30,7 @@ An SLO belongs to one service and has one measure:
 | Measure | A minute (or request) is good when | Source |
 |---|---|---|
 | Availability | the HTTP probe succeeded | blackbox-exporter, for targets that carry a `service` label |
-| Running | the container was seen in the last minute | cAdvisor |
+| Running | the container was seen in the last two minutes | cAdvisor |
 | Freshness | the last progress is no older than the limit | Kafka offsets, or log lines in Loki |
 | Requests | the request succeeded, or finished within the limit | two counters: good, and all |
 
@@ -41,7 +41,7 @@ An SLO belongs to one service and has one measure:
 
 ### 2. A person sets the target
 
-- Onboarding measures what each service achieves, and proposes a target from a fixed ladder: 99.9, 99.5, 99, 98, 95, 90. It takes the highest one the measured history met. With less than 7 days measured it proposes none.
+- Once a day the instance measures what each service achieved, and proposes a target from a fixed ladder: 99.9, 99.5, 99, 98, 95, 90. It takes the highest one the measured history met. With less than 5 days measured it proposes none (7 would never be reached on the bundled Prometheus, which keeps exactly 7).
 - The proposal shows how long the history was and what it contained, because a quiet week flatters a service and an outage punishes it.
 - Nothing counts until an admin sets the target and enables it, on the page or with `sentinelwarden slo`. Each decision is an `onboarding` event, as for a detector.
 - Changing the **target** recalculates the budget from the stored totals. Changing the **measure** (the query or the limit) starts a new SLO, because the old totals answer a different question.
@@ -52,7 +52,8 @@ An SLO belongs to one service and has one measure:
 - A job stores hourly totals (good, bad and unknown) in the product, once each hour is over, with the minutes that were bad. It catches up after downtime for as long as Prometheus still has the data. When an SLO is enabled it reads back as far as Prometheus goes.
 - For time measures the budget is (100% − target) × 28 days. For requests it is (100% − target) × the requests seen.
 - **Unknown time is never counted as good.** The page gives the budget left as measured and, beside it, what would be left if all the unknown time had been bad. Until 28 days have been measured it says how many days the figure covers.
-- When the source was up but the component's series is missing, the minute is bad. When the source itself was down, it is unknown.
+- A stopped container leaves no sample, so a missing one is bad while cAdvisor still reports other containers, and unknown when it reports none. A failed probe is an explicit 0, so a missing probe sample is always unknown.
+- Time before a service first appeared doesn't count.
 - Every figure is calculated. No model is involved.
 
 ### 4. What a person sees
@@ -91,10 +92,10 @@ Each enabled SLO gets up to three alerts, from the multiwindow method in Google'
 
 ## Data
 
-- `slos`: tenant, service, name, measure, its query or limit, target, state (proposed, enabled, off), who decided and when.
+- `slos`: tenant, service, measure, target, state (proposed, enabled, off), what was last measured, who decided and when. WP-413 adds the query or limit.
 - `slo_hours`: tenant, SLO, hour, good, bad, unknown, and the bad minutes. Unique on tenant, SLO and hour. 672 rows per SLO for a window.
 - Config `slos: {enabled}` and `retention.slo_days` (default 395, at least 35).
-- Jobs `slos.collect` (hourly totals) and the existing `detectors.evaluate` for burn alerts.
+- Jobs `slos.collect` (hourly totals, and the daily measurement) and the existing `detectors.evaluate` for burn alerts.
 
 ## Work packages
 
