@@ -738,6 +738,45 @@ slo_hours = sa.Table(
     sa.Column("bad", sa.BigInteger),
 )
 
+# 0036 (WP-421, ADR-0038): resources with a limit, and their highest use per day.
+capacity = sa.Table(
+    "capacity",
+    metadata,
+    sa.Column("id", sa.Text, primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("kind", sa.Text, nullable=False),
+    # Empty while only one exporter of its kind reports.
+    sa.Column("host", sa.Text, nullable=False),
+    sa.Column("name", sa.Text, nullable=False),
+    sa.Column("state", sa.Text, nullable=False),
+    # The share of the limit used when last seen; NULL when it has no limit.
+    sa.Column("share", sa.Float(53)),
+    sa.Column("seen_ts", sa.BigInteger, nullable=False),
+    # The last ended day the forecast was made from, as days since 1970.
+    sa.Column("forecast_day", sa.Integer),
+    sa.Column("reason", sa.Text, nullable=False),
+    sa.Column("growth", sa.Float(53)),
+    sa.Column("early_ts", sa.BigInteger),
+    sa.Column("mid_ts", sa.BigInteger),
+    sa.Column("late_ts", sa.BigInteger),
+    # When each warning fired; NULL while it isn't firing.
+    sa.Column("slow_fired_ts", sa.BigInteger),
+    sa.Column("fast_fired_ts", sa.BigInteger),
+    sa.Column("decided_by", sa.Text),
+    sa.Column("decided_ts", sa.BigInteger),
+    sa.CheckConstraint("state IN ('proposed', 'on', 'off')", name="ck_capacity_state"),
+    sa.CheckConstraint("state <> 'on' OR decided_by IS NOT NULL", name="ck_capacity_on"),
+    sa.UniqueConstraint("tenant_id", "kind", "host", "name", name="uq_capacity_resource"),
+)
+capacity_days = sa.Table(
+    "capacity_days",
+    metadata,
+    sa.Column("tenant_id", sa.Text, primary_key=True),
+    sa.Column("capacity_id", sa.Text, sa.ForeignKey("capacity.id"), primary_key=True),
+    sa.Column("day", sa.Integer, primary_key=True),
+    sa.Column("peak", sa.Float(53), nullable=False),
+)
+
 # 0010 (WP-109): the three feedback moments (ARCH §8.3).
 feedback = sa.Table(
     "feedback",

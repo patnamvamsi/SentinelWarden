@@ -42,4 +42,18 @@ class MinuteReader(Protocol):
         ...
 
 
-__all__ = ["MinuteReader", "SignalHistoryReader", "SignalQuery"]
+class SeriesReader(Protocol):
+    """ADR-0038: one Prometheus expression, every series it returns, step by step."""
+
+    def series(
+        self, expr: str, *, start: int, end: int, step_s: int
+    ) -> list[tuple[dict[str, str], list[float | None]]]:
+        """Each series' labels, and its value at the end of each step from ``start`` to
+        ``end`` (epoch seconds); ``None`` where there is no sample.
+
+        Raises ``ExternalServiceError`` when it can't be read.
+        """
+        ...
+
+
+__all__ = ["MinuteReader", "SeriesReader", "SignalHistoryReader", "SignalQuery"]

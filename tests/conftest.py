@@ -127,6 +127,9 @@ _RESET_ORDER: tuple[str, ...] = (
     "review_repeat_checks",
     # 0034 (ADR-0037): the hours reference their SLO.
     "slo_hours",
+    # 0036 (ADR-0038): the days reference their resource.
+    "capacity_days",
+    "capacity",
     "slos",
     "onboarding_requests",
     "onboarding_readiness",

@@ -232,6 +232,11 @@ def slos_collect(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResu
     return _leased(SLOS_COLLECT_LEASE, run, lease, owner, ttl_s=600)
 
 
+def capacity_collect(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
+    """Measure every resource with a limit, forecast it, and send the warnings that came due."""
+    return _leased(CAPACITY_COLLECT_LEASE, run, lease, owner, ttl_s=600)
+
+
 def runbook_mine(*, run: Callable[[], int], lease: Lease, owner: str) -> JobResult:
     """Write a draft for each newly distilled runbook (a person deploys it)."""
     return _leased(RUNBOOK_MINE_LEASE, run, lease, owner, ttl_s=600)
@@ -252,6 +257,9 @@ REVIEWS_REPEAT_INTERVAL_S = 300
 #: ADR-0037: ``slos.collect`` every 5 minutes.
 SLOS_COLLECT_LEASE = "slos.collect"
 SLOS_COLLECT_INTERVAL_S = 300
+#: ADR-0038: ``capacity.collect`` every hour.
+CAPACITY_COLLECT_LEASE = "capacity.collect"
+CAPACITY_COLLECT_INTERVAL_S = 3600
 #: 02 §7: ``retention.sweep`` every hour (BL-028).
 RETENTION_SWEEP_LEASE = "retention.sweep"
 RETENTION_SWEEP_INTERVAL_S = 3600
@@ -437,6 +445,8 @@ class AutopilotJob:
 
 
 __all__ = [
+    "CAPACITY_COLLECT_INTERVAL_S",
+    "CAPACITY_COLLECT_LEASE",
     "COMMS_CADENCE_INTERVAL_S",
     "COMMS_CADENCE_LEASE",
     "DETECTORS_EVALUATE_INTERVAL_S",
@@ -475,6 +485,7 @@ __all__ = [
     "Executor",
     "JobResult",
     "Poller",
+    "capacity_collect",
     "comms_cadence",
     "detectors_evaluate",
     "groups_close",

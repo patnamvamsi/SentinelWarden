@@ -1,0 +1,35 @@
+{% extends "layout.html" %}
+{% block title %}Capacity{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Capacity</h1>
+    <p class="sub">When something runs out at the pace of its last 7 days, worked out from the highest use of each day.</p>
+  </div>
+</div>
+{% if limited %}
+<div class="table-wrap"><table class="queue">
+  <thead><tr><th>Resource</th><th>Used now</th><th>Growth per day</th><th>Full between</th><th>Warning</th></tr></thead>
+  <tbody>{% for r in limited %}
+  <tr>
+    <td class="what"><strong>{{ r.title }}</strong>{% if now_ts - r.seen_ts > 7200 %}<br><span class="{{ 'bad' if r.state == 'on' else 'muted' }}">not measured for {{ r.seen_ts | age(now_ts) }}{{ ", so it can't warn" if r.state == "on" }}</span>{% endif %}</td>
+    <td class="{{ 'bad' if r.share >= 0.95 else '' }}">{{ r.share | pct }}</td>
+    {% if r.mid_ts %}
+    <td>{{ "%.1f" | format(r.growth * 100) }} points</td>
+    <td>{% if r.mid_ts - now_ts > 31536000 %}<span class="muted">more than a year away</span>{% else %}<strong>{{ r.early_ts | date }}</strong> and {{ r.late_ts | date }}{% endif %}</td>
+    {% else %}<td colspan="2" class="muted">No forecast: {{ r.reason or "the first one follows the next measurement" }}.</td>{% endif %}
+    <td>{% if r.state == "on" %}{% if r.fired_ts %}<span class="badge bad">{{ "filling now" if r.fast_fired_ts else "running out" }}</span> for {{ r.fired_ts | age(now_ts) }}{% else %}<span class="ok">on</span>{% endif %}{% else %}<span class="muted">off</span>{% endif %}
+      {% if is_admin %}<form method="post" action="/ui/capacity/{{ r.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" name="action" value="{{ 'off' if r.state == 'on' else 'on' }}" aria-label="{{ 'Turn off' if r.state == 'on' else 'Turn on' }} the warning for {{ r.title }}">{{ "Turn off" if r.state == "on" else "Turn on" }}</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% endfor %}</tbody>
+</table></div>
+<p class="muted">A warning that is on opens a P3 case about 14 days before the resource is full, and a P2 case when it will be full within 24 hours. Nothing is scaled, extended or deleted.{% if not is_admin %} Only an administrator can turn one on.{% endif %}</p>
+{% else %}<p class="muted">Nothing measured yet. This needs Prometheus under <code>tools:</code>, with node-exporter (disks), postgres-exporter, cAdvisor (container memory), redis-exporter or kafka-exporter. The worker measures once an hour.</p>{% endif %}
+{% if unlimited %}
+<h2>Without a limit</h2>
+<ul>{% for r in unlimited %}<li><strong>{{ r.title }}</strong>: {{ r.reason }}, so there is nothing to forecast.</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

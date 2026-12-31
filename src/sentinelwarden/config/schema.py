@@ -352,6 +352,9 @@ class Retention(DomainModel):
     #: ADR-0037: the stored hours of reliability targets. Never shorter than their
     #: 28-day window.
     slo_days: int = Field(default=395, ge=35)
+    #: ADR-0038: the highest use per day of each resource. Never shorter than the
+    #: 28 days a level is remembered for.
+    capacity_days: int = Field(default=395, ge=35)
 
 
 class ReviewsConfig(DomainModel):
@@ -379,6 +382,12 @@ class SlosConfig(DomainModel):
     #: Alerts when a budget is used too fast: evaluated here, written as rules for the
     #: team's own Prometheus (``sentinelwarden slo rules``), or none. Never two at once.
     burn_alerts: Literal["internal", "exported", "off"] = "internal"
+
+
+class CapacityConfig(DomainModel):
+    """ADR-0038: capacity forecasts, measured from ``tools.prometheus``."""
+
+    enabled: bool = True
 
 
 class Webhook(DomainModel):
@@ -970,6 +979,8 @@ class AppConfig(DomainModel):
     reviews: ReviewsConfig = Field(default_factory=ReviewsConfig)
     #: ADR-0037: reliability targets and error budgets.
     slos: SlosConfig = Field(default_factory=SlosConfig)
+    #: ADR-0038: capacity forecasts.
+    capacity: CapacityConfig = Field(default_factory=CapacityConfig)
     #: v0.1 (WP-107): first-party read tools; none by default.
     tools: Tools = Field(default_factory=Tools)
     #: v0.1 (WP-108): case-memory ranking weights.

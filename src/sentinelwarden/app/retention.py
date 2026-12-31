@@ -50,6 +50,7 @@ class _Purge(Protocol):
         comms_before_ts: int,
         reviews_before_ts: int | None = None,
         slo_hours_before_ts: int | None = None,
+        capacity_before_ts: int | None = None,
     ) -> dict[str, int]: ...
 
 
@@ -68,6 +69,7 @@ class RetentionService:
         comms_days: int,
         reviews_days: int | None = None,
         slo_days: int | None = None,
+        capacity_days: int | None = None,
     ) -> None:
         self._uow = uow
         self._store = store
@@ -80,6 +82,8 @@ class RetentionService:
         self._reviews_days = reviews_days
         #: ADR-0037: ``None`` keeps the stored hours.
         self._slo_days = slo_days
+        #: ADR-0038: ``None`` keeps the stored days.
+        self._capacity_days = capacity_days
 
     def sweep(self) -> dict[str, int]:
         now = self._clock.now()
@@ -96,6 +100,9 @@ class RetentionService:
                 slo_hours_before_ts=None
                 if self._slo_days is None
                 else int((now - timedelta(days=self._slo_days)).timestamp()),
+                capacity_before_ts=None
+                if self._capacity_days is None
+                else int((now - timedelta(days=self._capacity_days)).timestamp()),
             )
             event_id = self._ids.new(IdPrefix.EVENT)
             self._events.append(

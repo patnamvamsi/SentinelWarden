@@ -11,7 +11,8 @@ users, role_assignments) are never swept.
 - sent ``comms`` and ``comms_drafts`` older than ``comms_days``;
 - ``incident_reviews`` drafted before ``reviews_days``, when it is set
   (ADR-0035), with their repeat checks and closed follow-up actions;
-- ``slo_hours`` older than ``slo_days`` (ADR-0037).
+- ``slo_hours`` older than ``slo_days`` (ADR-0037);
+- ``capacity_days`` older than ``capacity_days`` days (ADR-0038).
 
 Each call runs in the caller's unit of work and returns row counts only.
 """
@@ -23,6 +24,7 @@ import sqlalchemy as sa
 from sentinelwarden.adapters.db.tables import (
     alerts,
     blobs,
+    capacity_days,
     comms,
     comms_drafts,
     events,
@@ -49,6 +51,7 @@ class SqlRetention:
         comms_before_ts: int,
         reviews_before_ts: int | None = None,
         slo_hours_before_ts: int | None = None,
+        capacity_before_ts: int | None = None,
     ) -> dict[str, int]:
         conn = self._uow.connection
         old_alerts = sa.select(alerts.c.payload_ref).where(
@@ -123,6 +126,13 @@ class SqlRetention:
             counts["slo_hours"] = conn.execute(
                 sa.delete(slo_hours).where(
                     slo_hours.c.tenant_id == tenant_id, slo_hours.c.hour_ts < slo_hours_before_ts
+                )
+            ).rowcount
+        if capacity_before_ts is not None:
+            counts["capacity_days"] = conn.execute(
+                sa.delete(capacity_days).where(
+                    capacity_days.c.tenant_id == tenant_id,
+                    capacity_days.c.day < capacity_before_ts // 86_400,
                 )
             ).rowcount
         return {k: int(v or 0) for k, v in counts.items()}

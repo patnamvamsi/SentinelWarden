@@ -50,6 +50,8 @@ SignalClass = Literal[
     "progress_stopped",
     "host_restart",
     "budget_burn",
+    "running_out",
+    "filling_up",
 ]
 Engine = Literal["prometheus", "loki"]
 

@@ -1,6 +1,6 @@
 # 0038. Capacity forecasts: a warning before something runs out
 
-- **Status:** proposed (needs the maintainer's acceptance before any code)
+- **Status:** accepted (2026-12-31, by the maintainer merging PR 269, with the three choices at the end as recommended)
 - **Date:** 2026-12-31
 - **Backlog:** BL-062
 - **Release:** 1.3, after the reliability targets of 1.2 (ADR-0037)
@@ -33,7 +33,10 @@ Each resource is one number: the share used of a real limit.
 
 - **No limit, no forecast.** A container without a memory limit, or a Redis without `maxmemory`, is listed with that reason.
 - Kafka's backlog has no size limit, but it does have an end: when it reaches everything the topic still holds, unread messages are deleted. That is what the share measures.
-- Temporary and read-only file systems are left out.
+- Temporary and read-only file systems are left out. A device mounted at several places is one disk.
+- An exporter's address changes when its container is made again, so the host is named only when more than one exporter of a kind reports. When a second one joins, the resources are listed again with their host, and a person enables their warnings again. The page and the CLI say when an enabled resource is no longer measured.
+- A Kafka topic that has never deleted anything has no end, so it isn't listed.
+- A day counts when at least half of it was measured. A resource nobody decided about is forgotten after 7 days without being seen.
 
 ### 2. The forecast
 
@@ -56,7 +59,8 @@ Calculated each day, by code. No model is involved.
 
 - They are detectors like today's: they enter through the same inbox and open cases the same way, with the measured values, the growth and the date range as evidence.
 - **A person enables the warning for each resource**, as for every detector. The forecast itself is shown without that.
-- A warning stays the same case until it ends: the forecast is beyond 21 days, or there is none any more.
+- A warning stays the same case until it ends: at the week's pace the date is beyond 21 days, or it no longer grows. While at least 95% is used it doesn't end. A day a little lower doesn't end it either.
+- While "filling now" is firing, "running out" waits, so one problem doesn't open two cases.
 - The disk belongs to the host, so its case names the host and the mount, not a service.
 
 ### 4. What a person sees
@@ -120,7 +124,7 @@ For the three slow fills (7, 14 and 30 days) the date range held the real date i
   - without exporters there is nothing to measure.
 - **To watch:** warnings closed as noise, resources that ran out without a warning, and how often the real date fell inside the range. The provisional numbers are set again from those.
 
-## Choices for the maintainer
+## Choices the maintainer accepted
 
 1. **What to measure first** (§1). Recommended: all five, because they share one method and differ only in the query. The alternative is disk and database connections only, which is smaller but misses container memory.
 2. **When to warn** (§3). Recommended: 14 days before, as P3, and P2 when full within 24 hours. An earlier warning gives more time, but the date is less certain and more cycles are mistaken for growth.

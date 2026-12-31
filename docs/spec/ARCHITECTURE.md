@@ -873,6 +873,10 @@ slos(id, tenant_id, service, measure[availability|running|topic:<name>|logs|requ
      target_bp, proposed_bp, reason, good, bad, unknown /*last measured*/, known_min, since_ts,
      measured_ts, decided_by, decided_ts, limit_s /*freshness*/, good_query, total_query /*requests*/)          UNIQUE(tenant_id, service, measure)
 slo_hours(tenant_id, slo_id→slos, hour_ts, good, unknown, bad_minutes /*JSON*/, bad /*failed requests*/)   /*written once*/
+
+-- Capacity (ADR-0038): the share used of a real limit; the forecast is made from the stored days
+capacity(id, tenant_id, kind /*disk|connections|memory|redis|kafka*/, host, name, state /*proposed|on|off*/, share?, seen_ts, forecast_day?, reason, growth?, early_ts?, mid_ts?, late_ts?, slow_fired_ts?, fast_fired_ts?, decided_by?, decided_ts?)
+capacity_days(tenant_id, capacity_id→capacity, day, peak)
                  PK(tenant_id, slo_id, hour_ts)
 
 -- Knowledge & learning
@@ -1047,3 +1051,4 @@ These ADRs added subsystems after the v0.0 freeze. Where a row says "ADR", the A
 | [0035](../adr/0035-post-incident-reviews.md) | In 1.1: a post-incident review drafted from the case record for each resolved incident, edited and published by a person; follow-up actions kept in the product; a 24 h repeat check | ADR; §15 (a `review` event kind, with the code) |
 | [0036](../adr/0036-rename-to-sentinelwarden.md) | The product is renamed from SupportAgent to SentinelWarden; the key-derivation labels keep the old name | naming only; §12 (key derivation unchanged) |
 | [0037](../adr/0037-slos-and-error-budgets.md) | In 1.2: reliability targets measured from the system's own metrics and set by a person, a 28-day error budget from stored hours, and burn alerts held back behind an open case; a spent budget blocks nothing | ADR; §15 (`slos`, `slo_hours`) |
+| [0038](../adr/0038-capacity-forecasts.md) | In 1.3: when disks, database connections, container memory, Redis and Kafka backlogs run out, forecast from each day's highest use, and a warning a person turns on for each; nothing is scaled or deleted | ADR; §15 (`capacity`, `capacity_days`) |

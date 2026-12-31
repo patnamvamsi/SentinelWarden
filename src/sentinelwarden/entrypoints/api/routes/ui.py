@@ -21,6 +21,7 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 from starlette.concurrency import run_in_threadpool
 
 from sentinelwarden.app import system_view
+from sentinelwarden.app.capacity import CapacityService
 from sentinelwarden.app.catalog_review import CatalogReview
 from sentinelwarden.app.detector_review import DetectorReview
 from sentinelwarden.app.graph_review import LAYER_LABELS, GraphReview
@@ -1436,6 +1437,61 @@ async def slo_decide_form(
         except DomainValidationError as exc:
             return _slo_page(request, ctx, user, slo_id, status=422, error=str(exc), typed=target)
         return RedirectResponse(f"/ui/slos/{slo_id}", status_code=303)
+
+    return await _post(request, ctx, Permission.ADMINISTER, act)
+
+
+def _capacity(ctx: ApiContext) -> CapacityService:
+    if ctx.capacity is None:
+        raise NotFound("capacity forecasts are not configured")  # noqa: TRY003
+    return ctx.capacity()
+
+
+def _capacity_page(
+    request: Request,
+    ctx: ApiContext,
+    user: SessionUser,
+    *,
+    status: int = 200,
+    error: str | None = None,
+) -> Response:
+    found = _capacity(ctx).resources()
+    return _render(
+        request,
+        ctx,
+        "capacity.html",
+        user,
+        limited=[r for r in found if r.share is not None],
+        unlimited=[r for r in found if r.share is None],
+        status=status,
+        error=error,
+    )
+
+
+@router.get("/ui/capacity")
+def capacity_page(request: Request, ctx: ApiContext = Depends(context)) -> Response:  # noqa: B008
+    """ADR-0038: what runs out when, and which of them warn."""
+    return _page(request, ctx, Permission.VIEW, lambda user: _capacity_page(request, ctx, user))
+
+
+@router.post("/ui/capacity/{resource_id}")
+async def capacity_decide_form(
+    resource_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """Turn one resource's warning on or off."""
+
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        service = _capacity(ctx)
+        try:
+            if form.get("action") == "off":
+                service.turn_off(resource_id, actor=user.id)
+            else:
+                service.turn_on(resource_id, actor=user.id)
+        except DomainValidationError as exc:
+            return _capacity_page(request, ctx, user, status=422, error=str(exc))
+        return RedirectResponse("/ui/capacity", status_code=303)
 
     return await _post(request, ctx, Permission.ADMINISTER, act)
 

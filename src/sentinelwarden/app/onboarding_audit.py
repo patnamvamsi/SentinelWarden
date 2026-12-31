@@ -40,6 +40,8 @@ Action = Literal[
     "tool_revoked",
     # WP-411 (ADR-0037): a reliability target set, changed or turned off.
     "slo_decided",
+    # WP-422 (ADR-0038): a capacity warning turned on or off.
+    "capacity_decided",
 ]
 
 
