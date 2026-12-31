@@ -9,9 +9,13 @@ Items that need the maintainer's decision or resources. The work packages carry 
 - **What's needed:** a team that runs the assisted treatment/control split (WP-309, C22) on its services and lends its incident history for the holdout (BL-037, WP-301).
 - **Decided meanwhile (ADR-0031):** v1.0 ships as "safe to let an agent act". The partner starts the 1.x value-story milestone; it no longer blocks v1.0.
 
-### The name (2026-11-20)
+### Publishing 1.1.0 (2026-12-31)
 
-- Keep SentinelWarden, or rename before outside users depend on it. (Acting on a system was decided on 2026-11-21: on approval, ADR-0022 §6.)
+- **What's needed:** the maintainer's approval. The notes are in [1.1.0.md](releases/1.1.0.md), and the tag `v1.1.0` starts the release.
+
+### A change source and a system with jobs (2026-12-31)
+
+- **What's needed:** which tool records changes (Argo CD, Terraform or ServiceNow; BL-038), and a system whose failed jobs could be re-run (BL-063). Both get a design before code.
 
 ### Confluence token and ServiceNow dev password (carried from going public)
 

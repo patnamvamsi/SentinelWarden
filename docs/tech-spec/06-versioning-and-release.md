@@ -14,6 +14,7 @@ Every artifact that can change behaviour has a version, and the version appears 
 | v0.1 trustworthy core | `0.1.x` | `v0.1.0` | 5–12 |
 | v0.2 support analyst with hands | `0.2.x` | `v0.2.0` | 13–18 |
 | v0.3 = **v1.0** | `1.0.0` | `v1.0.0` | 19–24 |
+| v1.1 reviews, reliability targets, capacity, repeated fixes, drills (parts 1.1 to 1.5 of ADR-0035 and 0037 to 0040) | `1.1.0` | `v1.1.0` | after v1.0 |
 
 The version is single-sourced in `pyproject.toml` and exposed as `sentinelwarden.__version__`, in `/readyz` and in every `ingest` event (`payload.app_version`). Pre-release builds use `0.1.0rc1` etc.
 

@@ -1,6 +1,6 @@
 [project]
 name = "sentinelwarden"
-version = "1.0.0"
+version = "1.1.0"
 description = "SentinelWarden — an application support analyst. The docs/ tree is the product; this is the v0.0 walking skeleton."
 readme = "README.md"
 license = "Apache-2.0"
