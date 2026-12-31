@@ -42,6 +42,7 @@ The spec in [../spec/ARCHITECTURE.md](../spec/ARCHITECTURE.md) is frozen for the
 | [0036](0036-rename-to-sentinelwarden.md) | The product is named SentinelWarden; existing installs keep their data, sign-in and keys | accepted |
 | [0037](0037-slos-and-error-budgets.md) | Reliability targets and error budgets, measured from the system's own metrics | accepted |
 | [0038](0038-capacity-forecasts.md) | Capacity forecasts: a warning before something runs out | accepted |
+| [0039](0039-repeated-manual-fixes.md) | Repeated manual fixes: what people keep doing by hand | accepted |
 
 ## Naming
 

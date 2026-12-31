@@ -261,6 +261,7 @@ from sentinelwarden.app.spend import SpendBreaker
 from sentinelwarden.app.stats import StatsService
 from sentinelwarden.app.sync import SyncService
 from sentinelwarden.app.team_updates import TeamUpdateJob
+from sentinelwarden.app.toil import ToilService
 from sentinelwarden.app.tool_review import ToolReviews, ToolView, run_evals
 from sentinelwarden.app.tools import ToolRegistry
 from sentinelwarden.app.trace_answer import TraceAnswer, TraceExplainer
@@ -1847,6 +1848,18 @@ def _sop_docs(
         return found + [(meta, sop, False) for meta, sop in deployed]
 
     return docs
+
+
+def build_toil(config: AppConfig) -> ToilService:
+    """ADR-0039: ``sentinelwarden repeated-fixes``."""
+    engine = make_engine(config.database.url.get_secret_value())
+    clock, ids = SystemClock(), UlidIdGenerator()
+    return ToilService(
+        uow=SqlUnitOfWork(engine),
+        clock=clock,
+        tenant_id=config.tenant.id,
+        runbooks=lambda: build_runbook_versions(config, engine=engine, clock=clock, ids=ids),
+    )
 
 
 def build_runbook_versions(
@@ -4545,6 +4558,9 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
         or (lambda service: RecoveryOptions(recovery_targets(catalog, service), checks=())),
         observed_steps=observed_steps,
         runbook_versions=runbook_versions,
+        toil=lambda: ToilService(
+            uow=SqlUnitOfWork(engine), clock=clock, tenant_id=tenant_id, runbooks=runbook_versions
+        ),
         tool_reviews=tool_reviews,
         flows=flows,
         trace=trace,

@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends
 
 from sentinelwarden.app.setup import SessionUser
 from sentinelwarden.app.stats import parse_window
+from sentinelwarden.domain.errors import NotFound
 from sentinelwarden.domain.rbac import Permission
 from sentinelwarden.entrypoints.api.context import ApiContext
 from sentinelwarden.entrypoints.api.deps import context, require_permission
@@ -39,6 +40,18 @@ def promotion(
         "promotion": stats.promotion(ctx.promotion_gate, window=span).as_dict(),
         "approval_fatigue": stats.fatigue(window=span).as_dict(),
     }
+
+
+@router.get("/repeated-fixes")
+def repeated_fixes(
+    window: str = "90d",
+    _user: SessionUser = Depends(_viewer),  # noqa: B008
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> dict[str, object]:
+    """ADR-0039: the fixes people keep doing by hand."""
+    if ctx.toil is None:
+        raise NotFound("the report isn't available here")  # noqa: TRY003
+    return {"window": window, **ctx.toil().report(window=parse_window(window)).as_dict()}
 
 
 @router.get("/noise")

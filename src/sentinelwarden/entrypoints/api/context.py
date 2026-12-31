@@ -26,6 +26,7 @@ from sentinelwarden.app.runbook_versions import RunbookVersions
 from sentinelwarden.app.setup import SetupService
 from sentinelwarden.app.slos import SloService
 from sentinelwarden.app.stats import StatsService
+from sentinelwarden.app.toil import ToilService
 from sentinelwarden.app.tool_review import ToolReviews
 from sentinelwarden.app.trace_answer import TraceAnswer
 from sentinelwarden.app.tracing import TraceRun
@@ -88,6 +89,8 @@ class ApiContext:
     outcome_labels: Callable[[str | None], list[str]] | None = None
     #: ADR-0027 §2: distilled runbooks, deployed and rolled back by a person.
     runbook_versions: Callable[[], RunbookVersions] | None = None
+    #: ADR-0039: the fixes people keep doing by hand.
+    toil: Callable[[], ToilService] | None = None
     #: ADR-0027 §1: the services and checks a case's recovery steps may name.
     recovery_options: Callable[[str | None], RecoveryOptions] | None = None
     #: ADR-0027 §1: steps the agent observed while the case was open, as suggestions.

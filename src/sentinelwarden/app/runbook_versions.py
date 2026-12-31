@@ -145,10 +145,11 @@ class RunbookVersions:
             for draft in drafts:
                 content = draft_doc(draft, today=today)
                 sha = _sha(content, draft.artifact)
+                report = draft.report() | {"validation": self.validate(content)}
                 if self._exists(draft.artifact, sha):
+                    self._check_again(draft.artifact, sha, report, disjoint=draft.disjoint)
                     continue
                 version_id = self._ids.new(IdPrefix.VERSION)
-                report = draft.report() | {"validation": self.validate(content)}
                 self._uow.connection.execute(
                     sa.text(
                         "INSERT INTO versions (id, tenant_id, artifact, sha, content, eval_report, "
@@ -296,6 +297,25 @@ class RunbookVersions:
         if row is None:
             raise NotFound(f"version not found: {version_id!r}")  # noqa: TRY003
         return _view(row)
+
+    def _check_again(
+        self, artifact: str, sha: str, report: dict[str, object], *, disjoint: bool
+    ) -> None:
+        """The next recurrence is a draft's test: it changes the check, not the runbook.
+        A version a person deployed keeps the report they decided on."""
+        self._uow.connection.execute(
+            sa.text(
+                "UPDATE versions SET eval_report = :r, holdout_disjoint_check = :h "
+                "WHERE tenant_id = :t AND artifact = :a AND sha = :s AND approved_by IS NULL"
+            ),
+            {
+                "r": json.dumps(report, sort_keys=True),
+                "h": int(disjoint),
+                "t": self._tenant,
+                "a": artifact,
+                "s": sha,
+            },
+        )
 
     def _exists(self, artifact: str, sha: str) -> bool:
         return (

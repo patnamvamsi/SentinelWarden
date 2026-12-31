@@ -1001,6 +1001,25 @@ def stats_page(
     return _page(request, ctx, Permission.VIEW, build)
 
 
+@router.get("/ui/repeated-fixes")
+def repeated_fixes_page(
+    request: Request,
+    window: str = "90d",
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """ADR-0039: the fixes people keep doing by hand, and what each needs to become a runbook."""
+
+    def build(user: SessionUser) -> Response:
+        if ctx.toil is None:
+            raise NotFound("the report isn't available here")  # noqa: TRY003
+        found = ctx.toil().report(window=parse_window(window))
+        return _render(
+            request, ctx, "repeated_fixes.html", user, r=found, window=window, duration=duration
+        )
+
+    return _page(request, ctx, Permission.VIEW, build)
+
+
 # --- form posts -------------------------------------------------------------
 
 

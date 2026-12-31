@@ -28,6 +28,7 @@ from sentinelwarden.entrypoints.cli import shadow as shadow_command
 from sentinelwarden.entrypoints.cli import slo as slo_command
 from sentinelwarden.entrypoints.cli import sop as sop_command
 from sentinelwarden.entrypoints.cli import stats as stats_command
+from sentinelwarden.entrypoints.cli import toil as toil_command
 from sentinelwarden.entrypoints.cli import trace as trace_command
 from sentinelwarden.entrypoints.cli import worker as worker_command
 
@@ -61,6 +62,8 @@ app.command("worker")(worker_command.worker)
 app.command("run")(worker_command.run)
 # 02 §4: ``sentinelwarden stats`` and ``shadow import`` (WP-014).
 app.command("stats")(stats_command.stats)
+# ADR-0039: ``sentinelwarden repeated-fixes``.
+app.command("repeated-fixes")(toil_command.repeated_fixes)
 app.add_typer(shadow_command.app, name="shadow")
 # 02 §4: ``sentinelwarden eval run --suite smoke|invariants`` (WP-016).
 app.add_typer(eval_command.app, name="eval")
