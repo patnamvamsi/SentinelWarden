@@ -36,7 +36,10 @@ An SLO belongs to one service and has one measure:
 
 - **"Running" is never called availability.** A container can run and serve nothing. It is proposed only where there is no probe, and the page says what it can't see.
 - Freshness limits come from the measured quiet runs the silence detectors use. A signal that is normally quiet for hours gets no freshness target, with the reason listed.
-- The request queries are reviewed PromQL. Onboarding proposes them only for counter names it knows, and a person can write their own.
+- A freshness target belongs to a topic's producer, so a topic is measured only where the reviewed graph names exactly one. Its minute is bad only when the whole limit was measured and silent.
+- **Log lines are never proposed**, because counting every line each day loads Loki. A person adds them (`sentinelwarden slo add <service> logs`), and the log silence detector alerts on them instead of a burn alert.
+- The request queries are two counters with their labels; the product adds the arithmetic. It proposes them only for counter names it knows (`http_requests_total` and the two `..._duration_seconds_count` ones), where good is any answer but a 5xx. A person can name their own, also for latency (`slo add`). Anything but one counter and its labels is refused.
+- At least 1,000 requests (prov.) are needed before a request target is proposed.
 - Time measures use one-minute steps, so a target above 99.95% (20 minutes in 28 days) is refused: it can't be measured honestly.
 
 ### 2. A person sets the target
@@ -44,7 +47,7 @@ An SLO belongs to one service and has one measure:
 - Once a day the instance measures what each service achieved, and proposes a target from a fixed ladder: 99.9, 99.5, 99, 98, 95, 90. It takes the highest one the measured history met. With less than 5 days measured it proposes none (7 would never be reached on the bundled Prometheus, which keeps exactly 7).
 - The proposal shows how long the history was and what it contained, because a quiet week flatters a service and an outage punishes it.
 - Nothing counts until an admin sets the target and enables it, on the page or with `sentinelwarden slo`. Each decision is an `onboarding` event, as for a detector.
-- Changing the **target** recalculates the budget from the stored totals. Changing the **measure** (the query or the limit) starts a new SLO, because the old totals answer a different question.
+- Changing the **target** recalculates the budget from the stored totals. Changing the **measure** (the query or the limit) starts a new SLO, because the old totals answer a different question. A freshness limit is therefore fixed once its target was enabled.
 
 ### 3. The budget
 
@@ -92,8 +95,8 @@ Each enabled SLO gets up to three alerts, from the multiwindow method in Google'
 
 ## Data
 
-- `slos`: tenant, service, measure, target, state (proposed, enabled, off), what was last measured, who decided and when. WP-413 adds the query or limit.
-- `slo_hours`: tenant, SLO, hour, good, bad, unknown, and the bad minutes. Unique on tenant, SLO and hour. 672 rows per SLO for a window.
+- `slos`: tenant, service, measure, target, state (proposed, enabled, off), what was last measured, who decided and when. WP-413 added the limit and the two counters.
+- `slo_hours`: tenant, SLO, hour, good, unknown, and the bad minutes or the number of failed requests. Unique on tenant, SLO and hour. 672 rows per SLO for a window.
 - Config `slos: {enabled, burn_alerts}` (`internal`, `exported` or `off`) and `retention.slo_days` (default 395, at least 35).
 - Jobs `slos.collect` (hourly totals, and the daily measurement) and the existing `detectors.evaluate` for burn alerts.
 

@@ -1,11 +1,11 @@
 {% extends "layout.html" %}
 {% block title %}Reliability{% endblock %}
-{% macro measure(m) %}{{ "answers its probe" if m == "availability" else "container is running" }}{% endmacro %}
+{% from "_slo.html" import good_when, amount %}
 {% block content %}
 <div class="page-head">
   <div>
     <h1>Reliability targets</h1>
-    <p class="sub">How often each service is good, minute by minute over 28 days, and how much failure its target still allows.</p>
+    <p class="sub">How often each service is good over 28 days, minute by minute or request by request, and how much failure its target still allows.</p>
   </div>
 </div>
 {% if enabled %}
@@ -14,11 +14,11 @@
   <tbody>{% for v in enabled %}{% set b = v.budget %}
   <tr>
     <td class="what"><a href="/ui/slos/{{ v.slo.id }}"><strong>{{ v.slo.service }}</strong></a></td>
-    <td>{{ measure(v.slo.measure) }}</td>
+    <td>{{ good_when(v.slo.signal) }}</td>
     <td>{{ v.slo.target }}</td>
     {% if b and b.achieved %}
     <td class="{{ 'ok' if b.met else 'bad' }}">{{ b.achieved }}</td>
-    <td>{% if b.left < 0 %}<span class="bad">overspent by {{ b.left | minutes }}</span>{% else %}{{ b.left | minutes }} of {{ b.allowed | minutes }}{% endif %}{% if b.unknown %}<br><span class="muted">{{ b.unknown | minutes }} unknown</span>{% endif %}</td>
+    <td>{% if b.left < 0 %}<span class="bad">overspent by {{ amount(b.left, b.counted) }}{% if b.counted %} failures{% endif %}</span>{% else %}{{ amount(b.left, b.counted) }} of {{ amount(b.allowed, b.counted) }}{% if b.counted %} failures{% endif %}{% endif %}{% if b.unknown %}<br><span class="muted">{{ b.unknown | minutes }} unknown</span>{% endif %}</td>
     <td>{% if b.burn is none %}<span class="muted">not measured</span>{% elif b.burn == 0 %}none used{% else %}<span class="{{ 'bad' if b.burn > 1 else '' }}">{{ "%.1f" | format(b.burn) }}× the sustainable rate</span>{% endif %}</td>
     <td>{{ "%.1f" | format(b.days) }} of 28 days</td>
     {% else %}<td colspan="4" class="muted">Nothing measured yet. Each hour is counted a few minutes after it ends.</td>{% endif %}
@@ -34,13 +34,14 @@
   <tbody>{% for s in others %}
   <tr>
     <td class="what"><a href="/ui/slos/{{ s.id }}"><strong>{{ s.service }}</strong></a>{% if s.state == "off" %} <span class="chip">turned off</span>{% endif %}</td>
-    <td>{{ measure(s.measure) }}</td>
+    <td>{{ good_when(s.signal) }}</td>
     <td>{{ s.achieved or "—" }}</td>
-    <td>{{ s.bad | minutes }}</td>
+    <td>{{ amount(s.bad, s.signal.counted) }}{% if s.signal.counted %} requests{% endif %}</td>
     <td>{{ "%.1f" | format(s.measured_days) }} days</td>
     <td>{% if s.proposed %}<strong>{{ s.proposed }}</strong>{% else %}<span class="muted">none: {{ s.reason }}</span>{% endif %}</td>
   </tr>
   {% endfor %}</tbody>
 </table></div>
 {% else %}<p class="muted">{% if enabled %}Every measured service has one.{% else %}Nothing measured yet. This needs Prometheus under <code>tools:</code>, with either HTTP probes (blackbox-exporter) or container metrics (cAdvisor) that carry a <code>service</code> label. The first measurement runs within five minutes.{% endif %}</p>{% endif %}
+<p class="muted">To measure a service's log lines, or requests from counters of your own, use <code>sentinelwarden slo add</code>.</p>
 {% endblock %}

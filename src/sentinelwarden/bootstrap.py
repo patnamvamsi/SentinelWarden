@@ -4910,6 +4910,7 @@ def slo_service(  # noqa: PLR0913, PLR0917 — the ports, and a test seam
         ids,
         reader=read if measured else None,
         components=lambda: _reviewed_components(engine, config, clock),
+        producers=lambda: _topic_producers(engine, config, clock),
     )
 
 
@@ -4921,6 +4922,7 @@ def _slos(  # noqa: PLR0913, PLR0917 — the ports
     ids: IdGenerator,
     reader: Callable[[], MinuteReader] | None = None,
     components: Callable[[], Collection[str]] = tuple,
+    producers: Callable[[], Mapping[str, Collection[str]]] = dict,
 ) -> SloService:
     uow = SqlUnitOfWork(engine)
     return SloService(
@@ -4933,6 +4935,7 @@ def _slos(  # noqa: PLR0913, PLR0917 — the ports
         tenant_id=tenant_id,
         reader=reader,
         components=components,
+        producers=producers,
     )
 
 

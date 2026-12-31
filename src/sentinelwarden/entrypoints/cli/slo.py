@@ -1,6 +1,7 @@
 """``sentinelwarden slo`` (ADR-0037, WP-411): reliability targets from the command line.
 
 ``list`` shows every measured service, its target and the budget left.
+``add <service> logs|requests|latency`` measures what is never proposed.
 ``measure`` reads Prometheus now instead of waiting for the daily run.
 ``set <service> <target>`` enables a target or changes it, and ``off
 <service>`` stops counting. ``rules`` prints the burn alerts for a Prometheus
@@ -15,7 +16,7 @@ from pathlib import Path
 
 import typer
 
-from sentinelwarden.app.slos import SloService, SloView
+from sentinelwarden.app.slos import Addable, SloService, SloView
 from sentinelwarden.bootstrap import resolve_master_key, slo_command, slo_rules
 from sentinelwarden.config.loader import load_config_default
 from sentinelwarden.domain.errors import (
@@ -28,7 +29,12 @@ from sentinelwarden.domain.errors import (
 app = typer.Typer(help="Reliability targets and error budgets (ADR-0037).", no_args_is_help=True)
 
 _CONFIG = typer.Option("sentinelwarden.yaml", "--config", help="Path to sentinelwarden.yaml.")
-_MEASURE = typer.Option(None, "--measure", help="availability or running, when it has both.")
+_MEASURE = typer.Option(
+    None, "--measure", help="Which one, when a service has several (list's second column)."
+)
+_WHAT = typer.Argument(help="logs, requests or latency.")
+_GOOD = typer.Option("", "--good", help="The counter of good requests, with its labels.")
+_TOTAL = typer.Option("", "--total", help="The counter of all requests, with its labels.")
 _BY = typer.Option(..., "--by", help="Who decides, for the audit trail.")
 
 
@@ -57,9 +63,11 @@ def _line(view: SloView) -> str:
         return f"{head}  achieved {slo.achieved or '-'}  {offer}"
     if budget is None:
         return f"{head}  target {slo.target}  nothing measured yet"
+    unit = "failures" if budget.counted else "min"
     return (
         f"{head}  target {slo.target}  achieved {budget.achieved or '-'}  "
-        f"{budget.left:.0f} of {budget.allowed:.0f} min left  {budget.unknown} min unknown  "
+        f"{budget.left:.0f} of {budget.allowed:.0f} {unit} left  "
+        f"{budget.unknown} min unknown  "
         f"{budget.days:.1f} of 28 days"
     )
 
@@ -78,6 +86,24 @@ def list_(config: Path = _CONFIG) -> None:
 def measure(config: Path = _CONFIG) -> None:
     """Read what each service without a target achieved, and refresh the proposals."""
     typer.echo(f"measured {_run(config, lambda s: s.measure())} without a target")
+
+
+@app.command("add")
+def add(  # noqa: PLR0913, PLR0917 — the options
+    service: str,
+    what: Addable = _WHAT,
+    by: str = _BY,
+    good: str = _GOOD,
+    total: str = _TOTAL,
+    config: Path = _CONFIG,
+) -> None:
+    """Measure a service's log lines, or the requests your own counters count.
+
+    Nothing counts until ``set`` gives it a target.
+    """
+    slo = _run(config, lambda s: s.add(service, what, good=good, total=total, actor=by))
+    offer = f"proposed {slo.proposed}" if slo.proposed else f"no proposal: {slo.reason}"
+    typer.echo(f"{service}: {what} measured, achieved {slo.achieved or '-'}, {offer}")
 
 
 @app.command("set")

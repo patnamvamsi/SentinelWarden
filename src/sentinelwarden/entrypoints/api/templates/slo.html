@@ -1,18 +1,23 @@
 {% extends "layout.html" %}
 {% set s = v.slo %}{% set b = v.budget %}
+{% from "_slo.html" import good_when, amount %}{% set counted = s.signal.counted %}
 {% block title %}{{ s.service }} reliability{% endblock %}
 {% block content %}
 <p class="muted"><a href="/ui/slos">Reliability</a> › {{ s.service }}</p>
 <h1>{{ s.service }}</h1>
+<p class="sub">Good when: {{ good_when(s.signal) }}</p>
 {% if s.measure == "availability" %}<p class="lede">A minute is good when the service answered its HTTP probe. When the prober itself was down, the minute is unknown.</p>
+{% elif s.signal.kind == "topic" %}<p class="lede">A minute is good when something was published to <code>{{ s.signal.topic }}</code> {% if s.limit_s %}in the last {{ (s.limit_s // 60) | minutes }}. That limit was measured from its normal quiet times{% else %}recently{% endif %}. When Kafka's offsets couldn't be read, the minute is unknown.</p>
+{% elif s.signal.kind == "logs" %}<p class="lede">A minute is good when the service wrote a log line {% if s.limit_s %}in the last {{ (s.limit_s // 60) | minutes }}. That limit was measured from its normal quiet times{% else %}recently{% endif %}. When no service logged anything, the minute is unknown. Log lines show that it runs, not that it works.</p>
+{% elif counted %}<p class="lede">This counts requests, not minutes: the target is the share of them that {{ "were fast enough" if s.signal.kind == "latency" else "succeeded" }}. Good requests are <code>{{ s.good_query }}</code>, out of <code>{{ s.total_query }}</code>. A request that never reached the service isn't in its counters.</p>
 {% else %}<p class="lede">A minute is good when the container was running. That says nothing about whether it worked: a container can run and serve nothing. An HTTP probe would measure that.</p>{% endif %}
 {% if s.state == "enabled" %}
 {% if b and b.achieved %}
 <dl class="facts">
-  <div><dt>Target</dt><dd>{{ s.target }}, which allows {{ b.allowed | minutes }} of bad time in 28 days</dd></div>
-  <div><dt>Achieved</dt><dd class="{{ 'ok' if b.met else 'bad' }}">{{ b.achieved }}, with {{ b.bad | minutes }} bad</dd></div>
-  <div><dt>Budget left</dt><dd>{% if b.left < 0 %}<span class="bad">none: overspent by {{ b.left | minutes }}</span>{% else %}{{ b.left | minutes }}{% endif %}</dd></div>
-  {% if b.unknown %}<div><dt>Unknown time</dt><dd>{{ b.unknown | minutes }}. {% if b.left >= 0 %}Had it all been bad, {% if b.left_if_unknown_was_bad < 0 %}the budget would be overspent by {{ b.left_if_unknown_was_bad | minutes }}{% else %}{{ b.left_if_unknown_was_bad | minutes }} would be left{% endif %}.{% endif %}</dd></div>{% endif %}
+  <div><dt>Target</dt><dd>{{ s.target }}, which allows {% if counted %}{{ amount(b.allowed, true) }} failures in the {{ amount(b.good + b.bad, true) }} requests seen{% else %}{{ b.allowed | minutes }} of bad time in 28 days{% endif %}</dd></div>
+  <div><dt>Achieved</dt><dd class="{{ 'ok' if b.met else 'bad' }}">{{ b.achieved }}, with {{ amount(b.bad, counted) }} bad</dd></div>
+  <div><dt>Budget left</dt><dd>{% if b.left < 0 %}<span class="bad">none: overspent by {{ amount(b.left, counted) }}</span>{% else %}{{ amount(b.left, counted) }}{% endif %}{% if counted %} failures{% endif %}</dd></div>
+  {% if b.unknown %}<div><dt>Unknown time</dt><dd>{{ b.unknown | minutes }}. {% if counted %}How many requests came then isn't known.{% elif b.left >= 0 %}Had it all been bad, {% if b.left_if_unknown_was_bad < 0 %}the budget would be overspent by {{ b.left_if_unknown_was_bad | minutes }}{% else %}{{ b.left_if_unknown_was_bad | minutes }} would be left{% endif %}.{% endif %}</dd></div>{% endif %}
   <div><dt>Measured</dt><dd>{{ "%.1f" | format(b.days) }} of 28 days, up to {{ v.as_of | when }}</dd></div>
 </dl>
 {% else %}<p class="muted">Nothing measured yet. Each hour is counted a few minutes after it ends.</p>{% endif %}
@@ -36,21 +41,22 @@
       {% else %}<span class="ok">ok</span>{% endif %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>{% endif %}
-<h2>Bad periods</h2>
+<h2>{{ "Hours that failed more than the target allows" if counted else "Bad periods" }}</h2>
 {% if periods %}
-{% if unmatched %}<p><strong>{{ unmatched | minutes }}</strong> of bad time matches no case here.</p>{% endif %}
+{% if unmatched %}<p><strong>{{ amount(unmatched, counted) }}</strong> {{ "failures in these hours match" if counted else "of bad time matches" }} no case here.</p>{% endif %}
 <div class="table-wrap"><table>
-  <thead><tr><th>From</th><th>Lasted</th><th>Cases open at the time</th></tr></thead>
+  <thead><tr><th>From</th><th>{{ "Failed" if counted else "Lasted" }}</th><th>Cases open at the time</th></tr></thead>
   <tbody>{% for p in periods %}<tr>
-    <td>{{ p.start | when }}</td><td>{{ p.minutes | minutes }}</td>
+    <td>{{ p.start | when }}</td><td>{% if counted %}{{ amount(p.failed, true) }} of {{ amount(p.requests, true) }}{% else %}{{ p.minutes | minutes }}{% endif %}</td>
     <td>{% for c in p.cases %}{% if c.severity %}<span class="sev sev-{{ c.severity }}">{{ c.severity }}</span> {% endif %}<a href="/ui/cases/{{ c.id }}"><code>{{ c.id }}</code></a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">none</span>{% endfor %}</td>
   </tr>{% endfor %}</tbody>
 </table></div>
 <p class="muted">A case open at the time isn't necessarily about the failure.</p>
 {% else %}<p class="muted">None in the measured time.</p>{% endif %}
 {% else %}
-<p>Over {{ "%.1f" | format(s.measured_days) }} measured days it was good {{ s.achieved or "—" }} of the time, with {{ s.bad | minutes }} bad{% if s.unknown %} and {{ s.unknown | minutes }} unknown{% endif %}. {% if s.proposed %}The highest target that history met is <strong>{{ s.proposed }}</strong>.{% else %}No target is proposed: {{ s.reason }}.{% endif %}</p>
+<p>Over {{ "%.1f" | format(s.measured_days) }} measured days {% if counted %}{{ s.achieved or "—" }} of {{ amount(s.good + s.bad, true) }} requests were good{% else %}it was good {{ s.achieved or "—" }} of the time, with {{ s.bad | minutes }} bad{% endif %}{% if s.unknown %} and {{ s.unknown | minutes }} unknown{% endif %}. {% if s.proposed %}The highest target that history met is <strong>{{ s.proposed }}</strong>.{% else %}No target is proposed: {{ s.reason }}.{% endif %}</p>
 {% endif %}
+{% if s.measurable %}
 <h2>{{ "Change the target" if s.state == "enabled" else "Set a target" }}</h2>
 {% if is_admin %}
 <form class="filters" method="post" action="/ui/slos/{{ s.id }}">
@@ -58,7 +64,7 @@
   <label>Good for at least (%) <input name="target" inputmode="decimal" required size="8" value="{{ typed or (s.target or s.proposed or '') | replace('%', '') }}"></label>
   <button type="submit" class="primary">{{ "Change the target" if s.state == "enabled" else "Enable" }}</button>
 </form>
-<p class="muted">Over 28 days, 99.9% allows 40 minutes of bad time, 99.5% allows 3 h 22 min and 99% allows 6 h 43 min. A spent budget is only reported: it blocks nothing.</p>
+<p class="muted">{% if counted %}The budget is a share of the requests seen: 99% allows 1 failure in 100.{% else %}Over 28 days, 99.9% allows 40 minutes of bad time, 99.5% allows 3 h 22 min and 99% allows 6 h 43 min.{% endif %} A spent budget is only reported: it blocks nothing.</p>
 {% if s.state == "enabled" %}
 <form method="post" action="/ui/slos/{{ s.id }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
@@ -67,5 +73,6 @@
 </form>
 {% endif %}
 {% else %}<p class="muted">Only an administrator can set a target.</p>{% endif %}
+{% endif %}
 {% if s.decided_by %}<p class="muted">Last decided by {{ s.decided_by }} on {{ s.decided_ts | date }}.</p>{% endif %}
 {% endblock %}

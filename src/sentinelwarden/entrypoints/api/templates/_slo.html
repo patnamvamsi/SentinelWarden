@@ -1,0 +1,5 @@
+{# What a reliability target measures and how it counts (ADR-0037). #}
+{% macro good_when(g) %}{% if g.kind == "availability" %}answers its probe{% elif g.kind == "running" %}container is running
+{%- elif g.kind == "topic" %}publishes to <code>{{ g.topic }}</code>{% elif g.kind == "logs" %}writes log lines
+{%- elif g.kind == "latency" %}requests are fast enough{% else %}requests succeed{% endif %}{% endmacro %}
+{% macro amount(n, counted) %}{% if counted %}{{ "{:,.0f}".format(n | abs) }}{% else %}{{ n | minutes }}{% endif %}{% endmacro %}

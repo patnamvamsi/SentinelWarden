@@ -25,15 +25,17 @@ class SignalQuery(Protocol):
 
 
 class MinuteReader(Protocol):
-    """ADR-0037: one Prometheus expression's value, minute by minute."""
+    """ADR-0037: one expression's value, minute by minute (or in longer steps)."""
 
-    def services(self, expr: str) -> set[str]:
-        """The ``service`` label of each series ``expr`` returns now."""
+    def instant(self, engine: Engine, expr: str) -> list[dict[str, str]]:
+        """The labels of each series ``expr`` returns now."""
         ...
 
-    def minutes(self, expr: str, *, start: int, end: int) -> list[float | None]:
-        """One value per minute from ``start`` to ``end`` (epoch seconds, whole minutes), read
-        at the minute's end; ``None`` where there is no sample.
+    def values(
+        self, engine: Engine, expr: str, *, start: int, end: int, step_s: int = 60
+    ) -> list[float | None]:
+        """One value per step from ``start`` to ``end`` (epoch seconds, whole steps), read
+        at the step's end; ``None`` where there is no sample.
 
         Raises ``ExternalServiceError`` when it can't be read, never returns a gap for that.
         """

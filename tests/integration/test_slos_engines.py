@@ -23,6 +23,12 @@ from tests.unit.test_slo_burn import (  # noqa: F401 — the fixture, and the te
     test_burn_alert_held_while_case_open,
     test_burn_needs_both_windows,
 )
+from tests.unit.test_slo_signals import (  # noqa: F401 — the fixture, and the tests to collect
+    test_freshness_limit_from_measured_quiet,
+    test_own_counters_are_checked_before_they_count,
+    test_request_budget_counts_requests,
+    wide,
+)
 from tests.unit.test_slos import (  # noqa: F401 — the fixture, and the tests to collect
     KEY,
     World,

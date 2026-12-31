@@ -159,25 +159,39 @@ class HttpSignalHistory:
         )
         return [labels for labels, _ in _vector(body)]
 
-    def services(self, expr: str) -> set[str]:
-        """ADR-0037: the ``service`` label of each series ``expr`` returns now."""
-        return {
-            labels["service"]
-            for labels in self.instant("prometheus", expr)
-            if labels.get("service")
-        }
-
-    def minutes(self, expr: str, *, start: int, end: int) -> list[float | None]:
-        """ADR-0037: ``expr`` (one series) at the end of each minute from ``start`` to ``end``."""
-        if self._prom is None:
-            raise ToolError("no Prometheus to query: configure tools.prometheus")  # noqa: TRY003
+    def values(
+        self, engine: Engine, expr: str, *, start: int, end: int, step_s: int = 60
+    ) -> list[float | None]:
+        """ADR-0037: ``expr`` (one series) at the end of each step from ``start`` to ``end``."""
         out: list[float | None] = []
-        for at in range(start, end, _MAX_POINTS * 60):
-            until = min(end, at + _MAX_POINTS * 60)
-            grid = _Grid(start=at + 60, end=until, step_s=60)
-            series = self._range(self._prom, expr, grid)
+        for at in range(start, end, _MAX_POINTS * step_s):
+            until = min(end, at + _MAX_POINTS * step_s)
+            grid = _Grid(start=at + step_s, end=until, step_s=step_s)
+            series = self._one_range(engine, expr, grid)
             out += series[0][1] if series else [None] * grid.steps
         return out
+
+    def _one_range(self, engine: Engine, expr: str, grid: _Grid) -> Series:
+        if engine == "prometheus":
+            if self._prom is None:
+                raise ToolError("no Prometheus to query: configure tools.prometheus")  # noqa: TRY003
+            return self._range(self._prom, expr, grid)
+        if self._loki is None:
+            raise ToolError("no Loki to query: configure tools.loki")  # noqa: TRY003
+        params: dict[str, str | int] = {
+            "query": expr,
+            "start": grid.start * _NS,
+            "end": grid.end * _NS,
+            "step": grid.step_s,
+        }
+        body = get_json(
+            self._loki,
+            "/loki/api/v1/query_range",
+            params=params,
+            headers=self._loki_headers,
+            timeout_s=_TIMEOUT_S,
+        )
+        return _matrix(body, grid)
 
     @staticmethod
     def _instant(client: httpx.Client, query: str) -> list[tuple[dict[str, str], float]]:
