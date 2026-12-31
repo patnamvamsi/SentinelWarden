@@ -41,6 +41,7 @@ The spec in [../spec/ARCHITECTURE.md](../spec/ARCHITECTURE.md) is frozen for the
 | [0035](0035-post-incident-reviews.md) | Post-incident reviews, drafted from the case record | accepted |
 | [0036](0036-rename-to-sentinelwarden.md) | The product is named SentinelWarden; existing installs keep their data, sign-in and keys | accepted |
 | [0037](0037-slos-and-error-budgets.md) | Reliability targets and error budgets, measured from the system's own metrics | accepted |
+| [0038](0038-capacity-forecasts.md) | Capacity forecasts: a warning before something runs out | proposed |
 
 ## Naming
 
