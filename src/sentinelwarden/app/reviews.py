@@ -435,7 +435,7 @@ class ReviewService:
         with self._uow:
             row = self._uow.connection.execute(
                 sa.text(
-                    f"SELECT {_COLUMNS} FROM incident_reviews r JOIN cases c "  # noqa: S608 — fixed columns
+                    f"SELECT {_COLUMNS} FROM incident_reviews r JOIN cases c "  # noqa: S608  # nosec B608 — constant
                     "ON c.id = r.case_id AND c.tenant_id = r.tenant_id WHERE r.tenant_id = :t "
                     "AND (r.id = :ref OR (r.case_id = :ref AND (:any = 1 OR r.version = :v))) "
                     "ORDER BY r.version DESC LIMIT 1"
@@ -470,7 +470,7 @@ class ReviewService:
         with self._uow:
             rows = self._uow.connection.execute(
                 sa.text(
-                    f"SELECT {_COLUMNS} FROM incident_reviews r JOIN cases c "  # noqa: S608 — fixed columns
+                    f"SELECT {_COLUMNS} FROM incident_reviews r JOIN cases c "  # noqa: S608  # nosec B608 — constant
                     "ON c.id = r.case_id AND c.tenant_id = r.tenant_id WHERE r.tenant_id = :t "
                     "AND (:state = '' OR r.state = :state) AND NOT EXISTS (SELECT 1 FROM "
                     "incident_reviews n WHERE n.tenant_id = r.tenant_id "
@@ -520,7 +520,7 @@ class ReviewService:
     def _row(self, review_id: str) -> Any:  # noqa: ANN401 — a database row
         row = self._uow.connection.execute(
             sa.text(
-                f"SELECT {_COLUMNS} FROM incident_reviews r JOIN cases c "  # noqa: S608 — fixed columns
+                f"SELECT {_COLUMNS} FROM incident_reviews r JOIN cases c "  # noqa: S608  # nosec B608 — constant
                 "ON c.id = r.case_id AND c.tenant_id = r.tenant_id "
                 "WHERE r.id = :id AND r.tenant_id = :t"
             ),
