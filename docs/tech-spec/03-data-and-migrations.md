@@ -203,6 +203,19 @@ CREATE TABLE review_repeat_checks (
   tenant_id TEXT NOT NULL, case_id TEXT NOT NULL REFERENCES cases(id), resolved_ts BIGINT NOT NULL,
   checked_ts BIGINT NOT NULL, repeat_case_id TEXT REFERENCES cases(id),   -- NULL: no repeat seen
   PRIMARY KEY (tenant_id, case_id, resolved_ts));
+-- 0034, ADR-0037 (WP-411). Targets are basis points (9950 = 99.5%).
+CREATE TABLE slos (
+  id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, service TEXT NOT NULL, measure TEXT NOT NULL,
+  state TEXT NOT NULL CHECK (state IN ('proposed','enabled','off')),
+  target_bp INTEGER, proposed_bp INTEGER, reason TEXT NOT NULL,       -- why none is proposed
+  good INTEGER NOT NULL, bad INTEGER NOT NULL, unknown INTEGER NOT NULL,   -- minutes, last measured
+  since_ts BIGINT NOT NULL, measured_ts BIGINT NOT NULL, decided_by TEXT, decided_ts BIGINT,
+  CHECK (state <> 'enabled' OR (target_bp IS NOT NULL AND decided_by IS NOT NULL)),
+  UNIQUE (tenant_id, service, measure));
+CREATE TABLE slo_hours (                       -- one row per enabled SLO and past hour, written once
+  tenant_id TEXT NOT NULL, slo_id TEXT NOT NULL REFERENCES slos(id), hour_ts BIGINT NOT NULL,
+  good INTEGER NOT NULL, unknown INTEGER NOT NULL, bad_minutes TEXT NOT NULL,   -- JSON list, 0 to 59
+  PRIMARY KEY (tenant_id, slo_id, hour_ts));
 ```
 
 ---
@@ -237,6 +250,7 @@ Alembic revisions live in `migrations/versions/`, named `NNNN_<slug>.py`, with l
 | 0029 | two_person | WP-218 (was WP-206's 0202) | v0.2 | `approval_signatures` (one per person per proposal); `trg_outbox_inv01` recreated: `TWO_PERSON_KINDS` need two different people's signatures for the payload hash, `SYSTEM_KINDS` never on the grant path |
 | 0032 | incident_reviews | WP-401 | 1.1 | `incident_reviews` + `trg_incident_reviews_published`; `events.kind` admits `review` (ADR-0035). The downgrade drops the reviews and their events |
 | 0033 | review_follow_ups | WP-402 | 1.1 | `review_actions`, `review_repeat_checks` (ADR-0035 §4, §5) |
+| 0034 | slos | WP-411 | 1.2 | `slos`, `slo_hours` (ADR-0037) |
 
 Rules:
 - A migration that changes a trigger recreates it with `DROP TRIGGER IF EXISTS` + `CREATE`, in the same revision, for both dialects.

@@ -105,6 +105,7 @@ from sentinelwarden.adapters.files.plugin_loader import (
 )
 from sentinelwarden.adapters.files.runbook_loader import load_probes, load_runbooks
 from sentinelwarden.adapters.files.signal_rules import (
+    prometheus_rules,
     read_drafts,
     read_enabled,
     write_review,
@@ -254,6 +255,7 @@ from sentinelwarden.app.runbook_run import RunbookSteps, SopDocs
 from sentinelwarden.app.runbook_versions import RunbookVersions
 from sentinelwarden.app.setup import SetupService, expand_grant_requests
 from sentinelwarden.app.shadow import ShadowInbound, ShadowRunner, import_history
+from sentinelwarden.app.slos import SloService
 from sentinelwarden.app.spend import SpendBreaker
 from sentinelwarden.app.stats import StatsService
 from sentinelwarden.app.sync import SyncService
@@ -423,6 +425,8 @@ from sentinelwarden.entrypoints.worker.jobs import (
     RUNBOOK_ADVANCE_LEASE,
     RUNBOOK_MINE_INTERVAL_S,
     RUNBOOK_MINE_LEASE,
+    SLOS_COLLECT_INTERVAL_S,
+    SLOS_COLLECT_LEASE,
     TEAM_UPDATES_INTERVAL_S,
     TEAM_UPDATES_LEASE,
     WEBHOOKS_DRAIN_INTERVAL_S,
@@ -441,6 +445,7 @@ from sentinelwarden.entrypoints.worker.jobs import (
     reviews_repeat_check,
     runbook_advance,
     runbook_mine,
+    slos_collect,
     sync_poll,
     sync_poll_lease,
     team_updates,
@@ -500,7 +505,7 @@ from sentinelwarden.ports.identity import IdentityProvider
 from sentinelwarden.ports.idgen import IdGenerator
 from sentinelwarden.ports.llm import LLMProvider, ProviderRequest, ProviderResponse, StructuredLLM
 from sentinelwarden.ports.pii import PiiAnalyzer
-from sentinelwarden.ports.signals import SignalHistoryReader, SignalQuery
+from sentinelwarden.ports.signals import MinuteReader, SignalHistoryReader, SignalQuery
 from sentinelwarden.ports.tickets import NoteVisibility, RecordType, TicketSink, TicketSource
 from sentinelwarden.ports.tools import Tool, ToolResult
 
@@ -2017,6 +2022,7 @@ def _housekeeping_jobs(  # noqa: PLR0913 — the worker's shared ports
         alerts_days=config.retention.alerts_days,
         comms_days=config.retention.comms_days,
         reviews_days=config.retention.reviews_days,
+        slo_days=config.retention.slo_days,
     )
     review_uow = SqlUnitOfWork(engine)
     reviews = review_service(
@@ -2142,6 +2148,7 @@ def build_worker(  # noqa: PLR0913 — config plus the test seams
     llm_provider: LLMProvider | None = None,
     engine: Engine | None = None,
     signals: SignalQuery | None = None,
+    minutes: MinuteReader | None = None,
 ) -> Worker:
     """The worker (02 §7): one ``sync.poll.<table>`` per table, plus the mode's jobs.
 
@@ -2206,6 +2213,15 @@ def build_worker(  # noqa: PLR0913 — config plus the test seams
             owner=owner,
         )
     )
+    if config.slos.enabled and config.tools.prometheus is not None:
+        slos = slo_service(config, engine, key, clock, ids, reader=minutes)
+        jobs.append(
+            ScheduledJob(
+                name=SLOS_COLLECT_LEASE,
+                interval_s=float(SLOS_COLLECT_INTERVAL_S),
+                run=lambda: slos_collect(run=slos.run_once, lease=lease, owner=owner),
+            )
+        )
     evaluates = _evaluates_detectors(config)
     if config.webhooks or evaluates:
         inbox_uow = SqlUnitOfWork(engine)
@@ -4313,6 +4329,7 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
     proposal_ttl: timedelta = timedelta(hours=24),
     idp_label: str = "your identity provider",
     mode: str | None = None,
+    burn_alerts: str = "internal",
     webhook_sources: Mapping[str, WebhookSource] | None = None,
     promotion_gate: PromotionGate | None = None,
     semantics: TicketSemantics | None = None,
@@ -4386,6 +4403,9 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
 
     def follow_up() -> ReviewFollowUp:
         return review_follow_up(SqlUnitOfWork(engine), master_key, tenant_id, clock, ids)
+
+    def slos() -> SloService:
+        return _slos(engine, master_key, tenant_id, clock, ids)
 
     def reviews() -> ReviewService:
         return review_service(SqlUnitOfWork(engine), master_key, tenant_id, clock, ids)
@@ -4480,6 +4500,8 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
         audit_report=audit,
         reviews=reviews,
         review_follow_up=follow_up,
+        slos=slos,
+        burn_alerts=burn_alerts,
         lifecycle=lifecycle,
         comms_plans=comms_plans,
         webhooks=webhooks,
@@ -4549,6 +4571,7 @@ def build_api_context(
         proposal_ttl=timedelta(hours=config.proposals.ttl_hours),
         idp_label=urlparse(config.identity.oidc_issuer).hostname or "your identity provider",
         mode=config.mode,
+        burn_alerts=config.slos.burn_alerts,
         webhook_sources=_webhook_sources(config),
         semantics=ticket_semantics(config),
         promotion_gate=_promotion_gate(config),
@@ -4863,6 +4886,74 @@ def _audit_report_service(
         clock=clock,
         tenant_id=tenant_id,
     )
+
+
+def slo_service(  # noqa: PLR0913, PLR0917 — the ports, and a test seam
+    config: AppConfig,
+    engine: Engine,
+    master_key: bytes,
+    clock: Clock,
+    ids: IdGenerator,
+    reader: MinuteReader | None = None,
+) -> SloService:
+    """ADR-0037: reliability targets, measured from the configured Prometheus."""
+    measured = config.tools.prometheus is not None or reader is not None
+
+    def read() -> MinuteReader:
+        return reader if reader is not None else _signal_history(config)
+
+    return _slos(
+        engine,
+        master_key,
+        config.tenant.id,
+        clock,
+        ids,
+        reader=read if measured else None,
+        components=lambda: _reviewed_components(engine, config, clock),
+    )
+
+
+def _slos(  # noqa: PLR0913, PLR0917 — the ports
+    engine: Engine,
+    master_key: bytes,
+    tenant_id: str,
+    clock: Clock,
+    ids: IdGenerator,
+    reader: Callable[[], MinuteReader] | None = None,
+    components: Callable[[], Collection[str]] = tuple,
+) -> SloService:
+    uow = SqlUnitOfWork(engine)
+    return SloService(
+        uow=uow,
+        audit=OnboardingAudit(
+            events=_event_sink(uow, master_key, clock), ids=ids, clock=clock, tenant_id=tenant_id
+        ),
+        clock=clock,
+        ids=ids,
+        tenant_id=tenant_id,
+        reader=reader,
+        components=components,
+    )
+
+
+def slo_rules(config: AppConfig, master_key: bytes) -> str:
+    """``slo rules``: the burn alerts as a Prometheus rule file, for a team's own Alertmanager."""
+    if config.slos.burn_alerts != "exported":
+        raise ConfigError(  # noqa: TRY003
+            "set slos.burn_alerts: exported first: otherwise this instance and your own "
+            "Prometheus would both alert on the same burn"
+        )
+    found = slo_command(config, master_key, lambda s: s.burns())
+    return prometheus_rules(found)
+
+
+def slo_command[T](config: AppConfig, master_key: bytes, use: Callable[[SloService], T]) -> T:
+    """``sentinelwarden slo``: one call on the service, over the instance's database."""
+    engine = make_engine(config.database.url.get_secret_value())
+    try:
+        return use(slo_service(config, engine, master_key, SystemClock(), UlidIdGenerator()))
+    finally:
+        engine.dispose()
 
 
 def export_review(
@@ -7645,12 +7736,16 @@ def detector_evaluator_for(  # noqa: PLR0913 — the config and the seams
     inbox = WebhookInbox(
         inbox_uow, Aead(master_key=master_key, keys=SqlKeyStore(inbox_uow), clock=clock)
     )
+    slos = slo_service(config, engine, master_key, clock, ids)
+    burning = config.slos.enabled and config.slos.burn_alerts == "internal"
     return DetectorEvaluator(
         review=lambda: detector_review_for(config, engine, clock),
         watches=DetectorWatchStore(uow=SqlUnitOfWork(engine), clock=clock, tenant_id=tenant),
         query=query,
         deliver=AlertQueue(uow=inbox_uow, inbox=inbox, ids=ids, clock=clock, tenant_id=tenant),
         clock=clock,
+        burns=slos.burns if burning and config.tools.prometheus is not None else tuple,
+        hold=lambda det: slos.hold(det, lambda expr: bool(query.instant("prometheus", expr))),
     )
 
 

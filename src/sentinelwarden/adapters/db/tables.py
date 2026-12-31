@@ -690,6 +690,47 @@ review_repeat_checks = sa.Table(
     sa.Column("repeat_case_id", sa.Text, sa.ForeignKey("cases.id")),
 )
 
+# 0034 (ADR-0037): one row per SLO and past hour, written once.
+slos = sa.Table(
+    "slos",
+    metadata,
+    sa.Column("id", sa.Text, primary_key=True),
+    sa.Column("tenant_id", sa.Text, nullable=False),
+    sa.Column("service", sa.Text, nullable=False),
+    sa.Column("measure", sa.Text, nullable=False),
+    sa.Column("state", sa.Text, nullable=False),
+    # Basis points: 9950 is 99.5%.
+    sa.Column("target_bp", sa.Integer),
+    sa.Column("proposed_bp", sa.Integer),
+    sa.Column("reason", sa.Text, nullable=False),
+    # What the last daily measurement found, in minutes.
+    sa.Column("good", sa.Integer, nullable=False),
+    sa.Column("bad", sa.Integer, nullable=False),
+    sa.Column("unknown", sa.Integer, nullable=False),
+    # The first minute the signal was seen: nothing before it counts.
+    sa.Column("since_ts", sa.BigInteger, nullable=False),
+    sa.Column("measured_ts", sa.BigInteger, nullable=False),
+    sa.Column("decided_by", sa.Text),
+    sa.Column("decided_ts", sa.BigInteger),
+    sa.CheckConstraint("state IN ('proposed', 'enabled', 'off')", name="ck_slos_state"),
+    sa.CheckConstraint(
+        "state <> 'enabled' OR (target_bp IS NOT NULL AND decided_by IS NOT NULL)",
+        name="ck_slos_enabled",
+    ),
+    sa.UniqueConstraint("tenant_id", "service", "measure", name="uq_slos_measure"),
+)
+slo_hours = sa.Table(
+    "slo_hours",
+    metadata,
+    sa.Column("tenant_id", sa.Text, primary_key=True),
+    sa.Column("slo_id", sa.Text, sa.ForeignKey("slos.id"), primary_key=True),
+    sa.Column("hour_ts", sa.BigInteger, primary_key=True),
+    sa.Column("good", sa.Integer, nullable=False),
+    sa.Column("unknown", sa.Integer, nullable=False),
+    # Which minutes were bad, as a JSON list of 0 to 59.
+    sa.Column("bad_minutes", sa.Text, nullable=False),
+)
+
 # 0010 (WP-109): the three feedback moments (ARCH §8.3).
 feedback = sa.Table(
     "feedback",

@@ -27,6 +27,8 @@ from sentinelwarden.domain.signal_detectors import STEP_S, Engine, Signals
 
 _TIMEOUT_S = 30.0
 _NS = 1_000_000_000
+#: Prometheus refuses a range query of more than 11,000 points per series.
+_MAX_POINTS = 10_000
 #: With at least this many components logging, all silent at once is a gap
 #: in collection rather than quiet.
 _SHARED_SILENCE_MIN = 3
@@ -156,6 +158,26 @@ class HttpSignalHistory:
             timeout_s=_TIMEOUT_S,
         )
         return [labels for labels, _ in _vector(body)]
+
+    def services(self, expr: str) -> set[str]:
+        """ADR-0037: the ``service`` label of each series ``expr`` returns now."""
+        return {
+            labels["service"]
+            for labels in self.instant("prometheus", expr)
+            if labels.get("service")
+        }
+
+    def minutes(self, expr: str, *, start: int, end: int) -> list[float | None]:
+        """ADR-0037: ``expr`` (one series) at the end of each minute from ``start`` to ``end``."""
+        if self._prom is None:
+            raise ToolError("no Prometheus to query: configure tools.prometheus")  # noqa: TRY003
+        out: list[float | None] = []
+        for at in range(start, end, _MAX_POINTS * 60):
+            until = min(end, at + _MAX_POINTS * 60)
+            grid = _Grid(start=at + 60, end=until, step_s=60)
+            series = self._range(self._prom, expr, grid)
+            out += series[0][1] if series else [None] * grid.steps
+        return out
 
     @staticmethod
     def _instant(client: httpx.Client, query: str) -> list[tuple[dict[str, str], float]]:

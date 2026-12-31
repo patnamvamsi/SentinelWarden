@@ -1,6 +1,6 @@
 # 0037. Reliability targets and error budgets, measured from the system's own metrics
 
-- **Status:** proposed
+- **Status:** accepted (2026-12-31, by the maintainer merging PR 266, with the three choices at the end as recommended)
 - **Date:** 2026-12-31
 - **Backlog:** BL-061
 - **Release:** 1.2, after the post-incident reviews of 1.1 (ADR-0035)
@@ -116,7 +116,7 @@ Each enabled SLO gets up to three alerts, from the multiwindow method in Google'
   - a budget starts mostly empty of history, and needs 28 days to mean what it says.
 - **To watch:** the share of unknown time, bad minutes that match no case, and how many burn alerts were held back or closed as noise. The provisional numbers are set again from those.
 
-## Choices for the maintainer
+## Choices the maintainer accepted
 
 1. **Start with uptime** (§1, WP-411), and add freshness and requests last. Recommended, because every container system has it. The cost is that the first version says little about how well a service works.
 2. **Hold a burn alert back while a P1 or P2 case is open** on that service (§5). Recommended, to avoid two cases for one outage. The cost is that an unrelated open case can delay a burn alert.

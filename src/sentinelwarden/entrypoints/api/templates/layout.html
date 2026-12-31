@@ -14,6 +14,7 @@
     <symbol id="i-cases" viewBox="0 0 24 24"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9a1.5 1.5 0 0 0-1.5-1.5H12l-2-3H4.5A1.5 1.5 0 0 0 3 6Z"/><path d="M8 13h8"/></symbol>
     <symbol id="i-seal" viewBox="0 0 24 24"><circle cx="12" cy="10" r="6"/><path d="m9.5 10 1.8 1.8L14.8 8.4M8.5 15 7 21l5-2.5 5 2.5-1.5-6"/></symbol>
     <symbol id="i-review" viewBox="0 0 24 24"><path d="M6 3.5h9l4 4V20a.5.5 0 0 1-.5.5h-12A.5.5 0 0 1 6 20Z"/><path d="M9 11h7M9 14.5h7M9 18h4"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol>
     <symbol id="i-stats" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-5M12 16V6M17 16v-8"/></symbol>
     <symbol id="i-trace" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h7"/></symbol>
     <symbol id="i-onboard" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="m3.5 6 1.2 1.2L7 5M3.5 12l1.2 1.2L7 11"/><circle cx="5" cy="18" r="1.4"/></symbol>
@@ -48,6 +49,7 @@
       {{ item("/ui/cases", "i-cases", "Cases", waiting.open_cases if waiting else 0, "open cases") }}
       {{ item("/ui/approvals", "i-seal", "Approvals", waiting.approvals if waiting else 0, "waiting for approval") }}
       {{ item("/ui/reviews", "i-review", "Reviews") }}
+      {{ item("/ui/slos", "i-target", "Reliability") }}
       {{ item("/ui/stats", "i-stats", "Stats") }}
       {% if can_review %}{{ item("/ui/trace", "i-trace", "Trace") }}{{ item("/ui/onboarding", "i-onboard", "Onboarding") }}{% endif %}
       {% if is_admin %}<span class="group">Admin</span>{{ item("/ui/grants", "i-key", "Grants") }}{{ item("/ui/runbooks", "i-onboard", "Runbooks") }}{{ item("/ui/tools", "i-key", "Tools") }}{{ item("/ui/users", "i-users", "Users") }}{{ item("/ui/setup", "i-setup", "Setup") }}{% endif %}

@@ -8,6 +8,10 @@ like any alert (``domain.detector_eval``). Detectors in ``exported`` mode are
 rendered into rule files instead and never evaluated here, so nothing fires
 twice.
 
+A target's burn alerts (ADR-0037 §5) are evaluated the same way, with one more
+rule: while ``hold`` names a case the burn belongs behind, the alert waits, so
+one outage doesn't open two cases.
+
 Each detector's state (pending since, fired at, last checked, last error) is
 kept per tenant, so a restart neither re-fires nor forgets a firing alert.
 """
@@ -92,7 +96,7 @@ class AlertQueue:
 
 
 class DetectorEvaluator:
-    def __init__(
+    def __init__(  # noqa: PLR0913 — the ports, and what burn alerts add
         self,
         *,
         review: Callable[[], DetectorReview],
@@ -100,7 +104,11 @@ class DetectorEvaluator:
         query: SignalQuery,
         deliver: Callable[[Sequence[Mapping[str, object]]], int],
         clock: Clock,
+        burns: Callable[[], Sequence[SignalDetector]] = tuple,
+        hold: Callable[[SignalDetector], str | None] | None = None,
     ) -> None:
+        self._burns = burns
+        self._hold = hold
         self._review = review
         self._watches = watches
         self._query = query
@@ -114,7 +122,7 @@ class DetectorEvaluator:
     def run_once(self) -> int:
         """Evaluate every enabled internal detector once; returns the alerts sent."""
         now = int(self._clock.now().timestamp())
-        enabled = {d.id: d for d in self._review().enabled("internal")}
+        enabled = {d.id: d for d in [*self._review().enabled("internal"), *self._burns()]}
         before = self.state()
         after: dict[str, dict[str, Any]] = {}
         alerts: list[Mapping[str, object]] = []
@@ -124,10 +132,16 @@ class DetectorEvaluator:
             entry = {"subject": det.subject, "summary": det.summary, "checked": now}
             try:
                 holds = bool(self._query.instant(det.engine, det.expr))
+                nxt, transition = observe(watch, holds, now, det.for_s)
+                held = self._held(det) if transition == "fire" else None
             except ExternalServiceError as exc:
                 after[det.id] = dict(raw) | entry | {"error": str(exc)[:200]}
                 continue
-            nxt, transition = observe(watch, holds, now, det.for_s)
+            if held is not None:  # still pending: asked again at the next evaluation
+                after[det.id] = entry | {
+                    "since": nxt.since, "fired": None, "error": None, "held": held,
+                }  # fmt: skip
+                continue
             if transition is not None:
                 alerts.append(alert(det, transition, fired=watch.fired or now, now=now))
             after[det.id] = entry | {"since": nxt.since, "fired": nxt.fired, "error": None}
@@ -139,6 +153,12 @@ class DetectorEvaluator:
             self._deliver(alerts)
         self._watches.save({"watches": after, "evaluated_ts": now})
         return len(alerts)
+
+    def _held(self, det: SignalDetector) -> str | None:
+        """What a burn alert waits for, or ``None`` when it may fire."""
+        if det.cls != "budget_burn" or self._hold is None:
+            return None
+        return self._hold(det)
 
 
 def _stand_in(detector_id: str, raw: Mapping[str, Any]) -> SignalDetector:

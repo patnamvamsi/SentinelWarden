@@ -349,6 +349,9 @@ class Retention(DomainModel):
     #: ADR-0035: unset keeps post-incident reviews. Never shorter than the week
     #: in which a deleted one would be drafted again.
     reviews_days: int | None = Field(default=None, ge=30)
+    #: ADR-0037: the stored hours of reliability targets. Never shorter than their
+    #: 28-day window.
+    slo_days: int = Field(default=395, ge=35)
 
 
 class ReviewsConfig(DomainModel):
@@ -367,6 +370,15 @@ class ReviewsConfig(DomainModel):
         if isinstance(value, list):
             return [Severity(item) if isinstance(item, str) else item for item in value]
         return value
+
+
+class SlosConfig(DomainModel):
+    """ADR-0037: reliability targets, measured from ``tools.prometheus``."""
+
+    enabled: bool = True
+    #: Alerts when a budget is used too fast: evaluated here, written as rules for the
+    #: team's own Prometheus (``sentinelwarden slo rules``), or none. Never two at once.
+    burn_alerts: Literal["internal", "exported", "off"] = "internal"
 
 
 class Webhook(DomainModel):
@@ -956,6 +968,8 @@ class AppConfig(DomainModel):
     retention: Retention
     #: ADR-0035: post-incident reviews drafted when a case resolves.
     reviews: ReviewsConfig = Field(default_factory=ReviewsConfig)
+    #: ADR-0037: reliability targets and error budgets.
+    slos: SlosConfig = Field(default_factory=SlosConfig)
     #: v0.1 (WP-107): first-party read tools; none by default.
     tools: Tools = Field(default_factory=Tools)
     #: v0.1 (WP-108): case-memory ranking weights.

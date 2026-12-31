@@ -868,6 +868,13 @@ review_actions(id, tenant_id, case_id→cases, title, owner_id→users, due_on,
 review_repeat_checks(tenant_id, case_id→cases, resolved_ts, checked_ts, repeat_case_id→cases?)
                  PK(tenant_id, case_id, resolved_ts)
 
+-- Reliability targets (ADR-0037): the budget is worked out from the stored hours
+slos(id, tenant_id, service, measure[availability|running], state[proposed|enabled|off],
+     target_bp, proposed_bp, reason, good, bad, unknown /*minutes last measured*/, since_ts,
+     measured_ts, decided_by, decided_ts)          UNIQUE(tenant_id, service, measure)
+slo_hours(tenant_id, slo_id→slos, hour_ts, good, unknown, bad_minutes /*JSON*/)   /*written once*/
+                 PK(tenant_id, slo_id, hour_ts)
+
 -- Knowledge & learning
 nodes(id, tenant_id, kind, ref, label, updated_ts)
 edges(src, dst, tenant_id, kind, weight, created_ts)
@@ -1039,3 +1046,4 @@ These ADRs added subsystems after the v0.0 freeze. Where a row says "ADR", the A
 | [0034](../adr/0034-propose-on-evidence-act-on-proof.md) | RCA proposes a reviewed SOP's steps once the tools support the cause; SOP auto grants cover them only for a cause readiness proved; alerts-only readiness leaves no-answer incidents unmeasured | §5, ADR-0014, ADR-0024, ADR-0027 |
 | [0035](../adr/0035-post-incident-reviews.md) | In 1.1: a post-incident review drafted from the case record for each resolved incident, edited and published by a person; follow-up actions kept in the product; a 24 h repeat check | ADR; §15 (a `review` event kind, with the code) |
 | [0036](../adr/0036-rename-to-sentinelwarden.md) | The product is renamed from SupportAgent to SentinelWarden; the key-derivation labels keep the old name | naming only; §12 (key derivation unchanged) |
+| [0037](../adr/0037-slos-and-error-budgets.md) | In 1.2: reliability targets measured from the system's own metrics and set by a person, a 28-day error budget from stored hours, and burn alerts held back behind an open case; a spent budget blocks nothing | ADR; §15 (`slos`, `slo_hours`) |

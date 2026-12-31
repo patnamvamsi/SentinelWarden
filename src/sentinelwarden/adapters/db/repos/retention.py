@@ -10,7 +10,8 @@ users, role_assignments) are never swept.
   payload blobs they point at, plus processed ``webhook_inbox`` rows;
 - sent ``comms`` and ``comms_drafts`` older than ``comms_days``;
 - ``incident_reviews`` drafted before ``reviews_days``, when it is set
-  (ADR-0035), with their repeat checks and closed follow-up actions.
+  (ADR-0035), with their repeat checks and closed follow-up actions;
+- ``slo_hours`` older than ``slo_days`` (ADR-0037).
 
 Each call runs in the caller's unit of work and returns row counts only.
 """
@@ -28,6 +29,7 @@ from sentinelwarden.adapters.db.tables import (
     incident_reviews,
     review_actions,
     review_repeat_checks,
+    slo_hours,
     sync_journal_seen,
     webhook_inbox,
 )
@@ -38,7 +40,7 @@ class SqlRetention:
     def __init__(self, uow: SqlUnitOfWork) -> None:
         self._uow = uow
 
-    def purge(
+    def purge(  # noqa: PLR0913 — one cutoff per kind of record
         self,
         tenant_id: str,
         *,
@@ -46,6 +48,7 @@ class SqlRetention:
         alerts_before_ts: int,
         comms_before_ts: int,
         reviews_before_ts: int | None = None,
+        slo_hours_before_ts: int | None = None,
     ) -> dict[str, int]:
         conn = self._uow.connection
         old_alerts = sa.select(alerts.c.payload_ref).where(
@@ -114,6 +117,12 @@ class SqlRetention:
                     review_actions.c.tenant_id == tenant_id,
                     review_actions.c.state != "open",
                     review_actions.c.updated_ts < reviews_before_ts,
+                )
+            ).rowcount
+        if slo_hours_before_ts is not None:
+            counts["slo_hours"] = conn.execute(
+                sa.delete(slo_hours).where(
+                    slo_hours.c.tenant_id == tenant_id, slo_hours.c.hour_ts < slo_hours_before_ts
                 )
             ).rowcount
         return {k: int(v or 0) for k, v in counts.items()}

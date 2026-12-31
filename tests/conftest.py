@@ -125,6 +125,9 @@ _RESET_ORDER: tuple[str, ...] = (
     # 0033: both reference cases, and actions reference users.
     "review_actions",
     "review_repeat_checks",
+    # 0034 (ADR-0037): the hours reference their SLO.
+    "slo_hours",
+    "slos",
     "onboarding_requests",
     "onboarding_readiness",
     "onboarding_status",

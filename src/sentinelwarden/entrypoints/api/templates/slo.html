@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% set s = v.slo %}{% set b = v.budget %}
+{% block title %}{{ s.service }} reliability{% endblock %}
+{% block content %}
+<p class="muted"><a href="/ui/slos">Reliability</a> › {{ s.service }}</p>
+<h1>{{ s.service }}</h1>
+{% if s.measure == "availability" %}<p class="lede">A minute is good when the service answered its HTTP probe. When the prober itself was down, the minute is unknown.</p>
+{% else %}<p class="lede">A minute is good when the container was running. That says nothing about whether it worked: a container can run and serve nothing. An HTTP probe would measure that.</p>{% endif %}
+{% if s.state == "enabled" %}
+{% if b and b.achieved %}
+<dl class="facts">
+  <div><dt>Target</dt><dd>{{ s.target }}, which allows {{ b.allowed | minutes }} of bad time in 28 days</dd></div>
+  <div><dt>Achieved</dt><dd class="{{ 'ok' if b.met else 'bad' }}">{{ b.achieved }}, with {{ b.bad | minutes }} bad</dd></div>
+  <div><dt>Budget left</dt><dd>{% if b.left < 0 %}<span class="bad">none: overspent by {{ b.left | minutes }}</span>{% else %}{{ b.left | minutes }}{% endif %}</dd></div>
+  {% if b.unknown %}<div><dt>Unknown time</dt><dd>{{ b.unknown | minutes }}. {% if b.left >= 0 %}Had it all been bad, {% if b.left_if_unknown_was_bad < 0 %}the budget would be overspent by {{ b.left_if_unknown_was_bad | minutes }}{% else %}{{ b.left_if_unknown_was_bad | minutes }} would be left{% endif %}.{% endif %}</dd></div>{% endif %}
+  <div><dt>Measured</dt><dd>{{ "%.1f" | format(b.days) }} of 28 days, up to {{ v.as_of | when }}</dd></div>
+</dl>
+{% else %}<p class="muted">Nothing measured yet. Each hour is counted a few minutes after it ends.</p>{% endif %}
+<h2>Alerts</h2>
+{% if burn_mode == "off" %}<p class="muted">Turned off for every target (<code>slos.burn_alerts</code>).</p>
+{% else %}
+<p class="muted">{% if burn_mode == "exported" %}Evaluated by your own Prometheus: <code>sentinelwarden slo rules</code> prints the rules.{% else %}Each opens a case when the budget goes this fast over both periods. One waits while a P1 or P2 case on this service covers the same failure.{% endif %}</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Budget goes</th><th>Over</th><th>Severity</th><th>Now</th></tr></thead>
+  <tbody>{% for a in burns %}{% set l = a.level %}{% set w = watches.get(a.detector.id) if a.detector else none %}<tr>
+    <td>over {{ "%.1f" | format(l.rate) }}× the sustainable rate</td>
+    <td>{{ (l.long_s // 60) | minutes }} and {{ (l.short_s // 60) | minutes }}</td>
+    <td><span class="sev sev-{{ 'P2' if l.severity == 'high' else 'P3' }}">{{ "P2" if l.severity == "high" else "P3" }}</span></td>
+    <td>{% if not a.detector %}<span class="muted">off: {{ a.left_out }}</span>
+      {% elif burn_mode == "exported" %}<span class="muted">not evaluated here</span>
+      {% elif not w %}<span class="muted">not evaluated yet</span>
+      {% elif w.get("error") %}<span class="bad" title="{{ w.error }}">can't evaluate</span>
+      {% elif w.get("fired") %}<span class="badge bad">firing</span> for {{ w.fired | age(now_ts) }}
+      {% elif w.get("held") %}waiting behind <a href="/ui/cases/{{ w.held }}"><code>{{ w.held }}</code></a>
+      {% elif w.get("since") %}<span class="badge">pending</span>
+      {% else %}<span class="ok">ok</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>{% endif %}
+<h2>Bad periods</h2>
+{% if periods %}
+{% if unmatched %}<p><strong>{{ unmatched | minutes }}</strong> of bad time matches no case here.</p>{% endif %}
+<div class="table-wrap"><table>
+  <thead><tr><th>From</th><th>Lasted</th><th>Cases open at the time</th></tr></thead>
+  <tbody>{% for p in periods %}<tr>
+    <td>{{ p.start | when }}</td><td>{{ p.minutes | minutes }}</td>
+    <td>{% for c in p.cases %}{% if c.severity %}<span class="sev sev-{{ c.severity }}">{{ c.severity }}</span> {% endif %}<a href="/ui/cases/{{ c.id }}"><code>{{ c.id }}</code></a>{% if not loop.last %}, {% endif %}{% else %}<span class="muted">none</span>{% endfor %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+<p class="muted">A case open at the time isn't necessarily about the failure.</p>
+{% else %}<p class="muted">None in the measured time.</p>{% endif %}
+{% else %}
+<p>Over {{ "%.1f" | format(s.measured_days) }} measured days it was good {{ s.achieved or "—" }} of the time, with {{ s.bad | minutes }} bad{% if s.unknown %} and {{ s.unknown | minutes }} unknown{% endif %}. {% if s.proposed %}The highest target that history met is <strong>{{ s.proposed }}</strong>.{% else %}No target is proposed: {{ s.reason }}.{% endif %}</p>
+{% endif %}
+<h2>{{ "Change the target" if s.state == "enabled" else "Set a target" }}</h2>
+{% if is_admin %}
+<form class="filters" method="post" action="/ui/slos/{{ s.id }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Good for at least (%) <input name="target" inputmode="decimal" required size="8" value="{{ typed or (s.target or s.proposed or '') | replace('%', '') }}"></label>
+  <button type="submit" class="primary">{{ "Change the target" if s.state == "enabled" else "Enable" }}</button>
+</form>
+<p class="muted">Over 28 days, 99.9% allows 40 minutes of bad time, 99.5% allows 3 h 22 min and 99% allows 6 h 43 min. A spent budget is only reported: it blocks nothing.</p>
+{% if s.state == "enabled" %}
+<form method="post" action="/ui/slos/{{ s.id }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <button type="submit" name="action" value="off">Turn it off</button>
+  <span class="muted">Counting stops. What was measured stays.</span>
+</form>
+{% endif %}
+{% else %}<p class="muted">Only an administrator can set a target.</p>{% endif %}
+{% if s.decided_by %}<p class="muted">Last decided by {{ s.decided_by }} on {{ s.decided_ts | date }}.</p>{% endif %}
+{% endblock %}

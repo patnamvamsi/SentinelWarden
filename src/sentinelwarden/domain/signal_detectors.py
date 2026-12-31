@@ -44,7 +44,12 @@ from fnmatch import fnmatchcase
 from typing import Literal
 
 SignalClass = Literal[
-    "container_down", "crash_loop", "log_silence", "progress_stopped", "host_restart"
+    "container_down",
+    "crash_loop",
+    "log_silence",
+    "progress_stopped",
+    "host_restart",
+    "budget_burn",
 ]
 Engine = Literal["prometheus", "loki"]
 
@@ -189,7 +194,8 @@ def _minutes(seconds: int) -> str:
     return f"{max(1, seconds // 60)}m"
 
 
-def _safe(value: str) -> bool:
+def is_label_value(value: str) -> bool:
+    """Whether ``value`` can go inside a quoted PromQL label matcher as it is."""
     return bool(_LABEL_VALUE.match(value))
 
 
@@ -295,7 +301,7 @@ def draft_detectors(
         candidates = sorted(set(found))
         running = [c for c in candidates if c in signals.containers]
         chosen = running if signals.containers else candidates
-        return chosen[0] if len(chosen) == 1 and _safe(chosen[0]) else ""
+        return chosen[0] if len(chosen) == 1 and is_label_value(chosen[0]) else ""
 
     def add(found: SignalDetector | NotProposed) -> None:
         if isinstance(found, SignalDetector):
@@ -304,7 +310,7 @@ def draft_detectors(
             skipped.append(found)
 
     for name in sorted(set(components)):
-        if not _safe(name):
+        if not is_label_value(name):
             continue
         if name in signals.containers:
             drafts.extend(_container(name))
@@ -312,7 +318,7 @@ def draft_detectors(
         if volume is not None:
             add(_silence(name, volume, step_s, signals.start_ts))
     for topic, progress in sorted(signals.topic_progress.items()):
-        if _safe(topic):
+        if is_label_value(topic):
             add(_progress(topic, progress, step_s, signals.start_ts, _producer(topic)))
     if signals.host:
         drafts.append(
@@ -420,6 +426,7 @@ __all__ = [
     "detector_id",
     "draft_detectors",
     "enabled_ids",
+    "is_label_value",
     "longest_quiet_s",
     "quiet_runs",
     "review_document",
