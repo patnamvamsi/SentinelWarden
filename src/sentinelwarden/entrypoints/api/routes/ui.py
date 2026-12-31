@@ -24,6 +24,7 @@ from sentinelwarden.app import system_view
 from sentinelwarden.app.capacity import CapacityService
 from sentinelwarden.app.catalog_review import CatalogReview
 from sentinelwarden.app.detector_review import DetectorReview
+from sentinelwarden.app.drills import Drills
 from sentinelwarden.app.graph_review import LAYER_LABELS, GraphReview
 from sentinelwarden.app.onboarding_control import OnboardingControl
 from sentinelwarden.app.queries import auto_timeline
@@ -46,6 +47,7 @@ from sentinelwarden.app.stats import Mode as StatsMode
 from sentinelwarden.app.trace_answer import TraceAnswer
 from sentinelwarden.app.tracing import TraceRun
 from sentinelwarden.domain.autopilot import NEED_LABELS
+from sentinelwarden.domain.drills import DEFAULT_LIMIT_MIN
 from sentinelwarden.domain.errors import (
     AuthorizationDenied,
     ConcurrencyConflict,
@@ -362,6 +364,7 @@ def case_page(
                 "labels": labels,
                 "severities": [s.value for s in Severity],
                 "rca_cause": _supported_cause(view.rca),
+                "drill": ctx.drills is not None and ctx.drills().covers_case(case_id),
                 **_recovery_form(ctx, view.case),
             },
         )
@@ -999,6 +1002,84 @@ def stats_page(
         )
 
     return _page(request, ctx, Permission.VIEW, build)
+
+
+def _drills(ctx: ApiContext) -> Drills:
+    if ctx.drills is None:
+        raise NotFound("drills aren't available here")  # noqa: TRY003
+    return ctx.drills()
+
+
+def _drills_page(
+    request: Request,
+    ctx: ApiContext,
+    user: SessionUser,
+    *,
+    status: int = 200,
+    error: str | None = None,
+) -> Response:
+    drills = _drills(ctx)
+    options = drills.options(user.grants)
+    return _render(
+        request,
+        ctx,
+        "drills.html",
+        user,
+        drills=drills.recent(),
+        never=drills.never(),
+        options=options,
+        mine={service for service, _ in options},
+        default_limit=DEFAULT_LIMIT_MIN,
+        duration=duration,
+        status=status,
+        error=error,
+    )
+
+
+@router.get("/ui/drills")
+def drills_page(request: Request, ctx: ApiContext = Depends(context)) -> Response:  # noqa: B008
+    """ADR-0040: failures people cause on purpose, and how each was noticed."""
+    return _page(request, ctx, Permission.VIEW, lambda user: _drills_page(request, ctx, user))
+
+
+@router.post("/ui/drills")
+async def drill_start_form(
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """Start the clock on a failure this person is about to cause."""
+
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        service, _, label = form.get("target", "").partition("|")
+        try:
+            given = form.get("limit_min", "")
+            if not given.isascii() or not given.isdigit() or not service:
+                raise DomainValidationError("pick what you will break, and the minutes")  # noqa: TRY003, TRY301
+            _drills(ctx).start(
+                service, label, actor=user.id, grants=user.grants, limit_min=int(given)
+            )
+        except DomainValidationError as exc:
+            return _drills_page(request, ctx, user, status=422, error=str(exc))
+        return RedirectResponse("/ui/drills", status_code=303)
+
+    return await _post(request, ctx, Permission.RECORD_OUTCOME, act)
+
+
+@router.post("/ui/drills/{drill_id}")
+async def drill_end_form(
+    drill_id: str,
+    request: Request,
+    ctx: ApiContext = Depends(context),  # noqa: B008
+) -> Response:
+    """The failure is over, or never happened."""
+
+    def act(user: SessionUser, form: Mapping[str, str]) -> Response:
+        drills = _drills(ctx)
+        end = drills.cancel if form.get("action") == "cancel" else drills.stop
+        end(drill_id, actor=user.id, grants=user.grants)
+        return RedirectResponse("/ui/drills", status_code=303)
+
+    return await _post(request, ctx, Permission.RECORD_OUTCOME, act)
 
 
 @router.get("/ui/repeated-fixes")

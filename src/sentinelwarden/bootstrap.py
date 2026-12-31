@@ -213,6 +213,7 @@ from sentinelwarden.app.detector_eval import AlertQueue, DetectorEvaluator, Dete
 from sentinelwarden.app.detector_review import DetectorReview, DetectorReviewStore
 from sentinelwarden.app.doctor import Bundle, Doctor, DoctorContext, DoctorReport, default_checks
 from sentinelwarden.app.doctor.base import OnboardingFacts
+from sentinelwarden.app.drills import Drills
 from sentinelwarden.app.extend import Scaffold, runbook_from_doc, scenario_from_incident
 from sentinelwarden.app.feedback import FeedbackService
 from sentinelwarden.app.gate import GateService
@@ -4558,6 +4559,9 @@ def api_context_for(  # noqa: PLR0913 — every port the API needs, injectable f
         or (lambda service: RecoveryOptions(recovery_targets(catalog, service), checks=())),
         observed_steps=observed_steps,
         runbook_versions=runbook_versions,
+        drills=None
+        if outcome_labels is None
+        else lambda: _drills(engine, master_key, tenant_id, clock, ids, catalog, outcome_labels),
         toil=lambda: ToilService(
             uow=SqlUnitOfWork(engine), clock=clock, tenant_id=tenant_id, runbooks=runbook_versions
         ),
@@ -5029,6 +5033,42 @@ def _capacity(  # noqa: PLR0913, PLR0917 — the ports
         components=components,
         deliver=AlertQueue(uow=inbox_uow, inbox=inbox, ids=ids, clock=clock, tenant_id=tenant_id),
     )
+
+
+def _drills(  # noqa: PLR0913, PLR0917 — the ports, the catalog and its labels
+    engine: Engine,
+    master_key: bytes,
+    tenant_id: str,
+    clock: Clock,
+    ids: IdGenerator,
+    catalog: CatalogView,
+    labels: Callable[[str | None], list[str]],
+) -> Drills:
+    uow = SqlUnitOfWork(engine)
+    return Drills(
+        uow=uow,
+        audit=OnboardingAudit(
+            events=_event_sink(uow, master_key, clock), ids=ids, clock=clock, tenant_id=tenant_id
+        ),
+        clock=clock,
+        ids=ids,
+        tenant_id=tenant_id,
+        services=lambda: [s.name for s in catalog.services],
+        labels=labels,
+    )
+
+
+def drill_command[T](config: AppConfig, master_key: bytes, use: Callable[[Drills], T]) -> T:
+    """``sentinelwarden drill``: one call on the service, over the instance's database."""
+    engine = make_engine(config.database.url.get_secret_value())
+    clock = SystemClock()
+    try:
+        catalog = _catalog_view(config, engine, clock)
+        labels = _outcome_labels(config, catalog)
+        tenant = config.tenant.id
+        return use(_drills(engine, master_key, tenant, clock, UlidIdGenerator(), catalog, labels))
+    finally:
+        engine.dispose()
 
 
 def capacity_command[T](

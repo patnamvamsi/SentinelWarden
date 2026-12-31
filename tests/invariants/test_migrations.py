@@ -57,6 +57,7 @@ EXPECTED_TABLES = frozenset(
         "review_actions",
         "review_repeat_checks",
         "capacity",
+        "drills",
         "capacity_days",
         "slo_hours",
         "slos",

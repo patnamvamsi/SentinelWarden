@@ -877,6 +877,9 @@ slo_hours(tenant_id, slo_id→slos, hour_ts, good, unknown, bad_minutes /*JSON*/
 -- Capacity (ADR-0038): the share used of a real limit; the forecast is made from the stored days
 capacity(id, tenant_id, kind /*disk|connections|memory|redis|kafka*/, host, name, state /*proposed|on|off*/, share?, seen_ts, forecast_day?, reason, growth?, early_ts?, mid_ts?, late_ts?, slow_fired_ts?, fast_fired_ts?, decided_by?, decided_ts?)
 capacity_days(tenant_id, capacity_id→capacity, day, peak)
+
+-- Resilience drills (ADR-0040): a person starts and ends the clock; the score is read from the case
+drills(id, tenant_id, service, label, limit_s, state[running|ended|cancelled], started_ts, started_by, ended_ts?, ended_by?)
                  PK(tenant_id, slo_id, hour_ts)
 
 -- Knowledge & learning
@@ -1053,3 +1056,4 @@ These ADRs added subsystems after the v0.0 freeze. Where a row says "ADR", the A
 | [0037](../adr/0037-slos-and-error-budgets.md) | In 1.2: reliability targets measured from the system's own metrics and set by a person, a 28-day error budget from stored hours, and burn alerts held back behind an open case; a spent budget blocks nothing | ADR; §15 (`slos`, `slo_hours`) |
 | [0038](../adr/0038-capacity-forecasts.md) | In 1.3: when disks, database connections, container memory, Redis and Kafka backlogs run out, forecast from each day's highest use, and a warning a person turns on for each; nothing is scaled or deleted | ADR; §15 (`capacity`, `capacity_days`) |
 | [0039](../adr/0039-repeated-manual-fixes.md) | In 1.4: a read-only report of the recoveries people keep doing by hand, and what each still needs before a runbook can propose it | ADR; no table |
+| [0040](../adr/0040-resilience-drills.md) | In 1.5: a person causes a failure and the product times and scores how it was noticed, named and explained; it never causes one itself | ADR; §15 (`drills`) |

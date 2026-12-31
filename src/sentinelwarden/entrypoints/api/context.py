@@ -13,6 +13,7 @@ from sentinelwarden.app.catalog_review import CatalogReview
 from sentinelwarden.app.comms import CommsPlans
 from sentinelwarden.app.component_summaries import ComponentSummaryStore
 from sentinelwarden.app.detector_review import DetectorReview
+from sentinelwarden.app.drills import Drills
 from sentinelwarden.app.graph_review import GraphReview
 from sentinelwarden.app.lifecycle import LifecycleService
 from sentinelwarden.app.onboarding_control import OnboardingControl
@@ -89,6 +90,8 @@ class ApiContext:
     outcome_labels: Callable[[str | None], list[str]] | None = None
     #: ADR-0027 §2: distilled runbooks, deployed and rolled back by a person.
     runbook_versions: Callable[[], RunbookVersions] | None = None
+    #: ADR-0040: failures people cause on purpose, timed.
+    drills: Callable[[], Drills] | None = None
     #: ADR-0039: the fixes people keep doing by hand.
     toil: Callable[[], ToilService] | None = None
     #: ADR-0027 §1: the services and checks a case's recovery steps may name.

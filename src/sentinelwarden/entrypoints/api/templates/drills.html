@@ -1,0 +1,51 @@
+{% extends "layout.html" %}
+{% block title %}Drills{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Drills</h1>
+    <p class="sub">You cause a failure on purpose. SentinelWarden times how it was noticed, named and explained. It never causes one itself.</p>
+  </div>
+</div>
+{% if options %}
+<section class="seal-box" aria-labelledby="start-h">
+  <h2 id="start-h">Start a drill</h2>
+  <p class="muted">Start the clock just before you cause the failure, and end it when everything works again. A drill is a real outage: alerts go out as usual, and it uses up the service's error budget.</p>
+  <form method="post" action="/ui/drills">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>What you will break
+      <select name="target" required><option value="">— pick one —</option>{% for service, labels in options %}
+        <optgroup label="{{ service }}">{% for l in labels %}<option value="{{ service }}|{{ l }}">{{ service }}: {{ l }}</option>{% endfor %}</optgroup>{% endfor %}
+      </select></label>
+    <label>It should be noticed within (minutes)
+      <input type="number" name="limit_min" value="{{ default_limit }}" min="1" max="120" required></label>
+    <button type="submit" class="primary">Start the clock</button>
+  </form>
+</section>
+{% endif %}
+{% if drills %}
+<h2>Drills so far</h2>
+<div class="table-wrap"><table class="queue">
+  <thead><tr><th>Drill</th><th>Result</th><th>How it went</th><th>Lasted</th></tr></thead>
+  <tbody>{% for v in drills %}{% set d = v.drill %}{% set s = v.score %}
+  <tr>
+    <td class="what"><strong>{{ d.service }}: {{ d.label }}</strong><span class="muted">{{ d.started_ts | date }}{% if s.case_id %}, <a href="/ui/cases/{{ s.case_id }}"><code>{{ s.case_id }}</code></a>{% endif %}</span></td>
+    <td>{% if s.result == "passed" %}<span class="badge ok">passed</span>{% elif s.result == "failed" %}<span class="badge bad">failed</span>{% elif s.result == "cancelled" %}<span class="muted">cancelled</span>{% elif d.state == "running" %}<span class="badge">running</span>{% else %}<span class="muted">waiting</span>{% endif %}</td>
+    <td>{% for c in s.checks %}<span class="{{ {'passed': 'ok', 'failed': 'bad'}.get(c.mark, 'muted') }}">{{ {"noticed": "Noticed", "label": "Label", "cause": "Cause"}[c.name] }}: {{ c.text }}.</span>{{ "<br>" | safe if not loop.last }}{% else %}<span class="muted">Nothing was caused.</span>{% endfor %}
+      {% if s.warning %}<br><span class="warn">Check this: {{ s.warning }}.</span>{% endif %}
+      {% if v.others %}<br><span class="muted">Also opened meanwhile: {% for id, service in v.others[:5] %}<a href="/ui/cases/{{ id }}">{{ service }}</a>{{ ", " if not loop.last }}{% endfor %}{% if v.others | length > 5 %} and {{ v.others | length - 5 }} more{% endif %}.</span>{% endif %}</td>
+    <td>{% if d.state == "running" %}{{ d.started_ts | age(now_ts) }} so far{% if d.service in mine %}
+      <form method="post" action="/ui/drills/{{ d.id }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button type="submit" name="action" value="stop">It's over</button>
+        <button type="submit" name="action" value="cancel">Cancel</button>
+      </form>{% endif %}{% elif s.lasted_s is not none %}{{ duration(s.lasted_s) }}{% endif %}</td>
+  </tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}<p class="muted">No drill yet.</p>{% endif %}
+{% if never %}
+<h2>Never drilled</h2>
+<p>{{ never | join(", ") }}</p>
+{% endif %}
+{% endblock %}

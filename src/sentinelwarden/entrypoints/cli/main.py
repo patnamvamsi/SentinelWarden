@@ -15,6 +15,7 @@ from sentinelwarden.entrypoints.cli import capacity as capacity_command
 from sentinelwarden.entrypoints.cli import control as control_command
 from sentinelwarden.entrypoints.cli import demo_servicenow as demo_sn_command
 from sentinelwarden.entrypoints.cli import doctor as doctor_command
+from sentinelwarden.entrypoints.cli import drill as drill_command
 from sentinelwarden.entrypoints.cli import eval as eval_command
 from sentinelwarden.entrypoints.cli import extend as extend_command
 from sentinelwarden.entrypoints.cli import grants as grants_command
@@ -82,6 +83,8 @@ app.add_typer(audit_command.app, name="audit")
 app.add_typer(review_command.app, name="review")
 # ADR-0037: ``sentinelwarden slo list | measure | set | off``.
 app.add_typer(slo_command.app, name="slo")
+# ADR-0040: ``sentinelwarden drill list | start | stop``.
+app.add_typer(drill_command.app, name="drill")
 # ADR-0038: ``sentinelwarden capacity list | measure | on | off``.
 app.add_typer(capacity_command.app, name="capacity")
 # ADR-0014 part 2 (BL-054): ``sop list`` and ``sop auto``.
