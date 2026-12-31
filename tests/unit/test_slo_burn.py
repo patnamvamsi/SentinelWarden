@@ -18,7 +18,7 @@ from sentinelwarden.app.detector_eval import SOURCE
 from sentinelwarden.app.slos import Slo
 from sentinelwarden.bootstrap import detector_evaluator_for
 from sentinelwarden.config.schema import SlosConfig, ToolPrometheus
-from sentinelwarden.domain.slo import BURN_FOR_S, burn_alerts
+from sentinelwarden.domain.slo import BURN_FOR_S, Signal, burn_alerts
 from tests.unit.api_support import TENANT
 from tests.unit.test_slos import DAY, KEY, World, _in, world  # noqa: F401 — the fixture
 from tests.unit.test_triage_service import _shadow_config
@@ -180,13 +180,13 @@ def test_burn_fires_after_case_if_still_burning(world: World, run: Any) -> None:
 
 def test_burn_impossible_alert_left_out() -> None:
     def left_out(target_bp: int) -> dict[str, str]:
-        found = burn_alerts("running", "api", target_bp, since=0, now=30 * DAY)
+        found = burn_alerts(Signal("running", "api"), target_bp, since=0, now=30 * DAY)
         return {a.level.name: a.left_out for a in found if a.detector is None}
 
     assert left_out(9950) == {}
     assert list(left_out(9000)) == ["fast"] and "10.0 times" in left_out(9000)["fast"]
     assert list(left_out(8000)) == ["fast", "medium"]
-    young = burn_alerts("running", "api", 9950, since=0, now=DAY)
+    young = burn_alerts(Signal("running", "api"), 9950, since=0, now=DAY)
     assert [a.level.name for a in young if a.detector is None] == ["slow"], (
         "the time before it existed would read as an outage"
     )

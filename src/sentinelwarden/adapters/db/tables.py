@@ -703,15 +703,20 @@ slos = sa.Table(
     sa.Column("target_bp", sa.Integer),
     sa.Column("proposed_bp", sa.Integer),
     sa.Column("reason", sa.Text, nullable=False),
-    # What the last daily measurement found, in minutes.
-    sa.Column("good", sa.Integer, nullable=False),
-    sa.Column("bad", sa.Integer, nullable=False),
+    # What the last daily measurement found, in minutes (or in requests).
+    sa.Column("good", sa.BigInteger, nullable=False),
+    sa.Column("bad", sa.BigInteger, nullable=False),
     sa.Column("unknown", sa.Integer, nullable=False),
     # The first minute the signal was seen: nothing before it counts.
     sa.Column("since_ts", sa.BigInteger, nullable=False),
     sa.Column("measured_ts", sa.BigInteger, nullable=False),
     sa.Column("decided_by", sa.Text),
     sa.Column("decided_ts", sa.BigInteger),
+    # 0035 (WP-413): a freshness limit, a request target's counters, the known minutes.
+    sa.Column("limit_s", sa.Integer),
+    sa.Column("good_query", sa.Text),
+    sa.Column("total_query", sa.Text),
+    sa.Column("known_min", sa.Integer),
     sa.CheckConstraint("state IN ('proposed', 'enabled', 'off')", name="ck_slos_state"),
     sa.CheckConstraint(
         "state <> 'enabled' OR (target_bp IS NOT NULL AND decided_by IS NOT NULL)",
@@ -725,10 +730,12 @@ slo_hours = sa.Table(
     sa.Column("tenant_id", sa.Text, primary_key=True),
     sa.Column("slo_id", sa.Text, sa.ForeignKey("slos.id"), primary_key=True),
     sa.Column("hour_ts", sa.BigInteger, primary_key=True),
-    sa.Column("good", sa.Integer, nullable=False),
+    sa.Column("good", sa.BigInteger, nullable=False),
     sa.Column("unknown", sa.Integer, nullable=False),
     # Which minutes were bad, as a JSON list of 0 to 59.
     sa.Column("bad_minutes", sa.Text, nullable=False),
+    # 0035: failed requests; NULL for a target counted in minutes.
+    sa.Column("bad", sa.BigInteger),
 )
 
 # 0010 (WP-109): the three feedback moments (ARCH §8.3).

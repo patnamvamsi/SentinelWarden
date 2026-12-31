@@ -18,9 +18,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Collection, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from types import TracebackType
-from typing import Any, Final, Literal, Protocol, Self, cast
+from typing import Any, Final, Literal, Protocol, Self
 
 import sqlalchemy as sa
 
@@ -30,26 +30,38 @@ from sentinelwarden.domain.ids import IdPrefix
 from sentinelwarden.domain.signal_detectors import SignalDetector, is_label_value
 from sentinelwarden.domain.slo import (
     BURN_LEVELS,
-    CONTAINERS_SEEN,
+    CONTAINERS_QUERY,
     HOUR_S,
-    MEASURES,
     MINUTE_S,
-    SERVICES_QUERY,
+    PROBES_QUERY,
+    REQUESTS_QUERY,
+    TOPICS_QUERY,
     WINDOW_S,
     Budget,
     BurnAlert,
     Hour,
-    Measure,
+    Proposal,
+    Signal,
+    bad_hours,
     bad_periods,
     bad_since_query,
     budget,
     burn_alerts,
     burn_id,
     classify,
+    collector_query,
+    freshness_limit,
+    hourly_query,
     hours,
+    lookback,
+    parse_selector,
     parse_target,
     percent,
+    progress,
     propose,
+    propose_requests,
+    request_hours,
+    request_signals,
     value_query,
 )
 from sentinelwarden.ports.clock import Clock
@@ -57,15 +69,20 @@ from sentinelwarden.ports.idgen import IdGenerator
 from sentinelwarden.ports.signals import MinuteReader
 
 State = Literal["proposed", "enabled", "off"]
+#: What a person adds by name: never proposed (ADR-0037 §1).
+Addable = Literal["logs", "requests", "latency"]
 MEASURE_EVERY_S: Final = 86_400
 #: How long after an hour ends it is read, so its last scrapes are in.
 SETTLE_S: Final = 120
 #: A case opens after the failure it is about: this much later still matches it.
 CASE_LAG_S: Final = 15 * 60
 MAX_PERIODS: Final = 50
+#: Counting every log line is expensive for Loki, so a log target looks back less far.
+LOGS_HISTORY_S: Final = 7 * 86_400
 _SLOS = (
     "SELECT id, service, measure, state, target_bp, proposed_bp, reason, good, bad, unknown, "
-    "since_ts, measured_ts, decided_by, decided_ts FROM slos WHERE tenant_id = :t"
+    "since_ts, measured_ts, decided_by, decided_ts, limit_s, good_query, total_query, known_min "
+    "FROM slos WHERE tenant_id = :t"
 )
 
 
@@ -89,13 +106,13 @@ class _UoW(Protocol):
 class Slo:
     id: str
     service: str
-    measure: Measure
+    measure: str
     state: State
     target_bp: int | None
     proposed_bp: int | None
     #: Why no target is proposed; empty when one is.
     reason: str
-    #: What the last daily measurement found, in minutes.
+    #: What the last daily measurement found, in minutes (or in requests); unknown is minutes.
     good: int
     bad: int
     unknown: int
@@ -104,6 +121,19 @@ class Slo:
     measured_ts: int
     decided_by: str | None
     decided_ts: int | None
+    limit_s: int | None
+    good_query: str | None
+    total_query: str | None
+    known_min: int | None
+
+    @property
+    def signal(self) -> Signal:
+        return Signal(self.measure, self.service, self.limit_s, self.good_query, self.total_query)
+
+    @property
+    def measurable(self) -> bool:
+        """A freshness target without a limit can't be enabled; ``reason`` says why."""
+        return self.signal.kind not in {"topic", "logs"} or self.limit_s is not None
 
     @property
     def target(self) -> str | None:
@@ -120,7 +150,7 @@ class Slo:
 
     @property
     def measured_days(self) -> float:
-        return (self.good + self.bad) / 1440
+        return (self.known_min or 0) / 1440
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,10 +174,23 @@ class BadPeriod:
     end: int
     #: Cases open on the service at the time: not a claim that they caused it.
     cases: tuple[OpenCase, ...]
+    #: For a request target: how many of how many failed.
+    failed: int = 0
+    requests: int = 0
 
     @property
     def minutes(self) -> int:
         return (self.end - self.start) // MINUTE_S
+
+
+@dataclass(frozen=True, slots=True)
+class _Found:
+    """What one measurement of a signal gave."""
+
+    signal: Signal
+    result: Proposal
+    since_ts: int
+    known_min: int
 
 
 class SloService:
@@ -161,9 +204,11 @@ class SloService:
         tenant_id: str,
         reader: Callable[[], MinuteReader] | None = None,
         components: Callable[[], Collection[str]] = tuple,
+        producers: Callable[[], Mapping[str, Collection[str]]] = dict,
     ) -> None:
         """``components``: what onboarding found. When it lists any, only those (and
-        whatever is probed on purpose) are measured, not every container on the host."""
+        whatever is probed on purpose) are measured, not every container on the host.
+        ``producers``: who publishes to each topic. A topic with exactly one is measured."""
         self._uow = uow
         self._audit = audit
         self._clock = clock
@@ -171,6 +216,7 @@ class SloService:
         self._tenant = tenant_id
         self._reader = reader
         self._components = components
+        self._producers = producers
 
     # -- measuring ---------------------------------------------------------------------------
 
@@ -190,70 +236,35 @@ class SloService:
         """Read what every service achieved, and refresh the proposals. Decisions are kept."""
         reader = self._read()
         now = self._now()
-        end = now // MINUTE_S * MINUTE_S
-        start = end - WINDOW_S
-        found: dict[Measure, set[str]] = {
-            m: {s for s in reader.services(SERVICES_QUERY[m]) if is_label_value(s)}
-            for m in MEASURES
-        }
-        known = set(self._components())
-        if known:
-            found["running"] &= known
         existing = {(s.service, s.measure): s for s in self._all()}
-        enabled = {k for k, s in existing.items() if s.state == "enabled"}
-        # A probe says more than a running container, so only one of the two is offered.
-        found["running"] -= found["availability"]
-        collector = reader.minutes(CONTAINERS_SEEN, start=start, end=end)
-        rows: list[dict[str, object]] = []
-        for measure in MEASURES:
-            for service in sorted(found[measure]):
-                if (service, measure) in enabled:
-                    continue  # its stored hours say more
-                values = reader.minutes(value_query(measure, service), start=start, end=end)
-                first = next((i for i, v in enumerate(values) if v is not None), None)
-                if first is None:
-                    continue
-                # Before it first appeared there was nothing to be up.
-                result = propose(classify(measure, values[first:], collector[first:]))
-                rows.append(
-                    {
-                        "s": service,
-                        "m": measure,
-                        "bp": result.target_bp,
-                        "why": result.reason,
-                        "g": result.good,
-                        "b": result.bad,
-                        "u": result.unknown,
-                        "since": start + first * MINUTE_S,
-                    }
-                )
+        signals = self._wanted(reader, existing)
+        collectors: dict[str, list[float | None]] = {}
+        found: list[_Found] = []
+        unread: set[tuple[str, str]] = set()
+        failed: ExternalServiceError | None = None
+        for key, signal in sorted(signals.items()):
+            keep = key in existing and existing[key].decided_by is not None
+            try:
+                one = self._measure(reader, signal, now, collectors, keep_limit=keep)
+            except ExternalServiceError as exc:  # the others may still be readable
+                failed = exc
+                unread.add(key)
+                continue
+            if one is not None:
+                found.append(one)
+        if failed is not None and not found:
+            raise failed
+        measured = {(f.signal.service, f.signal.measure) for f in found} | unread
         with self._uow:
             conn = self._uow.connection
-            for row in rows:
-                before = existing.get((str(row["s"]), cast(Measure, row["m"])))
-                given = row | {"t": self._tenant, "now": now}
+            for one in found:
+                before = existing.get((one.signal.service, one.signal.measure))
                 if before is None:
-                    conn.execute(
-                        sa.text(
-                            "INSERT INTO slos (id, tenant_id, service, measure, state, "
-                            "proposed_bp, reason, good, bad, unknown, since_ts, measured_ts) "
-                            "VALUES (:id, :t, :s, :m, 'proposed', :bp, :why, :g, :b, :u, "
-                            ":since, :now)"
-                        ),
-                        given | {"id": self._ids.new(IdPrefix.SLO)},
-                    )
+                    self._insert(one, now)
                 else:
-                    conn.execute(
-                        sa.text(
-                            "UPDATE slos SET proposed_bp = :bp, reason = :why, good = :g, "
-                            "bad = :b, unknown = :u, measured_ts = :now "
-                            "WHERE id = :id AND tenant_id = :t AND state <> 'enabled'"
-                        ),
-                        given | {"id": before.id},
-                    )
-            measured = {(r["s"], r["m"]) for r in rows}
+                    self._refresh(before.id, one, now)
             for key, slo in existing.items():
-                if slo.state == "proposed" and key not in measured:
+                if slo.state == "proposed" and slo.decided_by is None and key not in measured:
                     conn.execute(
                         sa.text(
                             "DELETE FROM slos WHERE id = :id AND tenant_id = :t "
@@ -267,7 +278,146 @@ class SloService:
                 {"now": now, "t": self._tenant},
             )
             self._uow.commit()
-        return len(rows)
+        return len(found)
+
+    def _wanted(
+        self, reader: MinuteReader, existing: Mapping[tuple[str, str], Slo]
+    ) -> dict[tuple[str, str], Signal]:
+        """What today's measurement covers: what was found, and what a person chose."""
+        signals = {(g.service, g.measure): g for g in self._discover(reader)}
+        for key, slo in existing.items():
+            if slo.state == "enabled":
+                signals.pop(key, None)  # its stored hours say more
+            elif slo.state == "off" and slo.signal.kind == "logs":
+                signals.pop(key, None)  # not worth the load on Loki
+            elif slo.decided_by is not None:
+                signals[key] = slo.signal  # what a person chose, not what would be proposed
+        return signals
+
+    def _discover(self, reader: MinuteReader) -> list[Signal]:
+        """What can be measured without anyone asking for it."""
+
+        def names(query: str, label: str = "service") -> set[str]:
+            found = {s.get(label, "") for s in reader.instant("prometheus", query)}
+            return {n for n in found if is_label_value(n)}
+
+        known = set(self._components())
+        probed = names(PROBES_QUERY)
+        # A probe says more than a running container, so only one of the two is offered.
+        running = names(CONTAINERS_QUERY) - probed
+        producers = self._producers()
+        owners = {
+            topic: next(iter(producers[topic]))
+            for topic in names(TOPICS_QUERY, "topic")
+            if len(producers.get(topic, ())) == 1
+        }
+        requests = request_signals(reader.instant("prometheus", REQUESTS_QUERY))
+        return [
+            *(Signal("availability", s) for s in probed),
+            *(Signal("running", s) for s in running if not known or s in known),
+            *(Signal(f"topic:{t}", s) for t, s in owners.items() if is_label_value(s)),
+            *(g for g in requests if not known or g.service in known),
+        ]
+
+    def _measure(
+        self,
+        reader: MinuteReader,
+        signal: Signal,
+        now: int,
+        collectors: dict[str, list[float | None]],
+        *,
+        keep_limit: bool = False,
+    ) -> _Found | None:
+        """What the history holds for ``signal``; ``None`` when it holds nothing."""
+        unit = HOUR_S if signal.counted else MINUTE_S
+        end = now // unit * unit
+        start = end - (LOGS_HISTORY_S if signal.kind == "logs" else WINDOW_S)
+        values = reader.values(signal.engine, value_query(signal), start=start, end=end)
+        # Before it first appeared there was nothing to be good or bad.
+        first = next((i for i, v in enumerate(values) if v is not None), None)
+        if first is None:
+            return None
+        if signal.counted:
+            start += first // 60 * HOUR_S
+            rows = self._request_hours(reader, signal, start, end, values[first // 60 * 60 :])
+            result = propose_requests(rows)
+            return _Found(signal, result, start, sum(h.known_min for h in rows))
+        query = collector_query(signal)
+        if query is not None and query not in collectors:
+            collectors[query] = reader.values(signal.engine, query, start=start, end=end)
+        collector = collectors[query][first:] if query is not None else None
+        values = values[first:]
+        start += first * MINUTE_S
+        if signal.kind in {"topic", "logs"} and not (keep_limit and signal.limit_s):
+            limit = freshness_limit(signal.kind, progress(signal, values, collector))
+            if isinstance(limit, str):
+                none = Proposal(0, 0, len(values), None, limit)
+                return _Found(replace(signal, limit_s=None), none, start, 0)
+            signal = replace(signal, limit_s=limit)
+        result = propose(classify(signal, values, collector))
+        since = start + lookback(signal) * MINUTE_S
+        return _Found(signal, result, since, result.good + result.bad)
+
+    @staticmethod
+    def _request_hours(
+        reader: MinuteReader,
+        signal: Signal,
+        start: int,
+        end: int,
+        seen: Sequence[float | None],
+    ) -> list[Hour]:
+        good, total = (
+            reader.values("prometheus", hourly_query(q), start=start, end=end, step_s=HOUR_S)
+            for q in (signal.good_query or "", signal.total_query or "")
+        )
+        return request_hours(start, good, total, seen)
+
+    def _insert(self, one: _Found, now: int, *, by: str | None = None) -> str:
+        slo_id = self._ids.new(IdPrefix.SLO)
+        self._uow.connection.execute(
+            sa.text(
+                "INSERT INTO slos (id, tenant_id, service, measure, state, proposed_bp, reason, "
+                "good, bad, unknown, known_min, since_ts, measured_ts, limit_s, good_query, "
+                "total_query, decided_by, decided_ts) VALUES (:id, :t, :s, :m, 'proposed', :bp, "
+                ":why, :g, :b, :u, :known, :since, :now, :limit, :gq, :tq, :by, :decided)"
+            ),
+            self._row(one, now)
+            | {
+                "id": slo_id,
+                "s": one.signal.service,
+                "m": one.signal.measure,
+                "since": one.since_ts,
+                "by": by,
+                "decided": now if by is not None else None,
+            },
+        )
+        return slo_id
+
+    def _refresh(self, slo_id: str, one: _Found, now: int) -> None:
+        self._uow.connection.execute(
+            sa.text(
+                "UPDATE slos SET proposed_bp = :bp, reason = :why, good = :g, bad = :b, "
+                "unknown = :u, known_min = :known, limit_s = :limit, good_query = :gq, "
+                "total_query = :tq, measured_ts = :now "
+                "WHERE id = :id AND tenant_id = :t AND state <> 'enabled'"
+            ),
+            self._row(one, now) | {"id": slo_id},
+        )
+
+    def _row(self, one: _Found, now: int) -> dict[str, object]:
+        return {
+            "t": self._tenant,
+            "bp": one.result.target_bp,
+            "why": one.result.reason,
+            "g": one.result.good,
+            "b": one.result.bad,
+            "u": one.result.unknown,
+            "known": one.known_min,
+            "limit": one.signal.limit_s,
+            "gq": one.signal.good_query,
+            "tq": one.signal.total_query,
+            "now": now,
+        }
 
     def collect(self) -> int:
         """Store every whole hour that ended and isn't stored yet, for each enabled SLO."""
@@ -298,19 +448,25 @@ class SloService:
         failed: ExternalServiceError | None = None
         for slo, start in due:
             try:
-                values = reader.minutes(value_query(slo.measure, slo.service), start=start, end=end)
-                collector = (
-                    reader.minutes(CONTAINERS_SEEN, start=start, end=end)
-                    if slo.measure == "running"
-                    else values
-                )
+                found = self._read_hours(reader, slo.signal, start, end)
             except ExternalServiceError as exc:  # the others may still be readable
                 failed = exc
                 continue
-            stored += self._store(slo, hours(start, classify(slo.measure, values, collector)))
+            stored += self._store(slo, found)
         if failed is not None and not stored:
             raise failed
         return stored
+
+    def _read_hours(self, reader: MinuteReader, signal: Signal, start: int, end: int) -> list[Hour]:
+        begin = start - lookback(signal) * MINUTE_S
+        values = reader.values(signal.engine, value_query(signal), start=begin, end=end)
+        if signal.counted:
+            return self._request_hours(reader, signal, start, end, values)
+        query = collector_query(signal)
+        collector = (
+            reader.values(signal.engine, query, start=begin, end=end) if query is not None else None
+        )
+        return hours(start, classify(signal, values, collector))
 
     def _store(self, slo: Slo, found: Sequence[Hour]) -> int:
         with self._uow:
@@ -318,7 +474,7 @@ class SloService:
                 self._uow.connection.execute(
                     sa.text(
                         "INSERT INTO slo_hours (tenant_id, slo_id, hour_ts, good, unknown, "
-                        "bad_minutes) VALUES (:t, :id, :h, :g, :u, :b) "
+                        "bad_minutes, bad) VALUES (:t, :id, :h, :g, :u, :b, :failed) "
                         "ON CONFLICT (tenant_id, slo_id, hour_ts) DO NOTHING"
                     ),
                     {
@@ -328,12 +484,83 @@ class SloService:
                         "g": hour.good,
                         "u": hour.unknown,
                         "b": json.dumps(list(hour.bad_minutes)),
+                        "failed": hour.failed,
                     },
                 )
             self._uow.commit()
         return len(found)
 
     # -- a person's decision -----------------------------------------------------------------
+
+    def add(
+        self, service: str, measure: Addable, *, good: str = "", total: str = "", actor: str
+    ) -> Slo:
+        """Measure something that is never proposed: log lines, or a person's own counters.
+
+        It replaces an earlier one that isn't enabled, with its stored hours:
+        those answered a different question.
+        """
+        if not is_label_value(service):
+            raise DomainValidationError(f"not a service name: {service!r}")  # noqa: TRY003
+        signal = Signal(measure, service)
+        if signal.counted:
+            signal = replace(
+                signal, good_query=parse_selector(good), total_query=parse_selector(total)
+            )
+        elif good or total:
+            raise DomainValidationError("counters are only for requests and latency")  # noqa: TRY003
+        with self._uow:
+            self._replaceable(signal)
+        reader = self._read()
+        if signal.good_query and not reader.instant("prometheus", signal.good_query):
+            # Without this check a misspelled counter would read as every request failing.
+            raise DomainValidationError(f"no such counter now: {signal.good_query}")  # noqa: TRY003
+        found = self._measure(reader, signal, self._now(), {})
+        if found is None:
+            what = signal.total_query or f"log lines of {service}"
+            raise DomainValidationError(f"nothing measured: {what}")  # noqa: TRY003
+        with self._uow:
+            conn = self._uow.connection
+            before = self._replaceable(signal)
+            if before is not None:
+                given = {"id": before.id, "t": self._tenant}
+                conn.execute(
+                    sa.text("DELETE FROM slo_hours WHERE slo_id = :id AND tenant_id = :t"), given
+                )
+                conn.execute(
+                    sa.text(
+                        "DELETE FROM slos WHERE id = :id AND tenant_id = :t AND state <> 'enabled'"
+                    ),
+                    given,
+                )
+            slo_id = self._insert(found, self._now(), by=actor)
+            self._audit.record(
+                "slo_decided",
+                actor=actor,
+                detail={
+                    "slo": slo_id,
+                    "service": service,
+                    "measure": measure,
+                    "state": "proposed",
+                    "good_query": signal.good_query,
+                    "total_query": signal.total_query,
+                    "replaced": before.id if before is not None else None,
+                },
+            )
+            slo = self._one(slo_id)
+            self._uow.commit()
+        return slo
+
+    def _replaceable(self, signal: Signal) -> Slo | None:
+        row = self._uow.connection.execute(
+            sa.text(f"{_SLOS} AND service = :s AND measure = :m"),
+            {"t": self._tenant, "s": signal.service, "m": signal.measure},
+        ).first()
+        if row is not None and row.state == "enabled":
+            raise DomainValidationError(  # noqa: TRY003
+                f"{signal.service} already has a {signal.measure} target: turn it off first"
+            )
+        return _slo(row) if row is not None else None
 
     def enable(self, slo_id: str, target: str, *, actor: str) -> None:
         """Enable it with ``target`` (a percentage), or change the target it has."""
@@ -348,6 +575,8 @@ class SloService:
             slo = self._one(slo_id)
             if state == "off" and slo.state != "enabled":
                 raise DomainValidationError("it isn't enabled")  # noqa: TRY003
+            if state == "enabled" and not slo.measurable:
+                raise DomainValidationError(f"it can't be measured: {slo.reason}")  # noqa: TRY003
             self._uow.connection.execute(
                 sa.text(
                     "UPDATE slos SET state = :s, target_bp = COALESCE(:bp, target_bp), "
@@ -390,9 +619,7 @@ class SloService:
     def burn_alerts(self, slo: Slo) -> list[BurnAlert]:
         if slo.state != "enabled" or slo.target_bp is None:
             return []
-        return burn_alerts(
-            slo.measure, slo.service, slo.target_bp, since=slo.since_ts, now=self._now()
-        )
+        return burn_alerts(slo.signal, slo.target_bp, since=slo.since_ts, now=self._now())
 
     def hold(self, det: SignalDetector, bad_since: Callable[[str], bool]) -> str | None:
         """The case a burn alert waits behind, so one outage doesn't open two.
@@ -417,12 +644,11 @@ class SloService:
             return None
         if case.resolved_ts is None:
             return str(case.id)
-        slo = next(
-            (s for s in self._all() if det.id.startswith(burn_id(s.measure, s.service))), None
-        )
-        if slo is None:
+        burning = det.id.rpartition(".")[0] + "."
+        slo = next((s for s in self._all() if burn_id(s.signal) == burning), None)
+        if slo is None or slo.target_bp is None:
             return None
-        query = bad_since_query(slo.measure, slo.service, now - int(case.resolved_ts))
+        query = bad_since_query(slo.signal, slo.target_bp, now - int(case.resolved_ts))
         return None if bad_since(query) else str(case.id)
 
     # -- reading -----------------------------------------------------------------------------
@@ -434,12 +660,25 @@ class SloService:
         return [self._view(s, stored.get(s.id, [])) for s in slos]
 
     def view(self, slo_id: str) -> tuple[SloView, list[BadPeriod], int]:
-        """One SLO, its newest bad periods, and how many bad minutes match no case."""
+        """One SLO, its newest bad periods, and how much bad time matches no case (for a
+        request target: the hours over its target, and how many failures)."""
         with self._uow:
             slo = self._one(slo_id)
         stored = self._hours([slo_id]).get(slo_id, [])
-        periods = self._with_cases(slo.service, bad_periods(stored))
-        unmatched = sum(p.minutes for p in periods if not p.cases)
+        if slo.signal.counted:
+            over = bad_hours(slo.target_bp, stored) if slo.target_bp is not None else []
+            periods = [
+                replace(p, failed=h.bad, requests=h.good + h.bad)
+                for h, p in zip(
+                    over,
+                    self._with_cases(slo.service, [(h.start, h.start + HOUR_S) for h in over]),
+                    strict=True,
+                )
+            ]
+            unmatched = sum(p.failed for p in periods if not p.cases)
+        else:
+            periods = self._with_cases(slo.service, bad_periods(stored))
+            unmatched = sum(p.minutes for p in periods if not p.cases)
         return self._view(slo, stored), periods[::-1][:MAX_PERIODS], unmatched
 
     def find(self, service: str, measure: str | None = None) -> Slo:
@@ -498,7 +737,7 @@ class SloService:
         with self._uow:
             rows = self._uow.connection.execute(
                 sa.text(
-                    "SELECT slo_id, hour_ts, good, unknown, bad_minutes FROM slo_hours "
+                    "SELECT slo_id, hour_ts, good, unknown, bad_minutes, bad FROM slo_hours "
                     "WHERE tenant_id = :t AND hour_ts >= :since AND slo_id IN :ids "
                     "ORDER BY hour_ts"
                 ).bindparams(sa.bindparam("ids", expanding=True)),
@@ -510,7 +749,13 @@ class SloService:
             ).all()
         for r in rows:
             out.setdefault(str(r.slo_id), []).append(
-                Hour(int(r.hour_ts), int(r.good), int(r.unknown), tuple(json.loads(r.bad_minutes)))
+                Hour(
+                    int(r.hour_ts),
+                    int(r.good),
+                    int(r.unknown),
+                    tuple(json.loads(r.bad_minutes)),
+                    int(r.bad) if r.bad is not None else None,
+                )
             )
         return out
 

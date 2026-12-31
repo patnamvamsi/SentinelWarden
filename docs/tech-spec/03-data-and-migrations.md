@@ -212,6 +212,8 @@ CREATE TABLE slos (
   since_ts BIGINT NOT NULL, measured_ts BIGINT NOT NULL, decided_by TEXT, decided_ts BIGINT,
   CHECK (state <> 'enabled' OR (target_bp IS NOT NULL AND decided_by IS NOT NULL)),
   UNIQUE (tenant_id, service, measure));
+-- 0035 (WP-413) adds: limit_s INTEGER, good_query TEXT, total_query TEXT, known_min INTEGER;
+-- slo_hours: bad BIGINT (failed requests; NULL when minutes are counted).
 CREATE TABLE slo_hours (                       -- one row per enabled SLO and past hour, written once
   tenant_id TEXT NOT NULL, slo_id TEXT NOT NULL REFERENCES slos(id), hour_ts BIGINT NOT NULL,
   good INTEGER NOT NULL, unknown INTEGER NOT NULL, bad_minutes TEXT NOT NULL,   -- JSON list, 0 to 59
@@ -251,6 +253,7 @@ Alembic revisions live in `migrations/versions/`, named `NNNN_<slug>.py`, with l
 | 0032 | incident_reviews | WP-401 | 1.1 | `incident_reviews` + `trg_incident_reviews_published`; `events.kind` admits `review` (ADR-0035). The downgrade drops the reviews and their events |
 | 0033 | review_follow_ups | WP-402 | 1.1 | `review_actions`, `review_repeat_checks` (ADR-0035 §4, §5) |
 | 0034 | slos | WP-411 | 1.2 | `slos`, `slo_hours` (ADR-0037) |
+| 0035 | slo_progress_and_requests | WP-413 | 1.2 | `slos`: `limit_s`, `good_query`, `total_query`, `known_min`; `slo_hours.bad` (failed requests; NULL when minutes are counted) |
 
 Rules:
 - A migration that changes a trigger recreates it with `DROP TRIGGER IF EXISTS` + `CREATE`, in the same revision, for both dialects.

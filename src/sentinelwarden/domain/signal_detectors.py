@@ -190,6 +190,13 @@ def _measured(m: _Measured, start_ts: int, step_s: int, quiet_key: str) -> dict[
     return out
 
 
+def quiet_limit(values: Sequence[float | None], floor_s: int) -> int | str:
+    """Twice the longest normal quiet run of ``values`` (one per :data:`STEP_S`), in seconds,
+    or why none can be measured: the limit the silence detectors use."""
+    found = _threshold(values, STEP_S, floor_s)
+    return found if isinstance(found, str) else found.threshold_s
+
+
 def _minutes(seconds: int) -> str:
     return f"{max(1, seconds // 60)}m"
 
@@ -428,6 +435,7 @@ __all__ = [
     "enabled_ids",
     "is_label_value",
     "longest_quiet_s",
+    "quiet_limit",
     "quiet_runs",
     "review_document",
     "rules_document",

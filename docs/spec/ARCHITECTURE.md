@@ -869,10 +869,10 @@ review_repeat_checks(tenant_id, case_id→cases, resolved_ts, checked_ts, repeat
                  PK(tenant_id, case_id, resolved_ts)
 
 -- Reliability targets (ADR-0037): the budget is worked out from the stored hours
-slos(id, tenant_id, service, measure[availability|running], state[proposed|enabled|off],
-     target_bp, proposed_bp, reason, good, bad, unknown /*minutes last measured*/, since_ts,
-     measured_ts, decided_by, decided_ts)          UNIQUE(tenant_id, service, measure)
-slo_hours(tenant_id, slo_id→slos, hour_ts, good, unknown, bad_minutes /*JSON*/)   /*written once*/
+slos(id, tenant_id, service, measure[availability|running|topic:<name>|logs|requests|latency], state[proposed|enabled|off],
+     target_bp, proposed_bp, reason, good, bad, unknown /*last measured*/, known_min, since_ts,
+     measured_ts, decided_by, decided_ts, limit_s /*freshness*/, good_query, total_query /*requests*/)          UNIQUE(tenant_id, service, measure)
+slo_hours(tenant_id, slo_id→slos, hour_ts, good, unknown, bad_minutes /*JSON*/, bad /*failed requests*/)   /*written once*/
                  PK(tenant_id, slo_id, hour_ts)
 
 -- Knowledge & learning

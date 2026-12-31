@@ -84,6 +84,8 @@ class Prom:
             return httpx.Response(503, text="starting")
         query = request.url.params["query"]
         if request.url.path == "/api/v1/query":
+            if "probe_success" not in query and "container_last_seen" not in query:
+                return _ok("vector", [])
             names = self.probes if "probe_success" in query else self.containers
             result = [{"metric": {"service": n}, "value": [0, "1"]} for n in names]
             return _ok("vector", result)
@@ -283,14 +285,14 @@ def test_an_unreadable_service_does_not_hold_up_the_others(world: World, monkeyp
     world.enabled(service="api")
     slo = world.enabled(service="db")
     world.pass_time(hours=2)
-    real = HttpSignalHistory.minutes
+    real = HttpSignalHistory.values
 
-    def flaky(self: Any, expr: str, **kw: Any) -> Any:
+    def flaky(self: Any, engine: Any, expr: str, **kw: Any) -> Any:
         if '"api"' in expr:
             raise ExternalServiceError("timed out")  # noqa: TRY003
-        return real(self, expr, **kw)
+        return real(self, engine, expr, **kw)
 
-    monkeypatch.setattr(HttpSignalHistory, "minutes", flaky)
+    monkeypatch.setattr(HttpSignalHistory, "values", flaky)
     assert world.service().collect() == 2 and _budget(world, slo).unknown == 0
 
 
