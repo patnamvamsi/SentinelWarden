@@ -103,6 +103,21 @@ def test_distilled_runbook_passes_schema_and_cel_compile(db: Any, clock: Any, id
     assert "front matter" in versions.validate("no front matter")[0]
 
 
+def test_the_next_recurrence_tests_a_waiting_draft(db: Any, clock: Any, ids: Any) -> None:
+    versions = _versions(db, clock, ids)
+    for n in range(1, 4):
+        _seed(db, n)
+    (version_id,) = versions.mine()
+    with pytest.raises(DomainValidationError, match="no holdout case yet"):
+        versions.deploy(version_id, "user_ada")
+    _seed(db, 4)
+    assert versions.mine() == [], "the same runbook, now with its test"
+    deployed = versions.deploy(version_id, "user_ada")
+    assert deployed.report["holdout"] == ["case_04"]
+    versions.mine()
+    assert versions.versions() == [deployed], "a deployed version keeps its report"
+
+
 def test_holdout_disjoint_check_enforced() -> None:
     clean = mine([_r(n) for n in range(1, 5)])[0]
     assert clean.holdout == ("case_04",) and clean.disjoint and clean.deployable

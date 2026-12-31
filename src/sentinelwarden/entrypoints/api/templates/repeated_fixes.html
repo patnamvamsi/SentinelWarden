@@ -1,0 +1,33 @@
+{% extends "layout.html" %}
+{% block title %}Repeated fixes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Repeated fixes</h1>
+    <p class="sub">Work people keep doing by hand, and what each fix still needs before a runbook can propose it.</p>
+  </div>
+</div>
+<p>Resolved in: {% for w, name in [("30d", "30 days"), ("90d", "90 days"), ("365d", "a year"), ("all", "all time")] %}{% if w == window %}<strong>{{ name }}</strong>{% else %}<a href="/ui/repeated-fixes?window={{ w }}">{{ name }}</a>{% endif %}{{ " · " if not loop.last }}{% endfor %}</p>
+<div class="grid">
+  <span class="muted">Real incidents resolved</span><span>{{ r.incidents }}{% if r.drills or r.false_alarms %} <span class="muted">({{ r.drills }} drill{{ "s" if r.drills != 1 }} and {{ r.false_alarms }} false alarm{{ "s" if r.false_alarms != 1 }} left out)</span>{% endif %}</span>
+  <span class="muted">Fixed by hand</span><span>{{ r.by_hand }}</span>
+  <span class="muted">Fixed by an approved runbook</span><span>{{ r.by_runbook }}</span>
+  <span class="muted">No fix recorded</span><span>{{ r.not_recorded }}</span>
+</div>
+{% if r.fixes %}
+<h2>Done by hand more than once</h2>
+<div class="table-wrap"><table class="queue">
+  <thead><tr><th>What was done</th><th>By hand</th><th>Incidents were open</th><th>Last time</th><th>Before a runbook can do it</th></tr></thead>
+  <tbody>{% for f in r.fixes %}
+  <tr>
+    <td class="what"><strong>{{ f.what }}</strong><span class="muted">{% for c in f.cases[:3] %}<a href="/ui/cases/{{ c }}"><code>{{ c }}</code></a>{{ ", " if not loop.last }}{% endfor %}{% if f.cases | length > 3 %} and {{ f.cases | length - 3 }} more{% endif %}</span></td>
+    <td><strong>{{ f.by_hand }}</strong> time{{ "s" if f.by_hand != 1 }}{% if f.by_runbook %}<br><span class="muted">{{ f.by_runbook }} by a runbook</span>{% endif %}</td>
+    <td>{{ duration(f.open_total_s) }}<br><span class="muted">typically {{ duration(f.open_typical_s) }}</span></td>
+    <td>{{ f.last_ts | date }}</td>
+    <td>{% if f.next == "live" %}<span class="ok">Live:</span> {% endif %}{{ f.why if f.next == "live" else f.why[0] | upper ~ f.why[1:] }}.{% if is_admin and f.next in ("live", "ready", "checking") %} <a href="/ui/runbooks">Runbooks</a>{% endif %}</td>
+  </tr>
+  {% endfor %}</tbody>
+</table></div>
+<p class="muted">The time is how long those incidents were open, not how long someone worked on them. Fixes count as the same when they have the same steps in the same order.</p>
+{% else %}<p class="muted">No fix was done by hand more than once in this period.{% if r.not_recorded %} What was done is only known when it is recorded with the outcome on the case page.{% endif %}</p>{% endif %}
+{% endblock %}
